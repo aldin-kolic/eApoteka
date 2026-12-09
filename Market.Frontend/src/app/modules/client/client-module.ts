@@ -4,8 +4,6 @@ import {ClientRoutingModule} from './client-routing-module';
 import {SharedModule} from '../shared/shared-module';
 import {ClientLayoutComponent} from './client-layout/client-layout.component';
 import {ClientHomeComponent} from './client-home/client-home.component';
-import {ClientOrdersComponent} from './client-orders/client-orders.component';
-import {ClientOrderDetailsComponent} from './client-order-details/client-order-details.component';
 import {AccountModule} from '../account/account-module';
 
 
@@ -13,8 +11,6 @@ import {AccountModule} from '../account/account-module';
   declarations: [
     ClientLayoutComponent,
     ClientHomeComponent,
-    ClientOrdersComponent,
-    ClientOrderDetailsComponent
   ],
   imports: [
     SharedModule,

@@ -1,0 +1,243 @@
+```mermaid
+classDiagram
+    direction LR
+
+    class BaseEntity {
+        +int Id
+        +bool IsDeleted
+        +DateTime CreatedAtUtc
+        +DateTime? ModifiedAtUtc
+    }
+    note for BaseEntity "Sve klase nasljeđuju BaseEntity"
+
+    class User {
+        +string Firstname
+        +string Lastname
+        +string Email
+        +string PasswordHash
+        +bool IsAdmin
+        +bool IsDoctor
+        +bool IsPharmacist
+        +bool IsPatient
+        +bool IsEnabled
+        +List~Notification~ Notifications
+    }
+
+    class Patient {
+        +string Jmbg
+        +string Firstname
+        +string Lastname
+        +DateTime DateOfBirth
+        +string? Phone
+        +string? Address
+        +string? City
+        +int DoctorId
+        +User Doctor
+        +int? UserId
+        +User? User
+        +List~SpecialistFinding~ Findings
+        +List~Therapy~ Therapies
+    }
+
+    class SpecialistFinding {
+        +int PatientId
+        +Patient Patient
+        +string SpecialistName
+        +string Specialty
+        +DateTime FindingDate
+        +string Diagnosis
+        +string Description
+    }
+
+    class Medicine {
+        +string Name
+        +string GenericName
+        +string Form
+        +int PackageSize
+        +decimal FullPrice
+        +decimal? ParticipationPrice
+        +int MinStockLevel
+        +string? Barcode
+        +List~StockBatch~ Batches
+    }
+
+    class StockBatch {
+        +int MedicineId
+        +Medicine Medicine
+        +string BatchNumber
+        +DateTime ExpiryDate
+        +int QuantityReceived
+        +int QuantityAvailable
+    }
+
+    class TherapyRequest {
+        +int PatientId
+        +Patient Patient
+        +int DoctorId
+        +User Doctor
+        +string Note
+        +TherapyRequestStatus Status
+        +string? DoctorComment
+    }
+
+    class Therapy {
+        +int PatientId
+        +Patient Patient
+        +int DoctorId
+        +User Doctor
+        +int? TherapyRequestId
+        +TherapyRequest? TherapyRequest
+        +string Diagnosis
+        +DateTime StartDate
+        +DateTime EndDate
+        +TherapyStatus Status
+        +string QrCode
+        +List~TherapyItem~ Items
+    }
+
+    class TherapyItem {
+        +int TherapyId
+        +Therapy Therapy
+        +int MedicineId
+        +Medicine Medicine
+        +decimal DosePerIntake
+        +int IntakesPerDay
+        +int DurationDays
+        +int BoxesNeeded
+        +string? Instructions
+    }
+
+    class Dispensing {
+        +int PatientId
+        +Patient Patient
+        +int PharmacistId
+        +User Pharmacist
+        +int? TherapyId
+        +Therapy? Therapy
+        +decimal TotalFullPrice
+        +decimal TotalToPay
+        +DispensingStatus Status
+        +List~DispensingItem~ Items
+        +List~Payment~ Payments
+    }
+
+    class DispensingItem {
+        +int DispensingId
+        +Dispensing Dispensing
+        +int StockBatchId
+        +StockBatch StockBatch
+        +int MedicineId
+        +Medicine Medicine
+        +int Quantity
+        +decimal UnitPrice
+        +decimal PatientPays
+    }
+
+    class Payment {
+        +int DispensingId
+        +Dispensing Dispensing
+        +int CurrencyId
+        +Currency Currency
+        +decimal Amount
+        +decimal AmountInBam
+        +decimal ExchangeRate
+        +List~Refund~ Refunds
+    }
+
+    class Refund {
+        +int PaymentId
+        +Payment Payment
+        +int ProcessedById
+        +User ProcessedBy
+        +decimal Amount
+        +string Reason
+    }
+
+    class Currency {
+        +string Code
+        +string Name
+        +string Symbol
+        +int DecimalPlaces
+        +bool IsBase
+        +bool IsEnabled
+        +List~ExchangeRate~ ExchangeRates
+    }
+
+    class ExchangeRate {
+        +int CurrencyId
+        +Currency Currency
+        +decimal RateToBase
+        +DateTime ValidFromUtc
+        +string Source
+    }
+
+    class Notification {
+        +int UserId
+        +User User
+        +string Title
+        +string Message
+        +bool IsRead
+    }
+
+    class Pharmacy {
+        +string Name
+        +string Address
+        +string City
+        +string Phone
+        +string Email
+        +string WorkingHours
+    }
+
+    class AppSettings {
+        +int ExpiryWarningDays
+    }
+
+    class TherapyRequestStatus {
+        <<enumeration>>
+        Pending
+        Approved
+        Rejected
+    }
+
+    class TherapyStatus {
+        <<enumeration>>
+        Active
+        Finished
+        Cancelled
+    }
+
+    class DispensingStatus {
+        <<enumeration>>
+        Completed
+        Cancelled
+    }
+
+    %% Veze: "1" -- "*" znači jedan prema više
+    User "1" -- "*" Patient : doktor
+    User "1" -- "0..1" Patient : nalog
+    User "1" -- "*" Notification
+    Patient "1" -- "*" SpecialistFinding
+    Patient "1" -- "*" TherapyRequest
+    Patient "1" -- "*" Therapy
+    Patient "1" -- "*" Dispensing
+    User "1" -- "*" TherapyRequest : doktor
+    User "1" -- "*" Therapy : doktor
+    TherapyRequest "1" -- "0..1" Therapy
+    Therapy "1" *-- "*" TherapyItem
+    Medicine "1" -- "*" TherapyItem
+    Medicine "1" -- "*" StockBatch
+    Therapy "1" -- "*" Dispensing
+    User "1" -- "*" Dispensing : farmaceut
+    Dispensing "1" *-- "*" DispensingItem
+    StockBatch "1" -- "*" DispensingItem
+    Medicine "1" -- "*" DispensingItem
+    Dispensing "1" -- "*" Payment
+    Currency "1" -- "*" Payment
+    Currency "1" *-- "*" ExchangeRate
+    Payment "1" -- "*" Refund
+    User "1" -- "*" Refund : obradio
+
+    TherapyRequest --> TherapyRequestStatus
+    Therapy --> TherapyStatus
+    Dispensing --> DispensingStatus
+```

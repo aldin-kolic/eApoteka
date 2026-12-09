@@ -1,0 +1,193 @@
+Project eApoteka {
+  database_type: 'SQL Server'
+  Note: 'Svaka tabela nasljeđuje BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc'
+}
+
+// ===== Korisnici i pacijenti =====
+Table User {
+  Id int [pk]
+  Firstname nvarchar(100)
+  Lastname nvarchar(100)
+  Email nvarchar(200) [unique]
+  PasswordHash nvarchar
+  IsAdmin bit
+  IsDoctor bit
+  IsPharmacist bit
+  IsPatient bit
+  IsEnabled bit
+}
+
+Table Patient {
+  Id int [pk]
+  Jmbg char(13) [unique]
+  Firstname nvarchar(100)
+  Lastname nvarchar(100)
+  DateOfBirth date
+  Phone nvarchar [null]
+  Address nvarchar [null]
+  City nvarchar [null]
+  DoctorId int [ref: > User.Id]
+  UserId int [null, ref: - User.Id]
+}
+
+Table SpecialistFinding {
+  Id int [pk]
+  PatientId int [ref: > Patient.Id]
+  SpecialistName nvarchar
+  Specialty nvarchar
+  FindingDate date
+  Diagnosis nvarchar
+  Description nvarchar
+}
+
+// ===== Lijekovi i lager =====
+Table Medicine {
+  Id int [pk]
+  Name nvarchar
+  GenericName nvarchar
+  Form nvarchar
+  PackageSize int
+  FullPrice decimal(10,2)
+  ParticipationPrice decimal(10,2) [null]
+  MinStockLevel int
+  Barcode nvarchar [null]
+}
+
+Table StockBatch {
+  Id int [pk]
+  MedicineId int [ref: > Medicine.Id]
+  BatchNumber nvarchar
+  ExpiryDate date
+  QuantityReceived int
+  QuantityAvailable int
+}
+
+// ===== Terapija =====
+Enum TherapyRequestStatus {
+  Pending
+  Approved
+  Rejected
+}
+
+Enum TherapyStatus {
+  Active
+  Finished
+  Cancelled
+}
+
+Table TherapyRequest {
+  Id int [pk]
+  PatientId int [ref: > Patient.Id]
+  DoctorId int [ref: > User.Id]
+  Note nvarchar
+  Status TherapyRequestStatus
+  DoctorComment nvarchar [null]
+}
+
+Table Therapy {
+  Id int [pk]
+  PatientId int [ref: > Patient.Id]
+  DoctorId int [ref: > User.Id]
+  TherapyRequestId int [null, ref: - TherapyRequest.Id]
+  Diagnosis nvarchar
+  StartDate date
+  EndDate date
+  Status TherapyStatus
+  QrCode nvarchar [unique]
+}
+
+Table TherapyItem {
+  Id int [pk]
+  TherapyId int [ref: > Therapy.Id]
+  MedicineId int [ref: > Medicine.Id]
+  DosePerIntake decimal(5,2)
+  IntakesPerDay int
+  DurationDays int
+  BoxesNeeded int
+  Instructions nvarchar [null]
+}
+
+// ===== Izdavanje i naplata =====
+Enum DispensingStatus {
+  Completed
+  Cancelled
+}
+
+Table Dispensing {
+  Id int [pk]
+  PatientId int [ref: > Patient.Id]
+  PharmacistId int [ref: > User.Id]
+  TherapyId int [null, ref: > Therapy.Id]
+  TotalFullPrice decimal(10,2)
+  TotalToPay decimal(10,2)
+  Status DispensingStatus
+}
+
+Table DispensingItem {
+  Id int [pk]
+  DispensingId int [ref: > Dispensing.Id]
+  StockBatchId int [ref: > StockBatch.Id]
+  MedicineId int [ref: > Medicine.Id]
+  Quantity int
+  UnitPrice decimal(10,2)
+  PatientPays decimal(10,2)
+}
+
+Table Currency {
+  Id int [pk]
+  Code char(3)
+  Name nvarchar
+  Symbol nvarchar
+  DecimalPlaces int
+  IsBase bit
+  IsEnabled bit
+}
+
+Table ExchangeRate {
+  Id int [pk]
+  CurrencyId int [ref: > Currency.Id]
+  RateToBase decimal(18,6)
+  ValidFromUtc datetime
+  Source nvarchar
+}
+
+Table Payment {
+  Id int [pk]
+  DispensingId int [ref: > Dispensing.Id]
+  CurrencyId int [ref: > Currency.Id]
+  Amount decimal(10,2)
+  AmountInBam decimal(10,2)
+  ExchangeRate decimal(18,6)
+}
+
+Table Refund {
+  Id int [pk]
+  PaymentId int [ref: > Payment.Id]
+  ProcessedById int [ref: > User.Id]
+  Amount decimal(10,2)
+  Reason nvarchar
+}
+
+// ===== Ostalo =====
+Table Notification {
+  Id int [pk]
+  UserId int [ref: > User.Id]
+  Title nvarchar
+  Message nvarchar
+  IsRead bit
+}
+
+Table Pharmacy {
+  Id int [pk]
+  Name nvarchar
+  Address nvarchar
+  City nvarchar
+  Phone nvarchar
+  Email nvarchar
+  WorkingHours nvarchar
+}
+
+Table AppSettings {
+  Id int [pk]
+  ExpiryWarningDays int
+}
