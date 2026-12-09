@@ -5,7 +5,6 @@ import { AdminLayoutComponent } from './admin-layout/admin-layout.component';
 import {MyProfileComponent} from '../account/my-profile/my-profile.component';
 import {AdminSettingsComponent} from './admin-settings/admin-settings.component';
 import {ExchangeRatesComponent} from './finance/exchange-rates/exchange-rates.component';
-import {unsavedChangesGuard} from '../shared/guards/unsaved-changes.guard';
 
 const routes: Routes = [
   {
