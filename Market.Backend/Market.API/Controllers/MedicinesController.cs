@@ -1,4 +1,5 @@
 ﻿using Market.Application.Modules.Medicines.Commands.Create;
+using Market.Application.Modules.Medicines.Queries.GetById;
 using Market.Application.Modules.Medicines.Queries.List;
 using Market.Shared.Constants;
 
@@ -20,6 +21,15 @@ public class MedicinesController(ISender sender) : ControllerBase
     [Authorize(Policy = PolicyNames.Admin)]
     public async Task<PageResult<ListMedicinesQueryDto>> List([FromQuery] ListMedicinesQuery query, CancellationToken ct)
     {
+        var result = await sender.Send(query, ct);
+        return result;
+    }
+
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = PolicyNames.Admin)]
+    public async Task<GetMedicineByIdQueryDto> GetById(int id, CancellationToken ct)
+    {
+        var query = new GetMedicineByIdQuery { Id = id };
         var result = await sender.Send(query, ct);
         return result;
     }
