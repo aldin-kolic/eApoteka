@@ -11,10 +11,10 @@ public class MedicinesController(ISender sender) : ControllerBase
 {
     [HttpPost]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task<int> Create(CreateMedicineCommand command, CancellationToken ct)
+    public async Task<ActionResult<int>> Create(CreateMedicineCommand command, CancellationToken ct)
     {
         int id = await sender.Send(command, ct);
-        return id;
+        return CreatedAtAction(nameof(GetById), new { id }, new { id });
     }
 
     [HttpGet]
