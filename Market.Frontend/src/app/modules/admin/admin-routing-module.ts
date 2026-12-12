@@ -5,12 +5,19 @@ import { AdminLayoutComponent } from './admin-layout/admin-layout.component';
 import {MyProfileComponent} from '../account/my-profile/my-profile.component';
 import {AdminSettingsComponent} from './admin-settings/admin-settings.component';
 import {ExchangeRatesComponent} from './finance/exchange-rates/exchange-rates.component';
+import {MedicinesListComponent} from './medicines/medicines-list/medicines-list.component';
+
 
 const routes: Routes = [
   {
     path: '',
     component: AdminLayoutComponent,
     children: [
+      // MEDICINES
+      {
+        path: 'medicines',
+        component: MedicinesListComponent,
+      },
       // FINANCE
       {
         path: 'exchange-rates',
@@ -29,7 +36,6 @@ const routes: Routes = [
         component: MyProfileComponent,
       },
 
-      // default admin route → /admin/products
       {
         path: '',
         redirectTo: 'exchange-rates',
