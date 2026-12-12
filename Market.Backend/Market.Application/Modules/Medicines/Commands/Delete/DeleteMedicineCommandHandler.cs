@@ -10,7 +10,7 @@ public sealed class DeleteMedicineCommandHandler(IAppDbContext ctx) : IRequestHa
         if (medicine is null)
             throw new MarketNotFoundException($"Lijek (ID={request.Id}) nije pronađen.");
 
-        // Soft delete: from now on the previous rate of the currency is used again for this period.
+        // Soft delete: Lijek ostaje u bazi, samo se postavi IsDeleted = true.
         ctx.Medicines.Remove(medicine);
         await ctx.SaveChangesAsync(ct);
 
