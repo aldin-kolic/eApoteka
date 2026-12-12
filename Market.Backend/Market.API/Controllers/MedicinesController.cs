@@ -1,5 +1,6 @@
 ﻿using Market.Application.Modules.Medicines.Commands.Create;
 using Market.Application.Modules.Medicines.Commands.Delete;
+using Market.Application.Modules.Medicines.Commands.Update;
 using Market.Application.Modules.Medicines.Queries.GetById;
 using Market.Application.Modules.Medicines.Queries.List;
 using Market.Shared.Constants;
@@ -34,10 +35,19 @@ public class MedicinesController(ISender sender) : ControllerBase
         var result = await sender.Send(query, ct);
         return result;
     }
+
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Admin)]
     public async Task Delete(int id, CancellationToken ct)
     {
         await sender.Send(new DeleteMedicineCommand { Id = id }, ct);
+    }
+
+    [HttpPut("{id:int}")]
+    [Authorize(Policy = PolicyNames.Admin)]
+    public async Task Update(int id, UpdateMedicineCommand command, CancellationToken ct)
+    {
+        command.Id = id;
+        await sender.Send(command, ct);
     }
 }
