@@ -51,13 +51,14 @@ classDiagram
 
     class Medicine {
         +string Name
-        +string GenericName
+        +string AtcCode
         +string Form
+        +string Manufacturer
+        +bool IsOnList
         +int PackageSize
-        +decimal FullPrice
-        +decimal? ParticipationPrice
+        +decimal Price
+        +decimal? ParticipationAmount
         +int MinStockLevel
-        +string? Barcode
         +List~StockBatch~ Batches
     }
 

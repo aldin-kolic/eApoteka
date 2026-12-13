@@ -43,14 +43,19 @@ Table SpecialistFinding {
 // ===== Lijekovi i lager =====
 Table Medicine {
   Id int [pk]
-  Name nvarchar
-  GenericName nvarchar
-  Form nvarchar
+  Name nvarchar(200)
+  AtcCode nchar(7) [note: 'ATC klasifikacija, npr. N02BE01; indeks, nije unique']
+  Form nvarchar(50)
+  Manufacturer nvarchar(100)
+  IsOnList bit [note: 'na listi lijekova koje pokriva osiguranje']
   PackageSize int
-  FullPrice decimal(10,2)
-  ParticipationPrice decimal(10,2) [null]
+  Price decimal(18,2)
+  ParticipationAmount decimal(18,2) [null, note: 'obavezno ako IsOnList, inače null; <= Price']
   MinStockLevel int
-  Barcode nvarchar [null]
+
+  Indexes {
+    AtcCode
+  }
 }
 
 Table StockBatch {

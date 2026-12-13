@@ -233,7 +233,9 @@
       "MY_PROFILE": "Moj profil",
       "LOGOUT": "Odjava",
       "PROMOTIONS": "Promocije",
-      "EXCHANGE_RATES": "Kursna lista"
+      "EXCHANGE_RATES": "Kursna lista",
+      "CODEBOOKS": "Šifarnici",
+      "MEDICINES": "Lijekovi"
     }
   },
   "ADMIN_SETTINGS": {
@@ -510,6 +512,27 @@
     "DELETED": "Kurs je obrisan.",
     "DELETE_TITLE": "Brisanje kursa",
     "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati ovaj kurs valute {{code}}? Konverzije za taj period koristiće prethodni kurs."
+  },
+  "MEDICINES": {
+    "NAME": "Naziv lijeka",
+    "ATC_CODE": "ATC kod",
+    "FORM": "Oblik lijeka",
+    "MANUFACTURER": "Proizvođač",
+    "IS_ON_LIST": "Na listi",
+    "PACKAGE_SIZE": "Veličina pakovanja",
+    "PRICE": "Cijena",
+    "PARTICIPATION_AMOUNT": "Participacija",
+    "NO_DATA": "Nema lijekova za prikaz",
+    "SEARCH": "Pretraga (naziv, ATC, oblik, proizvođač)",
+    "TITLE" : "Šifarnik lijekova",
+    "SUBTITLE": "Pregled, pretraga i uređivanje lijekova",
+    "ADD" : "Dodaj lijek",
+    "EDIT_TITLE": "Uređivanje lijeka",
+    "MIN_STOCK_LEVEL": "Minimalna zaliha",
+    "SAVED": "Lijek je sačuvan.",
+    "DELETE_TITLE": "Brisanje lijeka",
+    "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati lijek \"{{name}}\"?",
+    "DELETED": "Lijek je obrisan."
   },
   "COMMON": {
     "YES": "Da",

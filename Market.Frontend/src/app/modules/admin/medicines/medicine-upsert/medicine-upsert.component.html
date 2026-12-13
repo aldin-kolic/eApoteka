@@ -1,0 +1,92 @@
+<div class="container">
+  <!-- Naslovna kartica: naslov zavisi od toga da li dodajemo ili uređujemo -->
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>medication</mat-icon></div>
+      <div>
+        <h1>{{ (isEditMode ? 'MEDICINES.EDIT_TITLE' : 'MEDICINES.ADD') | translate }}</h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kartica s formom -->
+  <section class="section-card">
+    <!-- [formGroup] povezuje HTML s "form" iz TS-a; (ngSubmit) se okida na dugme type="submit" -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="medicine-form">
+
+      <!-- Tekstualna polja -->
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.NAME' | translate }}</mat-label>
+        <input matInput formControlName="name" />
+        <mat-error><app-fit-field-error [control]="form.controls.name" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.ATC_CODE' | translate }}</mat-label>
+        <input matInput formControlName="atcCode" maxlength="7" />
+        <mat-error><app-fit-field-error [control]="form.controls.atcCode" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.FORM' | translate }}</mat-label>
+        <input matInput formControlName="form" />
+        <mat-error><app-fit-field-error [control]="form.controls.form" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.MANUFACTURER' | translate }}</mat-label>
+        <input matInput formControlName="manufacturer" />
+        <mat-error><app-fit-field-error [control]="form.controls.manufacturer" /></mat-error>
+      </mat-form-field>
+
+      <!-- Polja s brojevima -->
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.PACKAGE_SIZE' | translate }}</mat-label>
+        <input matInput type="number" formControlName="packageSize" min="1" step="1" />
+        <mat-error><app-fit-field-error [control]="form.controls.packageSize" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.MIN_STOCK_LEVEL' | translate }}</mat-label>
+        <input matInput type="number" formControlName="minStockLevel" min="0" step="1" />
+        <mat-error><app-fit-field-error [control]="form.controls.minStockLevel" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.PRICE' | translate }}</mat-label>
+        <input matInput type="number" formControlName="price" min="0" step="0.01" />
+        <span matTextSuffix>&nbsp;KM</span>
+        <mat-error><app-fit-field-error [control]="form.controls.price" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'MEDICINES.PARTICIPATION_AMOUNT' | translate }}</mat-label>
+        <input matInput type="number" formControlName="participationAmount" min="0" step="0.01" />
+        <span matTextSuffix>&nbsp;KM</span>
+        <mat-error><app-fit-field-error [control]="form.controls.participationAmount" /></mat-error>
+      </mat-form-field>
+
+      <!-- Kvačica: da li je lijek na listi (pokriva ga zdravstveno osiguranje) -->
+      <mat-checkbox formControlName="isOnList" class="full-width">
+        {{ 'MEDICINES.IS_ON_LIST' | translate }}
+      </mat-checkbox>
+
+      <!-- Opšta greška s backenda (npr. 409 "lijek već postoji"); postavlja je stopLoading(applyServerErrors(...)) -->
+      @if (errorMessage) {
+        <p class="full-width form-error">{{ errorMessage }}</p>
+      }
+
+      <!-- Dugmad -->
+      <div class="form-actions full-width">
+        <button mat-stroked-button type="button" routerLink="/admin/medicines">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <!-- disabled dok se sprema, da se ne pošalje dva puta -->
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+          <mat-icon>save</mat-icon>
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
