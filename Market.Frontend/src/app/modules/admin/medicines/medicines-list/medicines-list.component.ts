@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../../../core/interceptors/error-logging-int
 import { FormControl } from '@angular/forms';
 import { distinctUntilChanged } from 'rxjs';
 import { debounceTime } from 'rxjs';
+import { Sort } from '@angular/material/sort';
 
 @Component({
   selector: 'app-medicines-list',
@@ -18,6 +19,7 @@ import { debounceTime } from 'rxjs';
 export class MedicinesListComponent
   extends BaseListPagedComponent<ListMedicinesQueryDto, ListMedicinesRequest>
   implements OnInit {
+  
   private api = inject(MedicinesApiService);
   private destroyRef = inject(DestroyRef);
 
@@ -57,5 +59,15 @@ export class MedicinesListComponent
         },
         error: (err) => this.stopLoading(getErrorMessage(err))
       });
+  }
+
+  onSortChange(sort: Sort) : void {
+    if (sort.direction) {
+      this.request.sortBy = sort.active;
+    } else { this.request.sortBy = null; }
+
+    this.request.sortDescending = sort.direction === 'desc';
+    this.request.paging.page = 1;
+    this.loadPagedData();
   }
 }
