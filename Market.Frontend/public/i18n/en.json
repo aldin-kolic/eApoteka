@@ -529,7 +529,10 @@
     "ADD" : "Add medicine",
     "EDIT_TITLE": "Edit medicine",
     "MIN_STOCK_LEVEL": "Minimum stock",
-    "SAVED": "The medicine was saved."
+    "SAVED": "The medicine was saved.",
+    "DELETE_TITLE": "Delete medicine",
+    "DELETE_MESSAGE": "Are you sure you want to delete the medicine \"{{name}}\"?",
+    "DELETED": "The medicine was deleted."
   },
   "COMMON": {
     "YES": "Yes",

@@ -5,9 +5,12 @@ import { MedicinesApiService } from '../../../../api-services/medicines/medicine
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
 import { FormControl } from '@angular/forms';
-import { distinctUntilChanged } from 'rxjs';
-import { debounceTime } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs';
 import { Sort } from '@angular/material/sort';
+import { TranslateService } from '@ngx-translate/core';
+import { ToasterService } from '../../../../core/services/toaster.service';
+import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
+import { DialogButton } from '../../../shared/models/dialog-config.model';
 
 @Component({
   selector: 'app-medicines-list',
@@ -22,6 +25,9 @@ export class MedicinesListComponent
   
   private api = inject(MedicinesApiService);
   private destroyRef = inject(DestroyRef);
+  private dialogHelper = inject(DialogHelperService);
+  private toaster = inject(ToasterService);
+  private translate = inject(TranslateService);
 
   readonly displayedColumns = ['name', 'atcCode', 'form', 'manufacturer', 'isOnList', 'packageSize', 'price', 'participationAmount', 'actions'];
   readonly searchControl = new FormControl<string>('', { nonNullable: true });
@@ -69,5 +75,33 @@ export class MedicinesListComponent
     this.request.sortDescending = sort.direction === 'desc';
     this.request.paging.page = 1;
     this.loadPagedData();
+  }
+
+  /**
+   * Brisanje uz potvrdu: DELETE ide na backend tek kad admin klikne "Da".
+   * Backend radi soft delete (IsDeleted), pa lijek nestaje iz liste, ali ostaje u bazi.
+   */
+  onDelete(medicine: ListMedicinesQueryDto): void {
+    this.dialogHelper
+      .confirm('MEDICINES.DELETE_TITLE', 'MEDICINES.DELETE_MESSAGE', { name: medicine.name })
+      .pipe(
+        // "Ne" / zatvaranje dijaloga → lanac staje, ništa se ne briše
+        filter((result) => result?.button === DialogButton.YES),
+        tap(() => this.startLoading()),
+        switchMap(() => this.api.delete(medicine.id)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: () => {
+          this.toaster.success(this.translate.instant('MEDICINES.DELETED'));
+          // osvježi tabelu; ako je obrisan zadnji red zadnje stranice,
+          // handlePageResult (bazna klasa) sam prebaci na prethodnu stranicu
+          this.loadPagedData();
+        },
+        error: (err) => {
+          this.stopLoading();
+          this.toaster.error(getErrorMessage(err));
+        }
+      });
   }
 }

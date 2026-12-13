@@ -89,6 +89,11 @@
                         [matTooltip]="'COMMON.EDIT' | translate">
                         <mat-icon>edit</mat-icon>
                     </button>
+                    <button mat-icon-button color="warn" type="button"
+                        (click)="onDelete(medicine)"
+                        [matTooltip]="'COMMON.DELETE' | translate">
+                        <mat-icon>delete</mat-icon>
+                    </button>
                 </td>
             </ng-container>
 
