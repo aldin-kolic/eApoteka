@@ -1,4 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { GetMedicineByIdQueryDto, CreateMedicineCommand } from '../../../../api-services/medicines/medicines-api.model';
 import { BaseFormComponent } from '../../../../core/components/base-classes/base-form-component';
@@ -35,6 +36,7 @@ export class MedicineUpsertComponent
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
   private id: number | null = null;
 
   ngOnInit(): void {
@@ -49,6 +51,15 @@ export class MedicineUpsertComponent
       minStockLevel: new FormControl<number | null>(0, { nonNullable: true, validators: [Validators.required, Validators.min(0)] }),
       participationAmount: new FormControl<number | null>(null, { nonNullable: true, validators: [Validators.min(0)] })
     });
+
+    // Participacija: početno stanje + prati kvačicu "Na listi".
+    // Kod uređivanja form.reset(...) u loadData() također okine valueChanges,
+    // pa se polje samo postavi prema učitanom lijeku.
+    this.updateParticipationState(this.form.controls.isOnList.value);
+    this.form.controls.isOnList.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isOnList) => this.updateParticipationState(isOnList));
+
     const idParam = this.route.snapshot.paramMap.get('id');
     this.id = idParam ? Number(idParam) : null;
     this.initForm(this.id !== null);
@@ -75,7 +86,7 @@ export class MedicineUpsertComponent
       error: (err) => this.stopLoading(getErrorMessage(err))
     });
   }
-  
+
   protected save(): void {
     const value = this.form.getRawValue();
     const command: CreateMedicineCommand = {
@@ -100,5 +111,27 @@ export class MedicineUpsertComponent
       },
       error: (err) => this.stopLoading(applyServerErrors(this.form, err))
     });
+  }
+
+  /**
+   * Pravilo s backenda: lijek na listi MORA imati participaciju, lijek koji nije na listi NE SMIJE.
+   * Zato je polje uključeno i obavezno samo kad je kvačica "Na listi" označena; inače je
+   * isključeno i prazno. getRawValue() u save() vraća i isključena polja, pa backend dobije null.
+   * Pravilo "participacija <= cijena" provjerava backend (greška se prikaže ispod polja).
+   */
+  private updateParticipationState(isOnList: boolean): void {
+    const participation = this.form.controls.participationAmount;
+
+    if (isOnList) {
+      participation.setValidators([Validators.required, Validators.min(0)]);
+      participation.enable();
+    } else {
+      participation.setValidators([Validators.min(0)]);
+      participation.setValue(null);
+      participation.disable();
+    }
+
+    // ponovo provjeri polje s novim pravilima
+    participation.updateValueAndValidity();
   }
 }
