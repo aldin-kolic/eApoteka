@@ -526,7 +526,9 @@
     "SEARCH" : "Search (name, ATC, form, manufacturer)",
     "TITLE" : "Medicines",
     "SUBTITLE": "Browse, search, and edit medicines",
-    "ADD" : "Add medicine"
+    "ADD" : "Add medicine",
+    "EDIT_TITLE": "Edit medicine",
+    "MIN_STOCK_LEVEL": "Minimum stock"
   },
   "COMMON": {
     "YES": "Yes",

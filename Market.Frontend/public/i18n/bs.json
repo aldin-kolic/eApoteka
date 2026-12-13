@@ -526,7 +526,9 @@
     "SEARCH": "Pretraga (naziv, ATC, oblik, proizvođač)",
     "TITLE" : "Šifarnik lijekova",
     "SUBTITLE": "Pregled, pretraga i uređivanje lijekova",
-    "ADD" : "Dodaj lijek"
+    "ADD" : "Dodaj lijek",
+    "EDIT_TITLE": "Uređivanje lijeka",
+    "MIN_STOCK_LEVEL": "Minimalna zaliha"
   },
   "COMMON": {
     "YES": "Da",
