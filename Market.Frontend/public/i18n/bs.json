@@ -522,7 +522,8 @@
     "PACKAGE_SIZE": "Veličina pakovanja",
     "PRICE": "Cijena",
     "PARTICIPATION_AMOUNT": "Participacija",
-    "NO_DATA": "Nema lijekova za prikaz"
+    "NO_DATA": "Nema lijekova za prikaz",
+    "SEARCH": "Pretraga (naziv, ATC, oblik, proizvođač)"
   },
   "COMMON": {
     "YES": "Da",

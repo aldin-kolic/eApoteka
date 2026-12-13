@@ -4,6 +4,9 @@ import { ListMedicinesQueryDto, ListMedicinesRequest } from '../../../../api-ser
 import { MedicinesApiService } from '../../../../api-services/medicines/medicines-api.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
+import { FormControl } from '@angular/forms';
+import { distinctUntilChanged } from 'rxjs';
+import { debounceTime } from 'rxjs';
 
 @Component({
   selector: 'app-medicines-list',
@@ -12,14 +15,14 @@ import { getErrorMessage } from '../../../../core/interceptors/error-logging-int
   styleUrl: './medicines-list.component.scss',
 })
 
-export class MedicinesListComponent 
-  extends BaseListPagedComponent<ListMedicinesQueryDto, ListMedicinesRequest> 
-  implements OnInit 
-{
+export class MedicinesListComponent
+  extends BaseListPagedComponent<ListMedicinesQueryDto, ListMedicinesRequest>
+  implements OnInit {
   private api = inject(MedicinesApiService);
   private destroyRef = inject(DestroyRef);
 
   readonly displayedColumns = ['name', 'atcCode', 'form', 'manufacturer', 'isOnList', 'packageSize', 'price', 'participationAmount'];
+  readonly searchControl = new FormControl<string>('', { nonNullable: true });
 
   constructor() {
     super();
@@ -28,6 +31,17 @@ export class MedicinesListComponent
 
   ngOnInit(): void {
     this.initList();
+    this.searchControl.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((value) => {
+        this.request.search = value;
+        this.request.paging.page = 1;
+        this.loadPagedData();
+      });
   }
 
   protected loadPagedData(): void {

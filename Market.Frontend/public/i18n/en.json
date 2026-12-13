@@ -522,7 +522,8 @@
     "PACKAGE_SIZE": "Package Size",
     "PRICE": "Price",
     "PARTICIPATION_AMOUNT": "Participation Amount",
-    "NO_DATA": "No medicines to display"
+    "NO_DATA": "No medicines to display",
+    "SEARCH" : "Search (name, ATC, form, manufacturer)"
   },
   "COMMON": {
     "YES": "Yes",
