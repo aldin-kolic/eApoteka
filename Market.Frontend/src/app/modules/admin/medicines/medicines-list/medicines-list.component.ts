@@ -23,7 +23,7 @@ export class MedicinesListComponent
   private api = inject(MedicinesApiService);
   private destroyRef = inject(DestroyRef);
 
-  readonly displayedColumns = ['name', 'atcCode', 'form', 'manufacturer', 'isOnList', 'packageSize', 'price', 'participationAmount'];
+  readonly displayedColumns = ['name', 'atcCode', 'form', 'manufacturer', 'isOnList', 'packageSize', 'price', 'participationAmount', 'actions'];
   readonly searchControl = new FormControl<string>('', { nonNullable: true });
 
   constructor() {

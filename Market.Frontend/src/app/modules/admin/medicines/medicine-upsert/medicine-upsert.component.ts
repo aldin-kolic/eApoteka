@@ -3,10 +3,12 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { GetMedicineByIdQueryDto, CreateMedicineCommand } from '../../../../api-services/medicines/medicines-api.model';
 import { BaseFormComponent } from '../../../../core/components/base-classes/base-form-component';
 import { MedicinesApiService } from '../../../../api-services/medicines/medicines-api.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { TranslateService } from '@ngx-translate/core';
 import { applyServerErrors } from '../../../../core/forms/server-errors';
+import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
+import { Observable } from 'rxjs/internal/Observable';
 
 interface MedicineForm {
   name: FormControl<string>;
@@ -32,6 +34,8 @@ export class MedicineUpsertComponent
   private router = inject(Router);
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
+  private route = inject(ActivatedRoute);
+  private id: number | null = null;
 
   ngOnInit(): void {
     this.form = new FormGroup<MedicineForm>({
@@ -45,9 +49,32 @@ export class MedicineUpsertComponent
       minStockLevel: new FormControl<number | null>(0, { nonNullable: true, validators: [Validators.required, Validators.min(0)] }),
       participationAmount: new FormControl<number | null>(null, { nonNullable: true, validators: [Validators.min(0)] })
     });
+    const idParam = this.route.snapshot.paramMap.get('id');
+    this.id = idParam ? Number(idParam) : null;
+    this.initForm(this.id !== null);
   }
 
-  protected loadData(): void { }
+  protected loadData(): void {
+    this.startLoading();
+    this.api.getById(this.id!).subscribe({
+      next: (medicine) => {
+        this.model = medicine;
+        this.form.reset({
+          name: medicine.name,
+          atcCode: medicine.atcCode,
+          form: medicine.form,
+          manufacturer: medicine.manufacturer,
+          isOnList: medicine.isOnList,
+          packageSize: medicine.packageSize,
+          price: medicine.price,
+          minStockLevel: medicine.minStockLevel,
+          participationAmount: medicine.participationAmount
+        });
+        this.stopLoading();
+      },
+      error: (err) => this.stopLoading(getErrorMessage(err))
+    });
+  }
   protected save(): void {
     const value = this.form.getRawValue();
     const command: CreateMedicineCommand = {
@@ -62,7 +89,10 @@ export class MedicineUpsertComponent
       participationAmount: value.participationAmount
     };
     this.startLoading();
-    this.api.create(command).subscribe({
+    const request$: Observable<unknown> = this.isEditMode
+      ? this.api.update(this.id!, command)
+      : this.api.create(command);
+    request$.subscribe({
       next: () => {
         this.toaster.success(this.translate.instant('MEDICINES.SAVED'));
         this.router.navigate(['/admin/medicines']);
