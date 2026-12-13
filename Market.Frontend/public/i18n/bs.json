@@ -233,7 +233,9 @@
       "MY_PROFILE": "Moj profil",
       "LOGOUT": "Odjava",
       "PROMOTIONS": "Promocije",
-      "EXCHANGE_RATES": "Kursna lista"
+      "EXCHANGE_RATES": "Kursna lista",
+      "CODEBOOKS": "Šifarnici",
+      "MEDICINES": "Lijekovi"
     }
   },
   "ADMIN_SETTINGS": {
