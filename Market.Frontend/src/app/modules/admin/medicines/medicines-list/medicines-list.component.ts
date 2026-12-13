@@ -11,12 +11,15 @@ import { getErrorMessage } from '../../../../core/interceptors/error-logging-int
   templateUrl: './medicines-list.component.html',
   styleUrl: './medicines-list.component.scss',
 })
+
 export class MedicinesListComponent 
   extends BaseListPagedComponent<ListMedicinesQueryDto, ListMedicinesRequest> 
   implements OnInit 
 {
   private api = inject(MedicinesApiService);
   private destroyRef = inject(DestroyRef);
+
+  readonly displayedColumns = ['name', 'atcCode', 'form', 'manufacturer', 'isOnList', 'packageSize', 'price', 'participationAmount'];
 
   constructor() {
     super();
