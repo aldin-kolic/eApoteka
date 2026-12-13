@@ -8,7 +8,7 @@ import { ToasterService } from '../../../../core/services/toaster.service';
 import { TranslateService } from '@ngx-translate/core';
 import { applyServerErrors } from '../../../../core/forms/server-errors';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
-import { Observable } from 'rxjs/internal/Observable';
+import { Observable } from 'rxjs';
 
 interface MedicineForm {
   name: FormControl<string>;
@@ -75,6 +75,7 @@ export class MedicineUpsertComponent
       error: (err) => this.stopLoading(getErrorMessage(err))
     });
   }
+  
   protected save(): void {
     const value = this.form.getRawValue();
     const command: CreateMedicineCommand = {
