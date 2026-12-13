@@ -523,7 +523,10 @@
     "PRICE": "Cijena",
     "PARTICIPATION_AMOUNT": "Participacija",
     "NO_DATA": "Nema lijekova za prikaz",
-    "SEARCH": "Pretraga (naziv, ATC, oblik, proizvođač)"
+    "SEARCH": "Pretraga (naziv, ATC, oblik, proizvođač)",
+    "TITLE" : "Šifarnik lijekova",
+    "SUBTITLE": "Pregled, pretraga i uređivanje lijekova",
+    "ADD" : "Dodaj lijek"
   },
   "COMMON": {
     "YES": "Da",

@@ -523,7 +523,10 @@
     "PRICE": "Price",
     "PARTICIPATION_AMOUNT": "Participation Amount",
     "NO_DATA": "No medicines to display",
-    "SEARCH" : "Search (name, ATC, form, manufacturer)"
+    "SEARCH" : "Search (name, ATC, form, manufacturer)",
+    "TITLE" : "Medicines",
+    "SUBTITLE": "Browse, search, and edit medicines",
+    "ADD" : "Add medicine"
   },
   "COMMON": {
     "YES": "Yes",
