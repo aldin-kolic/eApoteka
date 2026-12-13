@@ -528,7 +528,8 @@
     "SUBTITLE": "Browse, search, and edit medicines",
     "ADD" : "Add medicine",
     "EDIT_TITLE": "Edit medicine",
-    "MIN_STOCK_LEVEL": "Minimum stock"
+    "MIN_STOCK_LEVEL": "Minimum stock",
+    "SAVED": "The medicine was saved."
   },
   "COMMON": {
     "YES": "Yes",

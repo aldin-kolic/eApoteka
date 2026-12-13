@@ -28,3 +28,7 @@
   gap: 8px;
   margin-top: 16px;
 }
+
+.form-error {
+  @include admin-page.error-banner;
+}

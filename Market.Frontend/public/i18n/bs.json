@@ -528,7 +528,8 @@
     "SUBTITLE": "Pregled, pretraga i uređivanje lijekova",
     "ADD" : "Dodaj lijek",
     "EDIT_TITLE": "Uređivanje lijeka",
-    "MIN_STOCK_LEVEL": "Minimalna zaliha"
+    "MIN_STOCK_LEVEL": "Minimalna zaliha",
+    "SAVED": "Lijek je sačuvan."
   },
   "COMMON": {
     "YES": "Da",

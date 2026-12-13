@@ -71,12 +71,18 @@
         {{ 'MEDICINES.IS_ON_LIST' | translate }}
       </mat-checkbox>
 
+      <!-- Opšta greška s backenda (npr. 409 "lijek već postoji"); postavlja je stopLoading(applyServerErrors(...)) -->
+      @if (errorMessage) {
+        <p class="full-width form-error">{{ errorMessage }}</p>
+      }
+
       <!-- Dugmad -->
       <div class="form-actions full-width">
         <button mat-stroked-button type="button" routerLink="/admin/medicines">
           {{ 'COMMON.CANCEL' | translate }}
         </button>
-        <button mat-raised-button color="primary" type="submit">
+        <!-- disabled dok se sprema, da se ne pošalje dva puta -->
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
           <mat-icon>save</mat-icon>
           {{ 'COMMON.SAVE' | translate }}
         </button>
