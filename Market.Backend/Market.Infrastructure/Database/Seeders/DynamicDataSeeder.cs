@@ -44,8 +44,9 @@ public static class DynamicDataSeeder
             Address = "Maršala Tita 1",
             City = "Sarajevo",
             IsAdmin = true,
-            IsManager = false,
-            IsEmployee = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -59,8 +60,9 @@ public static class DynamicDataSeeder
             Address = "Ferhadija 12",
             City = "Sarajevo",
             IsAdmin = false,
-            IsManager = true,
-            IsEmployee = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -74,8 +76,9 @@ public static class DynamicDataSeeder
             Address = "Kralja Tvrtka 5",
             City = "Zenica",
             IsAdmin = false,
-            IsManager = false,
-            IsEmployee = true,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -89,8 +92,9 @@ public static class DynamicDataSeeder
             Address = "Zmaja od Bosne 8",
             City = "Sarajevo",
             IsAdmin = false,
-            IsManager = false,
-            IsEmployee = true,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -104,8 +108,9 @@ public static class DynamicDataSeeder
             Address = "Titova 3",
             City = "Tuzla",
             IsAdmin = false,
-            IsManager = false,
-            IsEmployee = true,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -120,8 +125,9 @@ public static class DynamicDataSeeder
             Address = "Bulevar Meše Selimovića 15",
             City = "Sarajevo",
             IsAdmin = false,
-            IsManager = false,
-            IsEmployee = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
         };
@@ -135,8 +141,9 @@ public static class DynamicDataSeeder
             Address = "Kneza Domagoja 22",
             City = "Mostar",
             IsAdmin = false,
-            IsManager = false,
-            IsEmployee = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow.AddDays(-25)
         };
@@ -150,8 +157,9 @@ public static class DynamicDataSeeder
             Address = "Trg slobode 4",
             City = "Tuzla",
             IsAdmin = false,
-            IsManager = false,
-            IsEmployee = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow.AddDays(-20)
         };
