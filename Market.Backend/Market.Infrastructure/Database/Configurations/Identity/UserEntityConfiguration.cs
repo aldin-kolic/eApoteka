@@ -49,7 +49,7 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
         b.Property(x => x.IsPatient)
             .HasDefaultValue(false);
 
-        // No HasDefaultValue(true) for IsEmployee/IsEnabled: EF Core does not send a bool that has the
+        // No HasDefaultValue(true) for IsPatient/IsEnabled: EF Core does not send a bool that has the
         // CLR default (false) when the column has a database default, so "false" could never be saved -
         // the database would silently store "true". Defaults belong in the entity (IsEnabled = true).
 
