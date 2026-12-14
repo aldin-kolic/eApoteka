@@ -10,4 +10,19 @@ public static class PolicyNames
     /// Only users whose access token contains the claim <c>is_admin = "true"</c>.
     /// </summary>
     public const string Admin = "Admin";
+
+    /// <summary>
+    /// Only users whose access token contains the claim <c>is_doctor = "true"</c>.
+    /// </summary>
+    public const string Doctor = "Doctor";
+
+    /// <summary>
+    /// Only users whose access token contains the claim <c>is_pharmacist = "true"</c>.
+    /// </summary>
+    public const string Pharmacist = "Pharmacist";
+    
+    /// <summary>
+    /// Only users whose access token contains the claim <c>is_patient = "true"</c>.
+    /// </summary>
+    public const string Patient = "Patient";
 }
