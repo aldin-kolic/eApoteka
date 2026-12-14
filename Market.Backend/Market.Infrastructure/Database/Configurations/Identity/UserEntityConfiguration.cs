@@ -40,7 +40,13 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
         b.Property(x => x.IsAdmin)
             .HasDefaultValue(false);
 
-        b.Property(x => x.IsManager)
+        b.Property(x => x.IsDoctor)
+            .HasDefaultValue(false);
+
+        b.Property(x => x.IsPharmacist)
+            .HasDefaultValue(false);
+
+        b.Property(x => x.IsPatient)
             .HasDefaultValue(false);
 
         // No HasDefaultValue(true) for IsEmployee/IsEnabled: EF Core does not send a bool that has the
