@@ -35,8 +35,9 @@ public sealed class JwtTokenService : IJwtTokenService
             new(ClaimTypes.NameIdentifier,   user.Id.ToString()),
             new(ClaimTypes.Email,            user.Email),
             new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
-            new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),
-            new("is_employee", user.IsEmployee.ToString().ToLowerInvariant()),
+            new("is_doctor",   user.IsDoctor.ToString().ToLowerInvariant()),
+            new("is_pharmacist", user.IsPharmacist.ToString().ToLowerInvariant()),
+            new("is_patient",  user.IsPatient.ToString().ToLowerInvariant()),
             new("ver",         user.TokenVersion.ToString()),
             new(JwtRegisteredClaimNames.Iat, ToUnixTimeSeconds(nowInstant).ToString(), ClaimValueTypes.Integer64),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N"))

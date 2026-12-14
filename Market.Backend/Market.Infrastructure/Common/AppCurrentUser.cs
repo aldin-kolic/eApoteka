@@ -26,9 +26,12 @@ public sealed class AppCurrentUser(IHttpContextAccessor httpContextAccessor)
     public bool IsAdmin =>
         _user?.FindFirstValue("is_admin")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
 
-    public bool IsManager =>
-        _user?.FindFirstValue("is_manager")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
+    public bool IsDoctor =>
+        _user?.FindFirstValue("is_doctor")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
 
-    public bool IsEmployee =>
-        _user?.FindFirstValue("is_employee")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
+    public bool IsPharmacist =>
+        _user?.FindFirstValue("is_pharmacist")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
+
+    public bool IsPatient =>
+        _user?.FindFirstValue("is_patient")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
 }

@@ -26,12 +26,18 @@ public interface IAppCurrentUser
     bool IsAdmin { get; }
 
     /// <summary>
-    /// Indicates whether the user is a manager.
+    /// Indicates whether the user is a doctor.
     /// </summary>
-    bool IsManager { get; }
+    bool IsDoctor { get; }
 
     /// <summary>
-    /// Indicates whether the user is a regular employee.
+    /// Indicates whether the user is a pharmacist.
     /// </summary>
-    bool IsEmployee { get; }
+    bool IsPharmacist { get; }
+
+    /// <summary>
+    /// Indicates whether the user is a patient.
+    /// </summary>
+    bool IsPatient { get; }
+
 }
