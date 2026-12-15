@@ -19,6 +19,7 @@ public static class DynamicDataSeeder
         // (SQL Server) ili EnsureCreated (InMemory baza u testovima).
 
         await SeedUsersAsync(context);
+        await SeedMedicinesAsync(context);
         await SeedExchangeRatesAsync(context);
     }
 
@@ -212,7 +213,31 @@ public static class DynamicDataSeeder
         Console.WriteLine("✅ Dynamic seed: demo users added.");
     }
 
+    /// <summary>
+    /// Dodaje lijekove iz MedicineSeedData koji još ne postoje u bazi (poređenje po nazivu).
+    /// Ne koristi AnyAsync: lijekovi uneseni ručno kroz admin CRUD ne smiju zaustaviti seed.
+    /// </summary>
+    private static async Task SeedMedicinesAsync(DatabaseContext context)
+    {
+        var existingNames = await context.Medicines
+            .Select(m => m.Name)
+            .ToListAsync();
 
+        var toAdd = MedicineSeedData.GetAll()
+            .Where(m => !existingNames.Contains(m.Name))
+            .ToList();
+
+        if (toAdd.Count == 0)
+            return;
+
+        foreach (var medicine in toAdd)
+            medicine.CreatedAtUtc = DateTime.UtcNow;
+
+        context.Medicines.AddRange(toAdd);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {toAdd.Count} medicines added.");
+    }
 
     /// <summary>
     /// Približni kursevi za USD, CHF, GBP i RSD na četiri datuma u 2026, da konverzija radi odmah nakon pokretanja.
