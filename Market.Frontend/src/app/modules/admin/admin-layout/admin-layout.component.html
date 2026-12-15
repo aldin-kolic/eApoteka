@@ -16,15 +16,20 @@
               <mat-icon>admin_panel_settings</mat-icon>
               {{ 'ADMIN_PANEL.ROLES.ADMIN' | translate }}
             </mat-chip>
-            } @else if (auth.isManager()) {
-            <mat-chip class="role-chip manager">
-              <mat-icon>manage_accounts</mat-icon>
-              {{ 'ADMIN_PANEL.ROLES.MANAGER' | translate }}
+            } @else if (auth.isDoctor()) {
+            <mat-chip class="role-chip doctor">
+              <mat-icon>medical_services</mat-icon>
+              {{ 'ADMIN_PANEL.ROLES.DOCTOR' | translate }}
             </mat-chip>
-            } @else if (auth.isEmployee()) {
-            <mat-chip class="role-chip employee">
-              <mat-icon>badge</mat-icon>
-              {{ 'ADMIN_PANEL.ROLES.EMPLOYEE' | translate }}
+            } @else if (auth.isPharmacist()) {
+            <mat-chip class="role-chip pharmacist">
+              <mat-icon>local_pharmacy</mat-icon>
+              {{ 'ADMIN_PANEL.ROLES.PHARMACIST' | translate }}
+            </mat-chip>
+            } @else if (auth.isPatient()) {
+            <mat-chip class="role-chip patient">
+              <mat-icon>person</mat-icon>
+              {{ 'ADMIN_PANEL.ROLES.PATIENT' | translate }}
             </mat-chip>
             }
           </div>
