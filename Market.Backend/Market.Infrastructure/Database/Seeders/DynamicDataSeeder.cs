@@ -22,7 +22,7 @@ public static class DynamicDataSeeder
         await SeedExchangeRatesAsync(context);
     }
 
-    
+
 
     /// <summary>
     /// Kreira demo korisnike ako ih još nema u bazi.
@@ -51,34 +51,114 @@ public static class DynamicDataSeeder
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        var manager = new MarketUserEntity
+        var doctor1 = new MarketUserEntity
         {
-            Firstname = "Manager",
-            Lastname = "Market",
-            Email = "manager@market.local",
-            PasswordHash = hasher.HashPassword(null!, "Manager123!"),
+            Firstname = "Amra",
+            Lastname = "Hodžić",
+            Email = "doctor1@eapoteka.local",
+            PasswordHash = hasher.HashPassword(null!, "Doctor123!"),
             Address = "Ferhadija 12",
             City = "Sarajevo",
             IsAdmin = false,
-            IsDoctor = false,
+            IsDoctor = true,
             IsPharmacist = false,
             IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        var employee = new MarketUserEntity
+        var doctor2 = new MarketUserEntity
         {
-            Firstname = "Employee",
-            Lastname = "Market",
-            Email = "employee@market.local",
-            PasswordHash = hasher.HashPassword(null!, "Employee123!"),
+            Firstname = "Emir",
+            Lastname = "Begović",
+            Email = "doctor2@eapoteka.local",
+            PasswordHash = hasher.HashPassword(null!, "Doctor123!"),
+            Address = "Kneza Domagoja 22",
+            City = "Mostar",
+            IsAdmin = false,
+            IsDoctor = true,
+            IsPharmacist = false,
+            IsPatient = false,
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var pharmacist1 = new MarketUserEntity
+        {
+            Firstname = "Lejla",
+            Lastname = "Mehmedović",
+            Email = "pharmacist1@eapoteka.local",
+            PasswordHash = hasher.HashPassword(null!, "Pharmacist123!"),
             Address = "Kralja Tvrtka 5",
             City = "Zenica",
             IsAdmin = false,
             IsDoctor = false,
-            IsPharmacist = false,
+            IsPharmacist = true,
             IsPatient = false,
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var pharmacist2 = new MarketUserEntity
+        {
+            Firstname = "Tarik",
+            Lastname = "Softić",
+            Email = "pharmacist2@eapoteka.local",
+            PasswordHash = hasher.HashPassword(null!, "Pharmacist123!"),
+            Address = "Bulevar Meše Selimovića 15",
+            City = "Sarajevo",
+            IsAdmin = false,
+            IsDoctor = false,
+            IsPharmacist = true,
+            IsPatient = false,
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var patient1 = new MarketUserEntity
+        {
+            Firstname = "Selma",
+            Lastname = "Kovačević",
+            Email = "patient1@eapoteka.local",
+            PasswordHash = hasher.HashPassword(null!, "Patient123!"),
+            Address = "Titova 3",
+            City = "Tuzla",
+            IsAdmin = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = true,
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var patient2 = new MarketUserEntity
+        {
+            Firstname = "Haris",
+            Lastname = "Delić",
+            Email = "patient2@eapoteka.local",
+            PasswordHash = hasher.HashPassword(null!, "Patient123!"),
+            Address = "Trg slobode 4",
+            City = "Tuzla",
+            IsAdmin = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = true,
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var patient3 = new MarketUserEntity
+        {
+            Firstname = "Merima",
+            Lastname = "Husić",
+            Email = "patient3@eapoteka.local",
+            PasswordHash = hasher.HashPassword(null!, "Patient123!"),
+            Address = "Mostarska 7",
+            City = "Konjic",
+            IsAdmin = false,
+            IsDoctor = false,
+            IsPharmacist = false,
+            IsPatient = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -93,7 +173,7 @@ public static class DynamicDataSeeder
             City = "Sarajevo",
             IsAdmin = false,
             IsDoctor = false,
-            IsPharmacist = false,
+            IsPharmacist = true,
             IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
@@ -109,77 +189,30 @@ public static class DynamicDataSeeder
             City = "Tuzla",
             IsAdmin = false,
             IsDoctor = false,
-            IsPharmacist = false,
+            IsPharmacist = true,
             IsPatient = false,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        // Demo customers for orders
-        var customer1 = new MarketUserEntity
-        {
-            Firstname = "Nina",
-            Lastname = "Bijedić",
-            Email = "nina.bijedic@email.com",
-            PasswordHash = hasher.HashPassword(null!, "Customer123!"),
-            Address = "Bulevar Meše Selimovića 15",
-            City = "Sarajevo",
-            IsAdmin = false,
-            IsDoctor = false,
-            IsPharmacist = false,
-            IsPatient = false,
-            IsEnabled = true,
-            CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
-        };
-
-        var customer2 = new MarketUserEntity
-        {
-            Firstname = "Iris",
-            Lastname = "Memić",
-            Email = "iris.memic@email.com",
-            PasswordHash = hasher.HashPassword(null!, "Customer123!"),
-            Address = "Kneza Domagoja 22",
-            City = "Mostar",
-            IsAdmin = false,
-            IsDoctor = false,
-            IsPharmacist = false,
-            IsPatient = false,
-            IsEnabled = true,
-            CreatedAtUtc = DateTime.UtcNow.AddDays(-25)
-        };
-
-        var customer3 = new MarketUserEntity
-        {
-            Firstname = "Azra",
-            Lastname = "Smajić",
-            Email = "azra.smajic@email.com",
-            PasswordHash = hasher.HashPassword(null!, "Customer123!"),
-            Address = "Trg slobode 4",
-            City = "Tuzla",
-            IsAdmin = false,
-            IsDoctor = false,
-            IsPharmacist = false,
-            IsPatient = false,
-            IsEnabled = true,
-            CreatedAtUtc = DateTime.UtcNow.AddDays(-20)
-        };
-
         context.Users.AddRange(
             admin,
-            manager,
-            employee,
+            doctor1,
+            doctor2,
+            pharmacist1,
+            pharmacist2,
+            patient1,
+            patient2,
+            patient3,
             dummyForSwagger,
-            dummyForTests,
-            customer1,
-            customer2,
-            customer3
+            dummyForTests
         );
 
         await context.SaveChangesAsync();
         Console.WriteLine("✅ Dynamic seed: demo users added.");
     }
 
-    
+
 
     /// <summary>
     /// Približni kursevi za USD, CHF, GBP i RSD na četiri datuma u 2026, da konverzija radi odmah nakon pokretanja.
