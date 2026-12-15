@@ -80,6 +80,7 @@ public class AccountIntegrationTests
         Assert.Equal("Titova 10", me.Address);
         Assert.Equal("Sarajevo", me.City);
         Assert.False(me.IsAdmin || me.IsDoctor || me.IsPharmacist); // a new account is a patient
+        Assert.True(me.IsPatient);
     }
 
     [Fact]
