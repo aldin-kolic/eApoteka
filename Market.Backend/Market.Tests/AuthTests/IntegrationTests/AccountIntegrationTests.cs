@@ -79,7 +79,8 @@ public class AccountIntegrationTests
         Assert.Equal(email, me!.Email);
         Assert.Equal("Titova 10", me.Address);
         Assert.Equal("Sarajevo", me.City);
-        Assert.False(me.IsAdmin || me.IsManager || me.IsEmployee); // a new account is a customer
+        Assert.False(me.IsAdmin || me.IsDoctor || me.IsPharmacist); // a new account is a patient
+        Assert.True(me.IsPatient);
     }
 
     [Fact]

@@ -20,8 +20,9 @@ public sealed class GetMeQueryHandler(IAppDbContext ctx, IAppCurrentUser current
                 Address = x.Address,
                 City = x.City,
                 IsAdmin = x.IsAdmin,
-                IsManager = x.IsManager,
-                IsEmployee = x.IsEmployee
+                IsDoctor = x.IsDoctor,
+                IsPharmacist = x.IsPharmacist,
+                IsPatient = x.IsPatient
             })
             .FirstOrDefaultAsync(ct);
 

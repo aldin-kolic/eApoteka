@@ -219,8 +219,9 @@
     "TITLE": "Admin Panel",
     "ROLES": {
       "ADMIN": "Administrator",
-      "MANAGER": "Menadžer",
-      "EMPLOYEE": "Zaposlenik"
+      "DOCTOR": "Doktor",
+      "PHARMACIST": "Farmaceut",
+      "PATIENT": "Pacijent"
     },
     "MENU": {
       "CATALOG": "KATALOG",

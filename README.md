@@ -51,18 +51,39 @@ Aplikacija: `http://localhost:4200`. Backend mora biti pokrenut.
 
 Ako HTTPS certifikat ne radi, pokrenite backend s profilom `http` i u `src/environments/environment.development.ts` stavite `apiUrl: 'http://localhost:5100'`.
 
-## Korisnici (demo podaci)
+## Testni nalozi i demo podaci
 
-| Email | Lozinka | Uloga |
-|---|---|---|
-| `admin@market.local` | `Admin123!` | administrator (`/admin`) |
-| `manager@market.local` | `Manager123!` | menadžer |
-| `employee@market.local` | `Employee123!` | uposlenik |
-| `nina.bijedic@email.com`, `iris.memic@email.com`, `azra.smajic@email.com` | `Customer123!` | kupci, vlasnici demo narudžbi |
-| `string` | `string` | za Swagger |
-| `test` | `test123` | za testove |
+| Uloga | Email | Lozinka | Ime |
+|---|---|---|---|
+| Administrator | `admin@market.local` | `Admin123!` | Admin Market |
+| Doktor | `doctor1@eapoteka.local` | `Doctor123!` | Amra Hodžić |
+| Doktor | `doctor2@eapoteka.local` | `Doctor123!` | Emir Begović |
+| Farmaceut | `pharmacist1@eapoteka.local` | `Pharmacist123!` | Lejla Mehmedović |
+| Farmaceut | `pharmacist2@eapoteka.local` | `Pharmacist123!` | Tarik Softić |
+| Pacijent | `patient1@eapoteka.local` | `Patient123!` | Selma Kovačević |
+| Pacijent | `patient2@eapoteka.local` | `Patient123!` | Haris Delić |
+| Pacijent | `patient3@eapoteka.local` | `Patient123!` | Merima Husić |
+| Farmaceut (Swagger) | `string` | `string` | |
+| Farmaceut (testovi) | `test` | `test123` | |
 
-Administrator nakon prijave ide na `/admin`, svi ostali na `/client`. Novi kupac se može registrovati na `/auth/register` (odmah je prijavljen). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
+Administrator nakon prijave ide na `/admin`, svi ostali (zasad) na `/client`. Samostalna registracija na `/auth/register` pravi **pacijenta** (odmah je prijavljen). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
+
+Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` (`Market.Infrastructure/Database/Seeders`) ubacuje i:
+
+- **98 lijekova** u 4 grupe (kardiovaskularni, antidijabetici, astma/KOPB, antibiotici), podaci u `MedicineSeedData.cs`. 85 ih je s Pozitivne A liste lijekova Kantona Sarajevo (ATC, proizvođač, pakovanje, cijena koju priznaje Zavod, participacija 0 KM), a 13 nije na listi (stvarni preparati, približne cijene).
+- **10 pacijenata** s ispravnim JMBG-om, raspoređenih na dva doktora; Selma, Haris i Merima su povezani s nalozima `patient1..3`.
+- **14 nalaza specijalista** (MKB-10 šifre: hipertenzija, dijabetes, astma, KOPB, infekcije) koji odgovaraju seed lijekovima.
+- **190 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
+
+Datumi (nalazi, rokovi serija) su relativni u odnosu na dan pokretanja, pa podaci ne zastarijevaju. Seeder ne radi u Production (nalozi s poznatim lozinkama).
+
+Korisnici, pacijenti, nalazi i serije se seed-aju samo ako je odgovarajuća tabela prazna, a lijekovi se dodaju po nazivu (ručno uneseni lijekovi ostaju). Za potpuno svježe demo podatke obrišite bazu i ponovo pokrenite backend:
+
+```bash
+cd Market.Backend
+dotnet ef database drop --project Market.Infrastructure --startup-project Market.API
+dotnet run --project Market.API
+```
 
 ## Okruženja (environments)
 

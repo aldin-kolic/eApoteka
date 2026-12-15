@@ -15,6 +15,8 @@ classDiagram
         +string Lastname
         +string Email
         +string PasswordHash
+        +string? Address
+        +string? City
         +bool IsAdmin
         +bool IsDoctor
         +bool IsPharmacist
@@ -25,9 +27,9 @@ classDiagram
 
     class Patient {
         +string Jmbg
-        +string Firstname
-        +string Lastname
-        +DateTime DateOfBirth
+        +string FirstName
+        +string LastName
+        +DateOnly DateOfBirth
         +string? Phone
         +string? Address
         +string? City
@@ -44,7 +46,8 @@ classDiagram
         +Patient Patient
         +string SpecialistName
         +string Specialty
-        +DateTime FindingDate
+        +DateOnly FindingDate
+        +string DiagnosisCode
         +string Diagnosis
         +string Description
     }
@@ -59,14 +62,14 @@ classDiagram
         +decimal Price
         +decimal? ParticipationAmount
         +int MinStockLevel
-        +List~StockBatch~ Batches
+        +List~StockBatch~ StockBatches
     }
 
     class StockBatch {
         +int MedicineId
         +Medicine Medicine
         +string BatchNumber
-        +DateTime ExpiryDate
+        +DateOnly ExpiryDate
         +int QuantityReceived
         +int QuantityAvailable
     }

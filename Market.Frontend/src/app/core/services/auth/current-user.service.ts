@@ -11,8 +11,9 @@ export class CurrentUserService {
 
   isAuthenticated = computed(() => this.auth.isAuthenticated());
   isAdmin = computed(() => this.auth.isAdmin());
-  isManager = computed(() => this.auth.isManager());
-  isEmployee = computed(() => this.auth.isEmployee());
+  isDoctor = computed(() => this.auth.isDoctor());
+  isPharmacist = computed(() => this.auth.isPharmacist());
+  isPatient = computed(() => this.auth.isPatient());
 
   get snapshot() {
     return this.auth.currentUser();
@@ -21,6 +22,8 @@ export class CurrentUserService {
   /** Pravilo: admin > ostali → client */
   getDefaultRoute(): string {
     const user = this.snapshot;
+    // Redoslijed: admin -> doktor -> farmaceut -> pacijent (uloga s najvise ovlasti ima prednost).
+    // Doktor i farmaceut zasad idu na /client; svoje module dobijaju u #7 i #9.
     if (!user) return '/auth/login';
 
     if (user.isAdmin) return '/admin';

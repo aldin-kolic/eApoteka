@@ -128,7 +128,8 @@ public class AccountUnitTests
         public string? Email => null;
         public bool IsAuthenticated => true;
         public bool IsAdmin => false;
-        public bool IsManager => false;
-        public bool IsEmployee => false;
+        public bool IsDoctor => false;
+        public bool IsPharmacist => false;
+        public bool IsPatient => false;
     }
 }
