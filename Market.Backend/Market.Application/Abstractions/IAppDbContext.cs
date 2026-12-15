@@ -1,5 +1,6 @@
 ﻿using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
+using Market.Domain.Entities.Patients;
 
 namespace Market.Application.Abstractions;
 
@@ -13,6 +14,9 @@ public interface IAppDbContext
     DbSet<CurrencyEntity> Currencies { get; }
     DbSet<ExchangeRateEntity> ExchangeRates { get; }
     DbSet<MedicineEntity> Medicines { get; }
+    DbSet<PatientEntity> Patients { get; }
+    DbSet<SpecialistFindingEntity> SpecialistFindings { get; }
+    DbSet<StockBatchEntity> StockBatches { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }
