@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Market.Domain.Entities.Finance;
-using Market.Domain.Entities.Identity;
+﻿using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Patients;
 
 namespace Market.Infrastructure.Database.Seeders;
@@ -22,6 +19,7 @@ public static class DynamicDataSeeder
         await SeedUsersAsync(context);
         await SeedMedicinesAsync(context);
         await SeedPatientsAsync(context);
+        await SeedFindingsAsync(context);
         await SeedExchangeRatesAsync(context);
     }
 
@@ -280,6 +278,104 @@ public static class DynamicDataSeeder
 
         Console.WriteLine($"✅ Dynamic seed: {patients.Count} patients added.");
     }
+
+    /// <summary>
+    /// Kreira nalaze specijalista koji se uklapaju u seed lijekove (hipertenzija, dijabetes, astma, infekcije),
+    /// da doktor u #11/#12 ima na osnovu čega propisati terapiju. Jasmina Omerović namjerno nema nalaz.
+    /// Datumi su relativni u odnosu na danas.
+    /// </summary>
+    private static async Task SeedFindingsAsync(DatabaseContext context)
+    {
+        if (await context.SpecialistFindings.AnyAsync())
+            return;
+
+        var patients = await context.Patients
+            .ToDictionaryAsync(p => $"{p.FirstName} {p.LastName}");
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var findings = new List<SpecialistFindingEntity>
+        {
+            // Selma Kovačević - dijabetes, kasnije i povišen pritisak
+            CreateFinding(patients["Selma Kovačević"], "dr. Mirza Halilović", "Endokrinologija", today.AddDays(-120),
+                "E11.9", "Dijabetes melitus tip 2 bez komplikacija",
+                "HbA1c 7,8%, glikemija natašte 8,4 mmol/L. Preporuka: metformin 2 x 500 mg, dijeta i fizička aktivnost. Kontrola HbA1c za 3 mjeseca."),
+            CreateFinding(patients["Selma Kovačević"], "dr. Edin Mehić", "Kardiologija", today.AddDays(-40),
+                "I10", "Esencijalna (primarna) hipertenzija",
+                "TA 150/95 mmHg u više mjerenja, EKG uredan. Preporuka: ramipril 2,5 mg ujutro, smanjen unos soli, kontrola za 6 sedmica."),
+
+            // Haris Delić - hipertenzija i povišen holesterol
+            CreateFinding(patients["Haris Delić"], "dr. Edin Mehić", "Kardiologija", today.AddDays(-200),
+                "I10", "Esencijalna (primarna) hipertenzija",
+                "TA 160/100 mmHg, hipertrofija lijeve komore na UZ srca. Preporuka: amlodipin 5 mg + enalapril 5 mg dnevno."),
+            CreateFinding(patients["Haris Delić"], "dr. Edin Mehić", "Kardiologija", today.AddDays(-60),
+                "E78.5", "Hiperlipidemija, nespecificirana",
+                "Ukupni holesterol 7,2 mmol/L, LDL 4,9 mmol/L. Preporuka: statin (atorvastatin 20 mg uveče), kontrola lipida za 3 mjeseca."),
+
+            // Merima Husić - astma
+            CreateFinding(patients["Merima Husić"], "dr. Aida Ćosić", "Pulmologija", today.AddDays(-90),
+                "J45.0", "Pretežno alergijska astma",
+                "Spirometrija: reverzibilna opstrukcija, FEV1 72%. Preporuka: salmeterol/flutikazon 25/125 mcg 2 x 2 udaha, salbutamol po potrebi."),
+
+            // Kemal Mujić - srčana slabost, fibrilacija atrija, dijabetes
+            CreateFinding(patients["Kemal Mujić"], "dr. Mirza Halilović", "Endokrinologija", today.AddDays(-300),
+                "E11.9", "Dijabetes melitus tip 2 bez komplikacija",
+                "Dugogodišnji dijabetes, HbA1c 8,1%. Preporuka: metformin 2 x 1000 mg + gliklazid, uvođenje inzulina ako HbA1c ostane > 8%."),
+            CreateFinding(patients["Kemal Mujić"], "dr. Edin Mehić", "Kardiologija", today.AddDays(-150),
+                "I50.0", "Kongestivna srčana insuficijencija",
+                "EF 38%, otoci potkoljenica, NYHA II. Preporuka: bisoprolol 5 mg, ramipril 2,5 mg, furosemid 40 mg ujutro, spironolakton 25 mg."),
+            CreateFinding(patients["Kemal Mujić"], "dr. Selma Hasić", "Kardiologija", today.AddDays(-30),
+                "I48", "Fibrilacija i undulacija atrija",
+                "Holter EKG: perzistentna fibrilacija atrija, frekvencija komora 95/min. Preporuka: oralna antikoagulantna terapija (acenokumarol) uz kontrolu INR-a."),
+
+            // Amela Zukić - hipertenzija
+            CreateFinding(patients["Amela Zukić"], "dr. Selma Hasić", "Kardiologija", today.AddDays(-75),
+                "I10", "Esencijalna (primarna) hipertenzija",
+                "TA 155/90 mmHg. Preporuka: lizinopril/hidrohlortiazid 10/12,5 mg ujutro, samokontrola pritiska kod kuće."),
+
+            // Nedim Hadžić - akutni sinusitis
+            CreateFinding(patients["Nedim Hadžić"], "dr. Damir Pašić", "Otorinolaringologija", today.AddDays(-10),
+                "J01.0", "Akutni maksilarni sinusitis",
+                "Bol i pritisak u predjelu maksilarnih sinusa 10 dana, gnojni sekret. Preporuka: amoksicilin/klavulanska kiselina 500/125 mg 3 x dnevno 7 dana."),
+
+            // Adnan Karić - upala krajnika
+            CreateFinding(patients["Adnan Karić"], "dr. Damir Pašić", "Otorinolaringologija", today.AddDays(-5),
+                "J03.9", "Akutni tonzilitis, nespecificiran",
+                "Temperatura 38,7 °C, gnojne naslage na tonzilama, brzi test na streptokok pozitivan. Preporuka: amoksicilin 500 mg 3 x dnevno 10 dana."),
+
+            // Lejla Begić (dijete) - astma
+            CreateFinding(patients["Lejla Begić"], "dr. Amila Kadić", "Pedijatrijska pulmologija", today.AddDays(-180),
+                "J45.0", "Pretežno alergijska astma",
+                "Noćni kašalj i zviždanje pri naporu, pozitivan kožni test na grinje. Preporuka: montelukast 4 mg uveče, salbutamol po potrebi."),
+
+            // Senad Ibrić - KOPB i hipertenzija
+            CreateFinding(patients["Senad Ibrić"], "dr. Edin Mehić", "Kardiologija", today.AddDays(-400),
+                "I10", "Esencijalna (primarna) hipertenzija",
+                "TA 165/95 mmHg, uredna bubrežna funkcija. Preporuka: perindopril 4 mg + indapamid 1,5 mg ujutro."),
+            CreateFinding(patients["Senad Ibrić"], "dr. Aida Ćosić", "Pulmologija", today.AddDays(-100),
+                "J44.9", "Hronična opstruktivna plućna bolest, nespecificirana",
+                "Dugogodišnji pušač, FEV1/FVC 0,62, dispneja pri umjerenom naporu. Preporuka: tiotropij 18 mcg jednom dnevno, prestanak pušenja.")
+        };
+
+        context.SpecialistFindings.AddRange(findings);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {findings.Count} specialist findings added.");
+    }
+
+    private static SpecialistFindingEntity CreateFinding(
+        PatientEntity patient, string specialistName, string specialty, DateOnly findingDate,
+        string diagnosisCode, string diagnosis, string description) => new()
+    {
+        PatientId = patient.Id,
+        SpecialistName = specialistName,
+        Specialty = specialty,
+        FindingDate = findingDate,
+        DiagnosisCode = diagnosisCode,
+        Diagnosis = diagnosis,
+        Description = description,
+        CreatedAtUtc = DateTime.UtcNow
+    };
 
     private static PatientEntity CreatePatient(
         string firstName, string lastName, DateOnly dateOfBirth, int region, int number,
