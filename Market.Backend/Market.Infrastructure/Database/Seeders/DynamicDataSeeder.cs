@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Patients;
 
 namespace Market.Infrastructure.Database.Seeders;
@@ -20,6 +21,7 @@ public static class DynamicDataSeeder
         await SeedMedicinesAsync(context);
         await SeedPatientsAsync(context);
         await SeedFindingsAsync(context);
+        await SeedStockBatchesAsync(context);
         await SeedExchangeRatesAsync(context);
     }
 
@@ -362,6 +364,93 @@ public static class DynamicDataSeeder
 
         Console.WriteLine($"✅ Dynamic seed: {findings.Count} specialist findings added.");
     }
+
+    /// <summary>
+    /// Kreira serije na lageru. Datumi isteka su relativni u odnosu na danas, da serije ne "isteknu" same od sebe.
+    /// Većina lijekova dobije 1-3 obične serije (dovoljno iznad MinStockLevel), a nekoliko lijekova
+    /// ima namjerno "zanimljive" slučajeve za kasnije flowove:
+    ///   Concor 5 mg       - dvije serije različitog roka (FEFO, #18)
+    ///   Amoxibos 500 mg   - serija koja ističe za manje od 30 dana (provjera rokova, #22)
+    ///   Duoclav 500/125   - serija kojoj je rok već istekao (ne smije se izdati)
+    ///   Lantus 100 j./ml  - ukupna količina ispod MinStockLevel (obavijest farmaceutu, #23)
+    ///   Spiriva, Tresiba  - bez ijedne serije ("nema na stanju")
+    /// </summary>
+    private static async Task SeedStockBatchesAsync(DatabaseContext context)
+    {
+        if (await context.StockBatches.AnyAsync())
+            return;
+
+        var medicines = await context.Medicines
+            .OrderBy(m => m.Id)
+            .ToListAsync();
+
+        var byName = medicines.ToDictionary(m => m.Name);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var batches = new List<StockBatchEntity>();
+
+        // --- Posebni slučajevi ---
+        // FEFO: izdaje se prvo serija koja prije ističe (MK26-1201), bez obzira kojim redom su stigle.
+        batches.Add(CreateBatch(byName["Concor 5 mg"], "MK26-1201", today.AddMonths(4), 40, 12));
+        batches.Add(CreateBatch(byName["Concor 5 mg"], "MK26-1544", today.AddMonths(14), 30, 30));
+
+        // Ističe za 20 dana + jedna svježa serija.
+        batches.Add(CreateBatch(byName["Amoxibos 500 mg"], "BO25-0877", today.AddDays(20), 50, 8));
+        batches.Add(CreateBatch(byName["Amoxibos 500 mg"], "BO26-0412", today.AddMonths(18), 40, 40));
+
+        // Rok istekao prije 10 dana + jedna važeća serija.
+        batches.Add(CreateBatch(byName["Duoclav 500 mg/125 mg"], "BO24-0193", today.AddDays(-10), 30, 5));
+        batches.Add(CreateBatch(byName["Duoclav 500 mg/125 mg"], "BO26-0655", today.AddMonths(11), 30, 26));
+
+        // Ispod minimuma: MinStockLevel 10, na stanju samo 3.
+        batches.Add(CreateBatch(byName["Lantus 100 j./ml"], "SA26-3310", today.AddMonths(9), 20, 3));
+
+        var specialCases = new HashSet<string>
+        {
+            "Concor 5 mg", "Amoxibos 500 mg", "Duoclav 500 mg/125 mg", "Lantus 100 j./ml",
+            "Spiriva 18 mcg", "Tresiba 100 i.j./ml" // ova dva namjerno nemaju nijednu seriju
+        };
+
+        // --- Obične serije za ostale lijekove ---
+        // Bez Random-a: vrijednosti zavise od rednog broja lijeka, pa je seed isti pri svakom pokretanju.
+        var i = 0;
+        foreach (var medicine in medicines.Where(m => !specialCases.Contains(m.Name)))
+        {
+            var batchCount = 1 + i % 3;
+
+            for (var b = 0; b < batchCount; b++)
+            {
+                var expiry = today.AddMonths(6 + (i * 5 + b * 7) % 19); // 6-24 mjeseca od danas
+                var received = medicine.MinStockLevel + 20 + 10 * b;
+                var available = received - (i + b) % 4 * 5;             // dio je već izdat
+
+                var batchNumber = $"{ManufacturerPrefix(medicine.Manufacturer)}{expiry.Year % 100 - 2:00}-{1000 + (i * 37 + b * 211) % 9000:0000}";
+
+                batches.Add(CreateBatch(medicine, batchNumber, expiry, received, available));
+            }
+
+            i++;
+        }
+
+        context.StockBatches.AddRange(batches);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {batches.Count} stock batches added.");
+    }
+
+    private static StockBatchEntity CreateBatch(
+        MedicineEntity medicine, string batchNumber, DateOnly expiryDate, int quantityReceived, int quantityAvailable) => new()
+    {
+        MedicineId = medicine.Id,
+        BatchNumber = batchNumber,
+        ExpiryDate = expiryDate,
+        QuantityReceived = quantityReceived,
+        QuantityAvailable = quantityAvailable,
+        CreatedAtUtc = DateTime.UtcNow
+    };
+
+    /// <summary>Prva dva slova proizvođača, npr. "Bosnalijek d.d." -> "BO", "Krka d.d." -> "KR".</summary>
+    private static string ManufacturerPrefix(string manufacturer) =>
+        new string(manufacturer.Where(char.IsLetter).Take(2).ToArray()).ToUpperInvariant();
 
     private static SpecialistFindingEntity CreateFinding(
         PatientEntity patient, string specialistName, string specialty, DateOnly findingDate,
