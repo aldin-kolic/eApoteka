@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Identity;
+using Market.Domain.Entities.Patients;
 
 namespace Market.Infrastructure.Database.Seeders;
 
@@ -20,6 +21,7 @@ public static class DynamicDataSeeder
 
         await SeedUsersAsync(context);
         await SeedMedicinesAsync(context);
+        await SeedPatientsAsync(context);
         await SeedExchangeRatesAsync(context);
     }
 
@@ -237,6 +239,83 @@ public static class DynamicDataSeeder
         await context.SaveChangesAsync();
 
         Console.WriteLine($"✅ Dynamic seed: {toAdd.Count} medicines added.");
+    }
+
+
+
+    /// <summary>
+    /// Kreira 10 demo pacijenata, podijeljenih na doctor1 i doctor2.
+    /// Prva tri su povezana s nalozima patient1..3 (UserId), ostali nemaju nalog.
+    /// AnyAsync je ovdje u redu: pacijenti nisu postojali prije ovog issuea, pa ih niko nije mogao unijeti ručno.
+    /// </summary>
+    private static async Task SeedPatientsAsync(DatabaseContext context)
+    {
+        if (await context.Patients.AnyAsync())
+            return;
+
+        var doctor1 = await context.Users.SingleAsync(u => u.Email == "doctor1@eapoteka.local");
+        var doctor2 = await context.Users.SingleAsync(u => u.Email == "doctor2@eapoteka.local");
+        var patientUser1 = await context.Users.SingleAsync(u => u.Email == "patient1@eapoteka.local");
+        var patientUser2 = await context.Users.SingleAsync(u => u.Email == "patient2@eapoteka.local");
+        var patientUser3 = await context.Users.SingleAsync(u => u.Email == "patient3@eapoteka.local");
+
+        // Regije u JMBG-u (BiH): 11 Bihać, 15 Mostar, 17 Sarajevo, 18 Tuzla, 19 Zenica.
+        // Broj (BBB): 000-499 muško, 500-999 žensko.
+        var patients = new List<PatientEntity>
+        {
+            CreatePatient("Selma", "Kovačević", new DateOnly(1988, 4, 12), 18, 512, "061 234 567", "Titova 3", "Tuzla", doctor1.Id, patientUser1.Id),
+            CreatePatient("Haris", "Delić", new DateOnly(1975, 9, 3), 18, 105, "062 345 678", "Trg slobode 4", "Tuzla", doctor1.Id, patientUser2.Id),
+            CreatePatient("Merima", "Husić", new DateOnly(1992, 11, 21), 15, 537, "063 456 789", "Mostarska 7", "Konjic", doctor2.Id, patientUser3.Id),
+            CreatePatient("Kemal", "Mujić", new DateOnly(1956, 1, 7), 17, 23, "061 111 222", "Zelenih beretki 15", "Sarajevo", doctor1.Id),
+            CreatePatient("Amela", "Zukić", new DateOnly(1963, 6, 30), 17, 645, "062 222 333", "Hamdije Kreševljakovića 20", "Sarajevo", doctor1.Id),
+            CreatePatient("Nedim", "Hadžić", new DateOnly(1981, 2, 14), 19, 211, "061 333 444", "Masarykova 9", "Zenica", doctor2.Id),
+            CreatePatient("Jasmina", "Omerović", new DateOnly(1970, 10, 25), 17, 780, null, "Grbavička 41", "Sarajevo", doctor2.Id),
+            CreatePatient("Adnan", "Karić", new DateOnly(2001, 5, 9), 17, 318, "060 444 555", "Džemala Bijedića 120", "Sarajevo", doctor1.Id),
+            CreatePatient("Lejla", "Begić", new DateOnly(2015, 12, 18), 17, 902, "061 555 666", "Ložionička 3", "Sarajevo", doctor2.Id),
+            CreatePatient("Senad", "Ibrić", new DateOnly(1949, 8, 2), 11, 57, null, "Bosanska 12", "Bihać", doctor2.Id)
+        };
+
+        context.Patients.AddRange(patients);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {patients.Count} patients added.");
+    }
+
+    private static PatientEntity CreatePatient(
+        string firstName, string lastName, DateOnly dateOfBirth, int region, int number,
+        string? phone, string? address, string? city, int doctorId, int? userId = null) => new()
+    {
+        Jmbg = BuildJmbg(dateOfBirth, region, number),
+        FirstName = firstName,
+        LastName = lastName,
+        DateOfBirth = dateOfBirth,
+        Phone = phone,
+        Address = address,
+        City = city,
+        DoctorId = doctorId,
+        UserId = userId,
+        CreatedAtUtc = DateTime.UtcNow
+    };
+
+    /// <summary>
+    /// Sastavlja JMBG (DDMMGGG RR BBB K) iz datuma rođenja, regije i broja i računa kontrolnu cifru.
+    /// Ako kontrolna cifra ispadne 10, taj broj ne daje ispravan JMBG: baca izuzetak da se odabere drugi.
+    /// </summary>
+    private static string BuildJmbg(DateOnly dateOfBirth, int region, int number)
+    {
+        var first12 = $"{dateOfBirth:ddMM}{dateOfBirth.Year % 1000:000}{region:00}{number:000}";
+        var d = first12.Select(c => c - '0').ToArray();
+
+        var sum = 7 * (d[0] + d[6]) + 6 * (d[1] + d[7]) + 5 * (d[2] + d[8])
+                + 4 * (d[3] + d[9]) + 3 * (d[4] + d[10]) + 2 * (d[5] + d[11]);
+
+        var k = 11 - (sum % 11);
+
+        if (k == 10)
+            throw new InvalidOperationException($"JMBG {first12}? nema ispravnu kontrolnu cifru - promijeni broj (BBB).");
+
+        var controlDigit = k == 11 ? 0 : k;
+        return first12 + controlDigit;
     }
 
     /// <summary>
