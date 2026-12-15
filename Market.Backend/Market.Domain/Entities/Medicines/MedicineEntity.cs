@@ -2,7 +2,7 @@
 
 namespace Market.Domain.Entities.Medicines;
 
-public class MedicineEntity : BaseEntity
+public sealed class MedicineEntity : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
     public string AtcCode { get; set; } = string.Empty;
@@ -13,6 +13,7 @@ public class MedicineEntity : BaseEntity
     public decimal Price { get; set; }
     public decimal? ParticipationAmount { get; set; }
     public int MinStockLevel { get; set; }
+    public ICollection<StockBatchEntity> StockBatches { get; set; } = new List<StockBatchEntity>();
 
     public static class Constraints
     {
