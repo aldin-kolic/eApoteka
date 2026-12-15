@@ -10,6 +10,8 @@ Table User {
   Lastname nvarchar(100)
   Email nvarchar(200) [unique]
   PasswordHash nvarchar
+  Address nvarchar(200) [null]
+  City nvarchar(100) [null]
   IsAdmin bit
   IsDoctor bit
   IsPharmacist bit
@@ -19,25 +21,31 @@ Table User {
 
 Table Patient {
   Id int [pk]
-  Jmbg char(13) [unique]
-  Firstname nvarchar(100)
-  Lastname nvarchar(100)
+  Jmbg nchar(13) [note: 'unique među neobrisanima (filter IsDeleted = 0)']
+  FirstName nvarchar(100)
+  LastName nvarchar(100)
   DateOfBirth date
-  Phone nvarchar [null]
-  Address nvarchar [null]
-  City nvarchar [null]
-  DoctorId int [ref: > User.Id]
-  UserId int [null, ref: - User.Id]
+  Phone nvarchar(20) [null]
+  Address nvarchar(100) [null]
+  City nvarchar(50) [null]
+  DoctorId int [ref: > User.Id, note: 'Restrict']
+  UserId int [null, ref: - User.Id, note: 'nalog pacijenta (1:1), unique kad nije null; Restrict']
+
+  Indexes {
+    Jmbg [unique]
+    UserId [unique]
+  }
 }
 
 Table SpecialistFinding {
   Id int [pk]
-  PatientId int [ref: > Patient.Id]
-  SpecialistName nvarchar
-  Specialty nvarchar
+  PatientId int [ref: > Patient.Id, note: 'Cascade']
+  SpecialistName nvarchar(100)
+  Specialty nvarchar(100)
   FindingDate date
-  Diagnosis nvarchar
-  Description nvarchar
+  DiagnosisCode nvarchar(7) [note: 'MKB-10 šifra, npr. I10, E11.9']
+  Diagnosis nvarchar(200)
+  Description nvarchar(2000)
 }
 
 // ===== Lijekovi i lager =====
@@ -60,11 +68,11 @@ Table Medicine {
 
 Table StockBatch {
   Id int [pk]
-  MedicineId int [ref: > Medicine.Id]
-  BatchNumber nvarchar
+  MedicineId int [ref: > Medicine.Id, note: 'Restrict']
+  BatchNumber nvarchar(50)
   ExpiryDate date
-  QuantityReceived int
-  QuantityAvailable int
+  QuantityReceived int [note: 'primljeno (istorija, ne mijenja se)']
+  QuantityAvailable int [note: 'trenutno stanje; 0 <= Available <= Received']
 }
 
 // ===== Terapija =====
