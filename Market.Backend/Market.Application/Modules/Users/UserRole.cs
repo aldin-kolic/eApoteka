@@ -1,5 +1,6 @@
 namespace Market.Application.Modules.Users;
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum UserRole
 {
     Admin,
