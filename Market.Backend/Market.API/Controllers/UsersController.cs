@@ -1,0 +1,26 @@
+using Market.Application.Modules.Users.Queries.GetById;
+using Market.Application.Modules.Users.Queries.List;
+using Market.Shared.Constants;
+
+namespace Market.API.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+[Authorize(Policy = PolicyNames.Admin)]
+public class UsersController (ISender sender) : ControllerBase
+{
+    [HttpGet]
+    public async Task<PageResult<ListUsersQueryDto>> List([FromQuery] ListUsersQuery query, CancellationToken ct)
+    {
+        var result = await sender.Send(query, ct);
+        return result;
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<GetUserByIdQueryDto> GetById(int id, CancellationToken ct)
+    {
+        var query = new GetUserByIdQuery { Id = id };
+        var result = await sender.Send(query, ct);
+        return result;
+    }
+}
