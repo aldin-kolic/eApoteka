@@ -1,0 +1,78 @@
+@use '../../admin-page';
+
+.container {
+  @include admin-page.container;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.table-card {
+  @include admin-page.table-card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+
+  .search-field {
+    min-width: 280px;
+  }
+}
+
+table {
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+// Chip uloge - iste boje kao u admin-layout, ali tamniji tekst
+// jer je tabela na bijeloj pozadini
+.role-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.admin {
+    background: rgba(239, 83, 80, 0.15);
+    color: #c62828;
+  }
+
+  &.doctor {
+    background: rgba(255, 167, 38, 0.18);
+    color: #e65100;
+  }
+
+  &.pharmacist {
+    background: rgba(102, 187, 106, 0.18);
+    color: #2e7d32;
+  }
+
+  &.patient {
+    background: rgba(66, 165, 245, 0.15);
+    color: #1565c0;
+  }
+}
+
+.status {
+  color: #2e7d32;
+  font-weight: 500;
+
+  &.disabled {
+    color: #c62828;
+  }
+}

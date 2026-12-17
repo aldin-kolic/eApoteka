@@ -7,6 +7,8 @@ import {AdminSettingsComponent} from './admin-settings/admin-settings.component'
 import {ExchangeRatesComponent} from './finance/exchange-rates/exchange-rates.component';
 import {MedicinesListComponent} from './medicines/medicines-list/medicines-list.component';
 import {MedicineUpsertComponent} from './medicines/medicine-upsert/medicine-upsert.component';
+import {UsersListComponent} from './users/users-list/users-list.component';
+import {UserUpsertComponent} from './users/user-upsert/user-upsert.component';
 
 
 const routes: Routes = [
@@ -14,6 +16,19 @@ const routes: Routes = [
     path: '',
     component: AdminLayoutComponent,
     children: [
+      // USERS
+      {
+        path: 'users',
+        component: UsersListComponent,
+      },
+      {
+        path: 'users/new',
+        component: UserUpsertComponent,
+      },
+      {
+        path: 'users/:id/edit',
+        component: UserUpsertComponent,
+      },
       // MEDICINES
       {
         path: 'medicines',

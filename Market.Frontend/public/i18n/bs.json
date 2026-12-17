@@ -236,7 +236,8 @@
       "PROMOTIONS": "Promocije",
       "EXCHANGE_RATES": "Kursna lista",
       "CODEBOOKS": "Šifarnici",
-      "MEDICINES": "Lijekovi"
+      "MEDICINES": "Lijekovi",
+      "USERS": "Korisnici"
     }
   },
   "ADMIN_SETTINGS": {
@@ -534,6 +535,40 @@
     "DELETE_TITLE": "Brisanje lijeka",
     "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati lijek \"{{name}}\"?",
     "DELETED": "Lijek je obrisan."
+  },
+  "USERS": {
+    "TITLE": "Korisnici",
+    "SUBTITLE": "Pregled korisnika, uloga i pristupa aplikaciji",
+    "ADD": "Dodaj korisnika",
+    "SEARCH": "Pretraga (ime, prezime, email)",
+    "NAME": "Ime i prezime",
+    "EMAIL": "Email",
+    "ROLE": "Uloga",
+    "CITY": "Grad",
+    "STATUS": "Status",
+    "ALL_ROLES": "Sve uloge",
+    "ALL_STATUSES": "Svi",
+    "STATUS_ACTIVE": "Aktivan",
+    "STATUS_DISABLED": "Ukinut pristup",
+    "NO_DATA": "Nema korisnika za prikaz",
+    "EDIT_TITLE": "Uređivanje korisnika",
+    "INITIAL_PASSWORD": "Početna lozinka",
+    "CREATED": "Korisnik je dodan.",
+    "UPDATED": "Izmjene su sačuvane.",
+    "DISABLE_ACTION": "Ukini pristup",
+    "DISABLE_TITLE": "Ukidanje pristupa",
+    "DISABLE_MESSAGE": "Da li ste sigurni da želite ukinuti pristup korisniku \"{{name}}\"? Korisnik će odmah biti odjavljen sa svih uređaja.",
+    "DISABLED": "Pristup korisniku \"{{name}}\" je ukinut.",
+    "ENABLE_ACTION": "Vrati pristup",
+    "ENABLE_TITLE": "Vraćanje pristupa",
+    "ENABLE_MESSAGE": "Da li želite vratiti pristup korisniku \"{{name}}\"?",
+    "ENABLED": "Pristup korisniku \"{{name}}\" je vraćen.",
+    "ROLES": {
+      "Admin": "Administrator",
+      "Doctor": "Doktor",
+      "Pharmacist": "Farmaceut",
+      "Patient": "Pacijent"
+    }
   },
   "COMMON": {
     "YES": "Da",

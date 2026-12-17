@@ -9,6 +9,8 @@ import { ExchangeRatesComponent } from './finance/exchange-rates/exchange-rates.
 import { AdminSettingsComponent } from './admin-settings/admin-settings.component';
 import { MedicinesListComponent } from './medicines/medicines-list/medicines-list.component';
 import { MedicineUpsertComponent } from './medicines/medicine-upsert/medicine-upsert.component';
+import { UsersListComponent } from './users/users-list/users-list.component';
+import { UserUpsertComponent } from './users/user-upsert/user-upsert.component';
 
 
 @NgModule({
@@ -18,6 +20,8 @@ import { MedicineUpsertComponent } from './medicines/medicine-upsert/medicine-up
     AdminSettingsComponent,
     MedicinesListComponent,
     MedicineUpsertComponent,
+    UsersListComponent,
+    UserUpsertComponent,
   ],
   imports: [
     AdminRoutingModule,
