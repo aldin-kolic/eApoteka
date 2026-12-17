@@ -23,4 +23,15 @@ public static class UserRoleExtensions
 
         return UserRole.Patient;
     }
+
+    public static void SetRole(this MarketUserEntity user, UserRole role)
+    {
+        user.IsAdmin = role == UserRole.Admin;
+
+        user.IsDoctor = role == UserRole.Doctor;
+
+        user.IsPharmacist = role == UserRole.Pharmacist;
+
+        user.IsPatient = role == UserRole.Patient;
+    }
 }
