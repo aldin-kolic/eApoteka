@@ -1,0 +1,81 @@
+<div class="container">
+  <!-- Naslovna kartica: naslov zavisi od toga da li dodajemo ili uređujemo -->
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>{{ isEditMode ? 'manage_accounts' : 'person_add' }}</mat-icon></div>
+      <div>
+        <h1>{{ (isEditMode ? 'USERS.EDIT_TITLE' : 'USERS.ADD') | translate }}</h1>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="user-form">
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'ACCOUNT.FIELDS.FIRSTNAME' | translate }}</mat-label>
+        <input matInput formControlName="firstname" />
+        <mat-error><app-fit-field-error [control]="form.controls.firstname" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'ACCOUNT.FIELDS.LASTNAME' | translate }}</mat-label>
+        <input matInput formControlName="lastname" />
+        <mat-error><app-fit-field-error [control]="form.controls.lastname" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'ACCOUNT.FIELDS.EMAIL' | translate }}</mat-label>
+        <input matInput formControlName="email" type="email" autocomplete="off" />
+        <mat-error><app-fit-field-error [control]="form.controls.email" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'USERS.ROLE' | translate }}</mat-label>
+        <mat-select formControlName="role">
+          @for (role of roles; track role) {
+            <mat-option [value]="role">{{ 'USERS.ROLES.' + role | translate }}</mat-option>
+          }
+        </mat-select>
+        <mat-error><app-fit-field-error [control]="form.controls.role" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'ACCOUNT.FIELDS.ADDRESS' | translate }}</mat-label>
+        <input matInput formControlName="address" />
+        <mat-error><app-fit-field-error [control]="form.controls.address" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'ACCOUNT.FIELDS.CITY' | translate }}</mat-label>
+        <input matInput formControlName="city" />
+        <mat-error><app-fit-field-error [control]="form.controls.city" /></mat-error>
+      </mat-form-field>
+
+      <!-- Početna lozinka: kontrola postoji samo kod dodavanja (vidi ngOnInit) -->
+      @if (form.controls.password; as password) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'USERS.INITIAL_PASSWORD' | translate }}</mat-label>
+          <input matInput formControlName="password" type="password" autocomplete="new-password" />
+          <mat-hint>{{ 'ACCOUNT.FIELDS.PASSWORD_HINT' | translate: { min: passwordMinLength } }}</mat-hint>
+          <mat-error><app-fit-field-error [control]="password" /></mat-error>
+        </mat-form-field>
+      }
+
+      <!-- Opšta greška s backenda (409: email zauzet, vlastita uloga, doktor s pacijentima) -->
+      @if (errorMessage) {
+        <p class="full-width form-error">{{ errorMessage }}</p>
+      }
+
+      <div class="form-actions full-width">
+        <button mat-stroked-button type="button" routerLink="/admin/users">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+          <mat-icon>save</mat-icon>
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

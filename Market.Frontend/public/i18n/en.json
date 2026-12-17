@@ -551,6 +551,10 @@
     "STATUS_ACTIVE": "Active",
     "STATUS_DISABLED": "Access revoked",
     "NO_DATA": "No users to display",
+    "EDIT_TITLE": "Edit user",
+    "INITIAL_PASSWORD": "Initial password",
+    "CREATED": "User has been added.",
+    "UPDATED": "Changes have been saved.",
     "ROLES": {
       "Admin": "Administrator",
       "Doctor": "Doctor",

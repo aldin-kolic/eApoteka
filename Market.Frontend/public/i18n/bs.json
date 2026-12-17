@@ -551,6 +551,10 @@
     "STATUS_ACTIVE": "Aktivan",
     "STATUS_DISABLED": "Ukinut pristup",
     "NO_DATA": "Nema korisnika za prikaz",
+    "EDIT_TITLE": "Uređivanje korisnika",
+    "INITIAL_PASSWORD": "Početna lozinka",
+    "CREATED": "Korisnik je dodan.",
+    "UPDATED": "Izmjene su sačuvane.",
     "ROLES": {
       "Admin": "Administrator",
       "Doctor": "Doktor",

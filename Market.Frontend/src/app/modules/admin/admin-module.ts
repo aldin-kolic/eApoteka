@@ -10,6 +10,7 @@ import { AdminSettingsComponent } from './admin-settings/admin-settings.componen
 import { MedicinesListComponent } from './medicines/medicines-list/medicines-list.component';
 import { MedicineUpsertComponent } from './medicines/medicine-upsert/medicine-upsert.component';
 import { UsersListComponent } from './users/users-list/users-list.component';
+import { UserUpsertComponent } from './users/user-upsert/user-upsert.component';
 
 
 @NgModule({
@@ -20,6 +21,7 @@ import { UsersListComponent } from './users/users-list/users-list.component';
     MedicinesListComponent,
     MedicineUpsertComponent,
     UsersListComponent,
+    UserUpsertComponent,
   ],
   imports: [
     AdminRoutingModule,
