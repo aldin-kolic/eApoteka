@@ -1,1 +1,117 @@
-<p>users-list works!</p>
+<div class="container">
+    <!-- Naslovna kartica -->
+    <div class="header-card">
+        <div class="title-section">
+            <div class="title-icon"><mat-icon>group</mat-icon></div>
+            <div>
+                <h1>{{ 'USERS.TITLE' | translate }}</h1>
+                <p class="subtitle">{{ 'USERS.SUBTITLE' | translate }}</p>
+            </div>
+        </div>
+        <div class="actions">
+            <button mat-raised-button color="primary" type="button" routerLink="/admin/users/new">
+                <mat-icon>person_add</mat-icon>
+                {{ 'USERS.ADD' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Kartica s tabelom -->
+    <section class="table-card">
+        <div class="table-toolbar">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'USERS.ROLE' | translate }}</mat-label>
+                <mat-select [value]="request.role ?? null" (selectionChange)="onRoleChange($event.value)">
+                    <mat-option [value]="null">{{ 'USERS.ALL_ROLES' | translate }}</mat-option>
+                    @for (r of roles; track r) {
+                    <mat-option [value]="r">{{ 'USERS.ROLES.' + r | translate }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'USERS.STATUS' | translate }}</mat-label>
+                <!-- [value]="true" je pravi boolean; value="true" bi bio tekst "true" -->
+                <mat-select [value]="request.isEnabled ?? null" (selectionChange)="onStatusChange($event.value)">
+                    <mat-option [value]="null">{{ 'USERS.ALL_STATUSES' | translate }}</mat-option>
+                    <mat-option [value]="true">{{ 'USERS.STATUS_ACTIVE' | translate }}</mat-option>
+                    <mat-option [value]="false">{{ 'USERS.STATUS_DISABLED' | translate }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+                <mat-label>{{ 'USERS.SEARCH' | translate }}</mat-label>
+                <mat-icon matPrefix>search</mat-icon>
+                <input matInput [formControl]="searchControl" />
+            </mat-form-field>
+        </div>
+
+        @if (errorMessage) {
+        <div class="state">
+            <p>{{ errorMessage }}</p>
+            <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+                <mat-icon>refresh</mat-icon>
+                {{ 'COMMON.RETRY' | translate }}
+            </button>
+        </div>
+        } @else {
+        <table mat-table [dataSource]="items" [class.loading]="isLoading" matSort
+            (matSortChange)="onSortChange($event)">
+            <!-- Ime kolone "lastname" = backend sortira po prezimenu -->
+            <ng-container matColumnDef="lastname">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'USERS.NAME' | translate }}</th>
+                <td mat-cell *matCellDef="let user">{{ user.firstname }} {{ user.lastname }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'USERS.EMAIL' | translate }}</th>
+                <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+            </ng-container>
+
+            <!-- Bez mat-sort-header: backend ne sortira po ulozi (4 bool polja) -->
+            <ng-container matColumnDef="role">
+                <th mat-header-cell *matHeaderCellDef>{{ 'USERS.ROLE' | translate }}</th>
+                <td mat-cell *matCellDef="let user">
+                    <span class="role-chip" [ngClass]="user.role.toLowerCase()">
+                        {{ 'USERS.ROLES.' + user.role | translate }}
+                    </span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="city">
+                <th mat-header-cell *matHeaderCellDef>{{ 'USERS.CITY' | translate }}</th>
+                <td mat-cell *matCellDef="let user">{{ user.city ?? '–' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="isEnabled">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'USERS.STATUS' | translate }}</th>
+                <td mat-cell *matCellDef="let user">
+                    <span class="status" [class.disabled]="!user.isEnabled">
+                        {{ (user.isEnabled ? 'USERS.STATUS_ACTIVE' : 'USERS.STATUS_DISABLED') | translate }}
+                    </span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>{{ 'COMMON.ACTIONS' | translate }}</th>
+                <td mat-cell *matCellDef="let user">
+                    <button mat-icon-button type="button"
+                        [routerLink]="[user.id, 'edit']"
+                        [matTooltip]="'COMMON.EDIT' | translate">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+                    {{ (isLoading ? 'COMMON.LOADING' : 'USERS.NO_DATA') | translate }}
+                </td>
+            </tr>
+        </table>
+        <app-fit-paginator-bar [vm]="this" />
+        }
+    </section>
+</div>

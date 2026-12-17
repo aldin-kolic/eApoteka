@@ -536,6 +536,28 @@
     "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati lijek \"{{name}}\"?",
     "DELETED": "Lijek je obrisan."
   },
+  "USERS": {
+    "TITLE": "Korisnici",
+    "SUBTITLE": "Pregled korisnika, uloga i pristupa aplikaciji",
+    "ADD": "Dodaj korisnika",
+    "SEARCH": "Pretraga (ime, prezime, email)",
+    "NAME": "Ime i prezime",
+    "EMAIL": "Email",
+    "ROLE": "Uloga",
+    "CITY": "Grad",
+    "STATUS": "Status",
+    "ALL_ROLES": "Sve uloge",
+    "ALL_STATUSES": "Svi",
+    "STATUS_ACTIVE": "Aktivan",
+    "STATUS_DISABLED": "Ukinut pristup",
+    "NO_DATA": "Nema korisnika za prikaz",
+    "ROLES": {
+      "Admin": "Administrator",
+      "Doctor": "Doktor",
+      "Pharmacist": "Farmaceut",
+      "Patient": "Pacijent"
+    }
+  },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",

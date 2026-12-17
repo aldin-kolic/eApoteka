@@ -536,6 +536,28 @@
     "DELETE_MESSAGE": "Are you sure you want to delete the medicine \"{{name}}\"?",
     "DELETED": "The medicine was deleted."
   },
+  "USERS": {
+    "TITLE": "Users",
+    "SUBTITLE": "Overview of users, roles and application access",
+    "ADD": "Add user",
+    "SEARCH": "Search (first name, last name, email)",
+    "NAME": "Full name",
+    "EMAIL": "Email",
+    "ROLE": "Role",
+    "CITY": "City",
+    "STATUS": "Status",
+    "ALL_ROLES": "All roles",
+    "ALL_STATUSES": "All",
+    "STATUS_ACTIVE": "Active",
+    "STATUS_DISABLED": "Access revoked",
+    "NO_DATA": "No users to display",
+    "ROLES": {
+      "Admin": "Administrator",
+      "Doctor": "Doctor",
+      "Pharmacist": "Pharmacist",
+      "Patient": "Patient"
+    }
+  },
   "COMMON": {
     "YES": "Yes",
     "NO": "No",
