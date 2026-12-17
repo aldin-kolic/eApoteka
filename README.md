@@ -85,6 +85,21 @@ dotnet ef database drop --project Market.Infrastructure --startup-project Market
 dotnet run --project Market.API
 ```
 
+## Funkcionalnosti eApoteke
+
+| Funkcionalnost | Ruta (frontend) | API | Ko |
+|---|---|---|---|
+| Šifarnik lijekova (pretraga, sortiranje, paging, dodavanje, izmjena, brisanje) | `/admin/medicines` | `/Medicines` | administrator |
+| Upravljanje korisnicima | `/admin/users` | `/Users` | administrator |
+
+### Upravljanje korisnicima
+
+- Lista korisnika s pretragom (ime, prezime, email), filterom po ulozi i statusu, sortiranjem i pagingom.
+- Administrator dodaje doktore, farmaceute, pacijente i druge administratore. Svaki korisnik ima **jednu ulogu**, a administrator mu pri kreiranju postavlja početnu lozinku (ista pravila kao kod registracije).
+- Izmjena podataka i uloge, bez promjene lozinke. Promjena uloge odjavljuje korisnika sa svih uređaja, jer je uloga zapisana u tokenu.
+- Korisnici se **ne brišu**, jer bi se izgubila historija (pacijenti doktora, kasnije izdavanja). Umjesto toga se **ukida pristup**: korisnik je odmah odjavljen i ne može se prijaviti, a pristup se može vratiti.
+- Zaštite (409): administrator ne može sebi ukinuti pristup ni promijeniti ulogu, doktoru koji ima pacijente ne može se promijeniti uloga, a email mora biti jedinstven.
+
 ## Okruženja (environments)
 
 | | Development | Testing | Production |
