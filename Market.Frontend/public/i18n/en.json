@@ -236,7 +236,8 @@
       "PROMOTIONS": "Promotions",
       "EXCHANGE_RATES": "Exchange rates",
       "CODEBOOKS": "CODEBOOKS",
-      "MEDICINES": "Medicines"
+      "MEDICINES": "Medicines",
+      "USERS": "Users"
     }
   },
   "ADMIN_SETTINGS": {

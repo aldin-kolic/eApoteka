@@ -236,7 +236,8 @@
       "PROMOTIONS": "Promocije",
       "EXCHANGE_RATES": "Kursna lista",
       "CODEBOOKS": "Šifarnici",
-      "MEDICINES": "Lijekovi"
+      "MEDICINES": "Lijekovi",
+      "USERS": "Korisnici"
     }
   },
   "ADMIN_SETTINGS": {
