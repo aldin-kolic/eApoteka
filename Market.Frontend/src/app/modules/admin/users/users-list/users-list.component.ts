@@ -5,8 +5,13 @@ import { UsersApiService } from '../../../../api-services/users/users-api.servic
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
 import { FormControl } from '@angular/forms';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs';
 import { Sort } from '@angular/material/sort';
+import { TranslateService } from '@ngx-translate/core';
+import { ToasterService } from '../../../../core/services/toaster.service';
+import { CurrentUserService } from '../../../../core/services/auth/current-user.service';
+import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
+import { DialogButton } from '../../../shared/models/dialog-config.model';
 
 @Component({
   selector: 'app-users-list',
@@ -20,6 +25,10 @@ export class UsersListComponent
 
   private api = inject(UsersApiService);
   private destroyRef = inject(DestroyRef);
+  private dialogHelper = inject(DialogHelperService);
+  private toaster = inject(ToasterService);
+  private translate = inject(TranslateService);
+  private currentUser = inject(CurrentUserService);
 
   // matColumnDef se salje backendu kao sortBy -> sortirati se moze samo po
   // kolonama koje backend poznaje (lastname, email, isenabled)
@@ -84,5 +93,39 @@ export class UsersListComponent
     this.request.sortDescending = sort.direction === 'desc';
     this.request.paging.page = 1;
     this.loadPagedData();
+  }
+
+  /** Admin sebi ne moze ukinuti pristup (backend vraca 409) -> dugme se ni ne prikazuje */
+  isCurrentUser(user: ListUsersQueryDto): boolean {
+    return this.currentUser.currentUser()?.userId === user.id;
+  }
+
+  /** Ukidanje (aktivan korisnik) ili vracanje pristupa (ukinut), uz potvrdu */
+  onToggleAccess(user: ListUsersQueryDto): void {
+    const disable = user.isEnabled;
+    const name = `${user.firstname} ${user.lastname}`;
+    const keys = disable
+      ? { title: 'USERS.DISABLE_TITLE', message: 'USERS.DISABLE_MESSAGE', done: 'USERS.DISABLED' }
+      : { title: 'USERS.ENABLE_TITLE', message: 'USERS.ENABLE_MESSAGE', done: 'USERS.ENABLED' };
+
+    this.dialogHelper
+      .confirm(keys.title, keys.message, { name })
+      .pipe(
+        // "Ne" / zatvaranje dijaloga -> lanac staje, nista se ne salje
+        filter((result) => result?.button === DialogButton.YES),
+        tap(() => this.startLoading()),
+        switchMap(() => disable ? this.api.disable(user.id) : this.api.enable(user.id)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: () => {
+          this.toaster.success(this.translate.instant(keys.done, { name }));
+          this.loadPagedData();
+        },
+        error: (err) => {
+          this.stopLoading();
+          this.toaster.error(getErrorMessage(err));
+        }
+      });
   }
 }

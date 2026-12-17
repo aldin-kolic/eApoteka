@@ -100,6 +100,20 @@
                         [matTooltip]="'COMMON.EDIT' | translate">
                         <mat-icon>edit</mat-icon>
                     </button>
+                    <!-- Admin sebi ne može ukinuti pristup (backend ga odbija s 409) -> dugme se ne nudi -->
+                    @if (user.isEnabled && !isCurrentUser(user)) {
+                    <button mat-icon-button type="button" color="warn"
+                        (click)="onToggleAccess(user)"
+                        [matTooltip]="'USERS.DISABLE_ACTION' | translate">
+                        <mat-icon>block</mat-icon>
+                    </button>
+                    } @else if (!user.isEnabled) {
+                    <button mat-icon-button type="button"
+                        (click)="onToggleAccess(user)"
+                        [matTooltip]="'USERS.ENABLE_ACTION' | translate">
+                        <mat-icon>lock_open</mat-icon>
+                    </button>
+                    }
                 </td>
             </ng-container>
 
