@@ -91,6 +91,7 @@ dotnet run --project Market.API
 |---|---|---|---|
 | Šifarnik lijekova (pretraga, sortiranje, paging, dodavanje, izmjena, brisanje) | `/admin/medicines` | `/Medicines` | administrator |
 | Upravljanje korisnicima | `/admin/users` | `/Users` | administrator |
+| Podaci o apoteci i postavke | `/admin/settings` | `/Pharmacy`, `/Settings` | administrator (`GET /Pharmacy` je javan) |
 
 ### Upravljanje korisnicima
 
@@ -99,6 +100,16 @@ dotnet run --project Market.API
 - Izmjena podataka i uloge, bez promjene lozinke. Promjena uloge odjavljuje korisnika sa svih uređaja, jer je uloga zapisana u tokenu.
 - Korisnici se **ne brišu**, jer bi se izgubila historija (pacijenti doktora, kasnije izdavanja). Umjesto toga se **ukida pristup**: korisnik je odmah odjavljen i ne može se prijaviti, a pristup se može vratiti.
 - Zaštite (409): administrator ne može sebi ukinuti pristup ni promijeniti ulogu, doktoru koji ima pacijente ne može se promijeniti uloga, a email mora biti jedinstven.
+
+### Podaci o apoteci i postavke
+
+- Postoji **jedna apoteka** i **jedan red postavki** (Id = 1). Nema dodavanja ni brisanja, samo čitanje i izmjena (`GET`/`PUT /Pharmacy` i `GET`/`PUT /Settings`, bez id-a).
+- Početne vrijednosti dolaze iz **migracije** (`StaticDataSeeder`, `HasData`), pa postoje u svakom okruženju, i u produkciji.
+- **Podaci o apoteci** (naziv, adresa, grad, telefon, email, radno vrijeme) su javni: prikazuju se na početnoj stranici i na PDF dokumentima. Mijenja ih samo administrator.
+- **Postavke** (samo administrator):
+  - *Upozorenje prije isteka roka (dana)*, 1..365, početno 30: koliko dana prije isteka roka dnevna provjera (#22) upozorava na seriju lijeka.
+  - *Podrazumijevana minimalna zaliha*, 0..10000, početno 10: automatski se upisuje u formu za **novi** lijek. Minimalna zaliha je i dalje **po lijeku** (`Medicine.MinStockLevel`) i dnevna provjera poredi s njom.
+- Postavke su u bazi, a ne u `appsettings.json`, da ih administrator može mijenjati kroz aplikaciju bez novog deploya.
 
 ## Okruženja (environments)
 
