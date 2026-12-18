@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Settings;
 
 namespace Market.Infrastructure.Database.Seeders;
 
@@ -15,6 +16,8 @@ public static class StaticDataSeeder
     public static void Seed(ModelBuilder modelBuilder)
     {
         SeedCurrencies(modelBuilder);
+        SeedPharmacy(modelBuilder);
+        SeedAppSettings(modelBuilder);
     }
 
     /// <summary>
@@ -41,6 +44,43 @@ public static class StaticDataSeeder
                 RateToBase = ExchangeRateEntity.EurRateToBam,
                 ValidFromUtc = new DateTime(1999, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                 Source = "CBBiH (fiksni kurs)",
+                CreatedAtUtc = SeedDateUtc
+            });
+    }
+
+    /// <summary>
+    /// The pharmacy's own details. There is exactly one pharmacy (Id = 1): the administrator
+    /// only edits it, never adds or deletes one. Seeded here (not in <see cref="DynamicDataSeeder"/>)
+    /// because the public pages and PDF documents need it in production too.
+    /// </summary>
+    private static void SeedPharmacy(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<PharmacyEntity>().HasData(
+            new PharmacyEntity
+            {
+                Id = 1,
+                Name = "eApoteka",
+                Address = "Zmaja od Bosne 8",
+                City = "Sarajevo",
+                Phone = "+387 33 000 000",
+                Email = "info@eapoteka.local",
+                WorkingHours = "Pon-Pet 08-20, Sub 08-14",
+                CreatedAtUtc = SeedDateUtc
+            });
+    }
+
+    /// <summary>
+    /// Application settings, one row (Id = 1). The daily stock and expiry check reads them,
+    /// so they must exist in every environment.
+    /// </summary>
+    private static void SeedAppSettings(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<AppSettingsEntity>().HasData(
+            new AppSettingsEntity
+            {
+                Id = 1,
+                ExpiryWarningDays = 30,
+                DefaultMinStockLevel = 10,
                 CreatedAtUtc = SeedDateUtc
             });
     }

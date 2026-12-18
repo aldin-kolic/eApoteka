@@ -189,11 +189,12 @@ classDiagram
         +string City
         +string Phone
         +string Email
-        +string WorkingHours
+        +string? WorkingHours
     }
 
     class AppSettings {
         +int ExpiryWarningDays
+        +int DefaultMinStockLevel
     }
 
     class TherapyRequestStatus {

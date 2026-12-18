@@ -4,6 +4,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { GetMedicineByIdQueryDto, CreateMedicineCommand } from '../../../../api-services/medicines/medicines-api.model';
 import { BaseFormComponent } from '../../../../core/components/base-classes/base-form-component';
 import { MedicinesApiService } from '../../../../api-services/medicines/medicines-api.service';
+import { SettingsApiService } from '../../../../api-services/settings/settings-api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -32,6 +33,7 @@ interface MedicineForm {
 export class MedicineUpsertComponent
   extends BaseFormComponent<GetMedicineByIdQueryDto, FormGroup<MedicineForm>> implements OnInit {
   private api = inject(MedicinesApiService);
+  private settingsApi = inject(SettingsApiService);
   private router = inject(Router);
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
@@ -63,6 +65,27 @@ export class MedicineUpsertComponent
     const idParam = this.route.snapshot.paramMap.get('id');
     this.id = idParam ? Number(idParam) : null;
     this.initForm(this.id !== null);
+
+    // Novi lijek: minimalna zaliha iz postavki (Settings). Postojeci lijek vec ima svoj minimum.
+    if (!this.isEditMode) {
+      this.loadDefaultMinStockLevel();
+    }
+  }
+
+  private loadDefaultMinStockLevel(): void {
+    this.settingsApi.get()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) => {
+          const control = this.form.controls.minStockLevel;
+          // pristine = korisnik jos nije dirao polje; ako je vec upisao vrijednost, ne pregazimo je
+          if (control.pristine) {
+            control.setValue(settings.defaultMinStockLevel);
+          }
+        },
+        // Bez bannera: forma radi i bez postavki (ostaje pocetna vrijednost 0)
+        error: () => {}
+      });
   }
 
   protected loadData(): void {

@@ -1,12 +1,16 @@
-<div class="admin-settings">
-  <mat-card class="settings-card">
-    <mat-card-header>
-      <mat-icon mat-card-avatar class="avatar-icon">settings</mat-icon>
-      <mat-card-title>{{ 'ADMIN_SETTINGS.TITLE' | translate }}</mat-card-title>
-    </mat-card-header>
+<div class="container">
+  <!-- Naslovna kartica -->
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>settings</mat-icon></div>
+      <div>
+        <h1>{{ 'ADMIN_SETTINGS.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'ADMIN_SETTINGS.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
 
-    <mat-card-content>
-      <p>{{ 'ADMIN_SETTINGS.EMPTY' | translate }}</p>
-    </mat-card-content>
-  </mat-card>
+  <!-- Svaka forma je zasebna komponenta (svoj form, loadData, save) -->
+  <app-pharmacy-form />
+  <app-app-settings-form />
 </div>

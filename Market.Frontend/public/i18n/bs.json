@@ -242,7 +242,33 @@
   },
   "ADMIN_SETTINGS": {
     "TITLE": "Postavke",
-    "EMPTY": "Ovdje dolaze postavke aplikacije (npr. podaci o firmi, podrazumijevana valuta, pravila poslovanja). Lični podaci i lozinka su na stranici „Moj profil”."
+    "SUBTITLE": "Podaci o apoteci i postavke aplikacije"
+  },
+  "APP_SETTINGS": {
+    "TITLE": "Postavke aplikacije",
+    "SUBTITLE": "Koristi ih dnevna provjera zaliha i rokova trajanja",
+    "UPDATED": "Postavke su sačuvane",
+    "FIELDS": {
+      "EXPIRY_WARNING_DAYS": "Upozorenje prije isteka roka (dana)",
+      "EXPIRY_WARNING_DAYS_HINT": "Upozorenje se prikazuje {{days}} dana prije isteka roka",
+      "DEFAULT_MIN_STOCK_LEVEL": "Podrazumijevana minimalna zaliha",
+      "DEFAULT_MIN_STOCK_LEVEL_HINT": "Automatski se upisuje u formu za novi lijek"
+    }
+  },
+  "PHARMACY": {
+    "TITLE": "Podaci o apoteci",
+    "SUBTITLE": "Prikazuju se na početnoj stranici i na PDF dokumentima",
+    "UPDATED": "Podaci o apoteci su sačuvani",
+    "FIELDS": {
+      "NAME": "Naziv apoteke",
+      "ADDRESS": "Adresa",
+      "CITY": "Grad",
+      "PHONE": "Telefon",
+      "PHONE_HINT": "Cifre, razmak i znakovi + - / ( )",
+      "EMAIL": "Email",
+      "WORKING_HOURS": "Radno vrijeme",
+      "WORKING_HOURS_HINT": "Npr. Pon-Pet 08-20, Sub 08-14"
+    }
   },
   "PRODUCT_CATEGORIES": {
     "TITLE": "Kategorije Proizvoda",

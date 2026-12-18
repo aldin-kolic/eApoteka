@@ -191,16 +191,17 @@ Table Notification {
 }
 
 Table Pharmacy {
-  Id int [pk]
-  Name nvarchar
-  Address nvarchar
-  City nvarchar
-  Phone nvarchar
-  Email nvarchar
-  WorkingHours nvarchar
+  Id int [pk, note: 'uvijek jedan red (Id = 1), pocetni podaci iz migracije']
+  Name nvarchar(200)
+  Address nvarchar(200)
+  City nvarchar(100)
+  Phone nvarchar(30) [note: 'cifre, razmak i + - / ( )']
+  Email nvarchar(200)
+  WorkingHours nvarchar(200) [null, note: 'slobodan tekst, npr. Pon-Pet 08-20, Sub 08-14']
 }
 
 Table AppSettings {
-  Id int [pk]
-  ExpiryWarningDays int
+  Id int [pk, note: 'uvijek jedan red (Id = 1), pocetni podaci iz migracije']
+  ExpiryWarningDays int [note: '1..365, pocetno 30; koristi dnevna provjera rokova']
+  DefaultMinStockLevel int [note: '0..10000, pocetno 10; upisuje se u formu za novi lijek (minimum je po lijeku: Medicine.MinStockLevel)']
 }

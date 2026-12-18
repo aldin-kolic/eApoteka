@@ -1,0 +1,45 @@
+@use '../../admin-page';
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-icon {
+    color: admin-page.$primary-color;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    color: admin-page.$text-secondary;
+  }
+}
+
+.pharmacy-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 16px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.form-error {
+  @include admin-page.error-banner;
+}
