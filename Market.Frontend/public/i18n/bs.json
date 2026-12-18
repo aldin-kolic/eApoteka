@@ -244,6 +244,17 @@
     "TITLE": "Postavke",
     "SUBTITLE": "Podaci o apoteci i postavke aplikacije"
   },
+  "APP_SETTINGS": {
+    "TITLE": "Postavke aplikacije",
+    "SUBTITLE": "Koristi ih dnevna provjera zaliha i rokova trajanja",
+    "UPDATED": "Postavke su sačuvane",
+    "FIELDS": {
+      "EXPIRY_WARNING_DAYS": "Upozorenje prije isteka roka (dana)",
+      "EXPIRY_WARNING_DAYS_HINT": "Upozorenje se prikazuje {{days}} dana prije isteka roka",
+      "DEFAULT_MIN_STOCK_LEVEL": "Podrazumijevana minimalna zaliha",
+      "DEFAULT_MIN_STOCK_LEVEL_HINT": "Automatski se upisuje u formu za novi lijek"
+    }
+  },
   "PHARMACY": {
     "TITLE": "Podaci o apoteci",
     "SUBTITLE": "Prikazuju se na početnoj stranici i na PDF dokumentima",

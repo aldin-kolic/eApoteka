@@ -244,6 +244,17 @@
     "TITLE": "Settings",
     "SUBTITLE": "Pharmacy details and application settings"
   },
+  "APP_SETTINGS": {
+    "TITLE": "Application settings",
+    "SUBTITLE": "Used by the daily stock and expiry check",
+    "UPDATED": "Settings saved",
+    "FIELDS": {
+      "EXPIRY_WARNING_DAYS": "Warning before expiry (days)",
+      "EXPIRY_WARNING_DAYS_HINT": "The warning is shown {{days}} days before the expiry date",
+      "DEFAULT_MIN_STOCK_LEVEL": "Default minimum stock",
+      "DEFAULT_MIN_STOCK_LEVEL_HINT": "Filled in automatically in the new medicine form"
+    }
+  },
   "PHARMACY": {
     "TITLE": "Pharmacy details",
     "SUBTITLE": "Shown on the home page and on PDF documents",

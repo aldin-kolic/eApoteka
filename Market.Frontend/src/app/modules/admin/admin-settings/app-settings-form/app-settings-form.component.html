@@ -1,0 +1,39 @@
+<section class="section-card">
+  <div class="card-title">
+    <mat-icon>tune</mat-icon>
+    <div>
+      <h2>{{ 'APP_SETTINGS.TITLE' | translate }}</h2>
+      <p class="subtitle">{{ 'APP_SETTINGS.SUBTITLE' | translate }}</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="settings-form">
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'APP_SETTINGS.FIELDS.EXPIRY_WARNING_DAYS' | translate }}</mat-label>
+      <input matInput type="number" formControlName="expiryWarningDays"
+             [min]="limits.expiryWarningDaysMin" [max]="limits.expiryWarningDaysMax" step="1" />
+      <mat-hint>{{ 'APP_SETTINGS.FIELDS.EXPIRY_WARNING_DAYS_HINT' | translate: { days: form.controls.expiryWarningDays.value ?? '?' } }}</mat-hint>
+      <mat-error><app-fit-field-error [control]="form.controls.expiryWarningDays" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'APP_SETTINGS.FIELDS.DEFAULT_MIN_STOCK_LEVEL' | translate }}</mat-label>
+      <input matInput type="number" formControlName="defaultMinStockLevel"
+             [min]="limits.defaultMinStockLevelMin" [max]="limits.defaultMinStockLevelMax" step="1" />
+      <mat-hint>{{ 'APP_SETTINGS.FIELDS.DEFAULT_MIN_STOCK_LEVEL_HINT' | translate }}</mat-hint>
+      <mat-error><app-fit-field-error [control]="form.controls.defaultMinStockLevel" /></mat-error>
+    </mat-form-field>
+
+    @if (errorMessage) {
+      <p class="full-width form-error">{{ errorMessage }}</p>
+    }
+
+    <div class="form-actions full-width">
+      <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+        <mat-icon>save</mat-icon>
+        {{ 'COMMON.SAVE' | translate }}
+      </button>
+    </div>
+  </form>
+</section>

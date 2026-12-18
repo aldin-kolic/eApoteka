@@ -12,6 +12,7 @@ import { MedicineUpsertComponent } from './medicines/medicine-upsert/medicine-up
 import { UsersListComponent } from './users/users-list/users-list.component';
 import { UserUpsertComponent } from './users/user-upsert/user-upsert.component';
 import { PharmacyFormComponent } from './admin-settings/pharmacy-form/pharmacy-form.component';
+import { AppSettingsFormComponent } from './admin-settings/app-settings-form/app-settings-form.component';
 
 
 @NgModule({
@@ -24,6 +25,7 @@ import { PharmacyFormComponent } from './admin-settings/pharmacy-form/pharmacy-f
     UsersListComponent,
     UserUpsertComponent,
     PharmacyFormComponent,
+    AppSettingsFormComponent,
   ],
   imports: [
     AdminRoutingModule,
