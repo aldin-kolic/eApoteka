@@ -2,6 +2,7 @@
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Patients;
+using Market.Domain.Entities.Settings;
 
 namespace Market.Infrastructure.Database;
 
@@ -17,6 +18,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<PatientEntity> Patients => Set<PatientEntity>();
     public DbSet<SpecialistFindingEntity> SpecialistFindings => Set<SpecialistFindingEntity>();
     public DbSet<StockBatchEntity> StockBatches => Set<StockBatchEntity>();
+    public DbSet<PharmacyEntity> Pharmacies => Set<PharmacyEntity>();
     private readonly TimeProvider _clock;
 
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
