@@ -1,0 +1,62 @@
+<section class="section-card">
+  <div class="card-title">
+    <mat-icon>local_pharmacy</mat-icon>
+    <div>
+      <h2>{{ 'PHARMACY.TITLE' | translate }}</h2>
+      <p class="subtitle">{{ 'PHARMACY.SUBTITLE' | translate }}</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="pharmacy-form">
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'PHARMACY.FIELDS.NAME' | translate }}</mat-label>
+      <input matInput formControlName="name" />
+      <mat-error><app-fit-field-error [control]="form.controls.name" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'PHARMACY.FIELDS.ADDRESS' | translate }}</mat-label>
+      <input matInput formControlName="address" />
+      <mat-error><app-fit-field-error [control]="form.controls.address" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'PHARMACY.FIELDS.CITY' | translate }}</mat-label>
+      <input matInput formControlName="city" />
+      <mat-error><app-fit-field-error [control]="form.controls.city" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'PHARMACY.FIELDS.PHONE' | translate }}</mat-label>
+      <input matInput formControlName="phone" type="tel" />
+      <mat-hint>{{ 'PHARMACY.FIELDS.PHONE_HINT' | translate }}</mat-hint>
+      <mat-error><app-fit-field-error [control]="form.controls.phone" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'PHARMACY.FIELDS.EMAIL' | translate }}</mat-label>
+      <input matInput formControlName="email" type="email" autocomplete="off" />
+      <mat-error><app-fit-field-error [control]="form.controls.email" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'PHARMACY.FIELDS.WORKING_HOURS' | translate }}</mat-label>
+      <input matInput formControlName="workingHours" />
+      <mat-hint>{{ 'PHARMACY.FIELDS.WORKING_HOURS_HINT' | translate }}</mat-hint>
+      <mat-error><app-fit-field-error [control]="form.controls.workingHours" /></mat-error>
+    </mat-form-field>
+
+    <!-- Opšta greška (npr. podaci se nisu mogli učitati) -->
+    @if (errorMessage) {
+      <p class="full-width form-error">{{ errorMessage }}</p>
+    }
+
+    <div class="form-actions full-width">
+      <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+        <mat-icon>save</mat-icon>
+        {{ 'COMMON.SAVE' | translate }}
+      </button>
+    </div>
+  </form>
+</section>

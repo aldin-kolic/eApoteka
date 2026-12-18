@@ -242,7 +242,22 @@
   },
   "ADMIN_SETTINGS": {
     "TITLE": "Settings",
-    "EMPTY": "Application settings go here (e.g. company details, default currency, business rules). Personal data and password are on the “My profile” page."
+    "SUBTITLE": "Pharmacy details and application settings"
+  },
+  "PHARMACY": {
+    "TITLE": "Pharmacy details",
+    "SUBTITLE": "Shown on the home page and on PDF documents",
+    "UPDATED": "Pharmacy details saved",
+    "FIELDS": {
+      "NAME": "Pharmacy name",
+      "ADDRESS": "Address",
+      "CITY": "City",
+      "PHONE": "Phone",
+      "PHONE_HINT": "Digits, space and + - / ( )",
+      "EMAIL": "Email",
+      "WORKING_HOURS": "Working hours",
+      "WORKING_HOURS_HINT": "E.g. Mon-Fri 08-20, Sat 08-14"
+    }
   },
   "PRODUCT_CATEGORIES": {
     "TITLE": "Product Categories",
