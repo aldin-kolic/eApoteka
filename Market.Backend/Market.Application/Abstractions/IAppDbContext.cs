@@ -19,6 +19,7 @@ public interface IAppDbContext
     DbSet<SpecialistFindingEntity> SpecialistFindings { get; }
     DbSet<StockBatchEntity> StockBatches { get; }
     DbSet<PharmacyEntity> Pharmacies { get; }
+    DbSet<AppSettingsEntity> AppSettings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

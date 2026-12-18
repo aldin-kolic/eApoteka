@@ -19,6 +19,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<SpecialistFindingEntity> SpecialistFindings => Set<SpecialistFindingEntity>();
     public DbSet<StockBatchEntity> StockBatches => Set<StockBatchEntity>();
     public DbSet<PharmacyEntity> Pharmacies => Set<PharmacyEntity>();
+    public DbSet<AppSettingsEntity> AppSettings => Set<AppSettingsEntity>();
+
     private readonly TimeProvider _clock;
 
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
