@@ -30,3 +30,30 @@ export function fromUtcDateIso(iso: string | null | undefined): Date | null {
   }
   return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
 }
+
+/**
+ * DATUM BEZ VREMENA (DateOnly na backendu, npr. datum rođenja) putuje kao "yyyy-MM-dd".
+ *
+ * Ne koristi date.toISOString(): datepicker daje lokalnu ponoć, a toISOString je pretvara u UTC.
+ * U Sarajevu (UTC+1/+2) 12.04.1988. 00:00 postaje "1988-04-11T22:00:00.000Z" → dan ranije!
+ * Zato "yyyy-MM-dd" slažemo iz lokalnih dijelova datuma (getFullYear/getMonth/getDate).
+ */
+
+/** Date iz datepickera → "yyyy-MM-dd". null ostaje null. */
+export function toDateOnlyString(date: Date | null | undefined): string | null {
+  if (!date) {
+    return null;
+  }
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** "yyyy-MM-dd" sa servera → Date (lokalna ponoć tog dana) za datepicker. */
+export function fromDateOnlyString(value: string | null | undefined): Date | null {
+  const match = value ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
+  if (!match) {
+    return null;
+  }
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}

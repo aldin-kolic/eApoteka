@@ -618,7 +618,12 @@
     "DATE_OF_BIRTH": "Datum rođenja",
     "PHONE": "Telefon",
     "ADDRESS": "Adresa",
-    "CITY": "Grad"
+    "CITY": "Grad",
+    "EDIT_TITLE": "Uređivanje pacijenta",
+    "JMBG_HINT": "13 cifara, npr. 1204988185122",
+    "DATE_OF_BIRTH_HINT": "Popunjava se iz JMBG-a",
+    "CREATED": "Pacijent je dodan.",
+    "UPDATED": "Podaci pacijenta su sačuvani."
   },
   "COMMON": {
     "YES": "Da",

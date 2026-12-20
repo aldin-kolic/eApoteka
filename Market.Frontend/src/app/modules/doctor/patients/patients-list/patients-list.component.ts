@@ -25,7 +25,7 @@ export class PatientsListComponent
   private api = inject(PatientsApiService);
   private destroyRef = inject(DestroyRef);
 
-  readonly displayedColumns = ['lastName', 'firstName', 'jmbg', 'dateOfBirth', 'phone', 'city'];
+  readonly displayedColumns = ['lastName', 'firstName', 'jmbg', 'dateOfBirth', 'phone', 'city', 'actions'];
   readonly searchControl = new FormControl<string>('', { nonNullable: true });
 
   constructor() {

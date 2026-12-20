@@ -618,7 +618,12 @@
     "DATE_OF_BIRTH": "Date of birth",
     "PHONE": "Phone",
     "ADDRESS": "Address",
-    "CITY": "City"
+    "CITY": "City",
+    "EDIT_TITLE": "Edit patient",
+    "JMBG_HINT": "13 digits, e.g. 1204988185122",
+    "DATE_OF_BIRTH_HINT": "Filled in from the JMBG",
+    "CREATED": "The patient has been added.",
+    "UPDATED": "The patient's details have been saved."
   },
   "COMMON": {
     "YES": "Yes",
