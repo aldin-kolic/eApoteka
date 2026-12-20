@@ -18,9 +18,18 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'PATIENTS.JMBG' | translate }}</mat-label>
         <input matInput formControlName="jmbg" inputmode="numeric" autocomplete="off"
-               [maxlength]="limits.jmbgLength" />
-        <mat-hint>{{ 'PATIENTS.JMBG_HINT' | translate }}</mat-hint>
-        <mat-error><app-fit-field-error [control]="form.controls.jmbg" /></mat-error>
+               [maxlength]="limits.jmbgLength" [errorStateMatcher]="jmbgErrorMatcher" />
+        <!-- pending = async validator čeka odgovor servera (jmbg-available) -->
+        <!-- svaki @if s jednim elementom: Material ga tako smjesta u pravi slot (sufiks / hint) -->
+        @if (form.controls.jmbg.pending) {
+          <mat-spinner matIconSuffix diameter="18"></mat-spinner>
+        }
+        <mat-hint>
+          {{ (form.controls.jmbg.pending ? 'PATIENTS.JMBG_CHECKING' : 'PATIENTS.JMBG_HINT') | translate }}
+        </mat-hint>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.jmbg" [messages]="{ jmbgTaken: 'PATIENTS.JMBG_TAKEN' }" />
+        </mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">

@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormGroupDirective, NgForm, Validators } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
@@ -16,6 +17,23 @@ import { AppValidators, jmbgToDateOfBirth } from '../../../../core/forms/validat
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { PATIENT_CONSTRAINTS, PHONE_PATTERN } from '../patient-constraints';
+import { jmbgAvailableValidator } from '../validators/jmbg-available.validator';
+
+/**
+ * Kada prikazati grešku ispod JMBG-a. Material je inače prikaže tek kad korisnik napusti polje
+ * (touched); ovdje je prikazujemo ODMAH:
+ *  - kad je upisano svih 13 cifara (neispravan JMBG se vidi bez klika van polja)
+ *  - kad server javi da JMBG već postoji (jmbgTaken)
+ */
+class JmbgErrorStateMatcher implements ErrorStateMatcher {
+  isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {
+    if (!control || !control.invalid) {
+      return false;
+    }
+    const fullLength = String(control.value ?? '').length >= PATIENT_CONSTRAINTS.jmbgLength;
+    return control.touched || !!form?.submitted || (control.dirty && fullLength) || control.hasError('jmbgTaken');
+  }
+}
 
 interface PatientForm {
   jmbg: FormControl<string>;
@@ -49,13 +67,19 @@ export class PatientUpsertComponent
 
   protected readonly limits = PATIENT_CONSTRAINTS;
   protected readonly today = new Date();
+  protected readonly jmbgErrorMatcher = new JmbgErrorStateMatcher();
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.id = idParam ? Number(idParam) : null;
 
     this.form = new FormGroup<PatientForm>({
-      jmbg: new FormControl('', { nonNullable: true, validators: [Validators.required, AppValidators.jmbg] }),
+      jmbg: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, AppValidators.jmbg],
+        // kod izmjene id pacijenta - vlastiti JMBG nije "zauzet"
+        asyncValidators: [jmbgAvailableValidator(this.api, this.id)]
+      }),
       firstName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(this.limits.firstNameMaxLength)] }),
       lastName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(this.limits.lastNameMaxLength)] }),
       dateOfBirth: new FormControl<Date | null>(null, { validators: [Validators.required] }),

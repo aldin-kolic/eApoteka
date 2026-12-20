@@ -621,6 +621,8 @@
     "CITY": "Grad",
     "EDIT_TITLE": "Uređivanje pacijenta",
     "JMBG_HINT": "13 cifara, npr. 1204988185122",
+    "JMBG_CHECKING": "Provjera JMBG-a…",
+    "JMBG_TAKEN": "Pacijent s ovim JMBG-om već postoji",
     "DATE_OF_BIRTH_HINT": "Popunjava se iz JMBG-a",
     "CREATED": "Pacijent je dodan.",
     "UPDATED": "Podaci pacijenta su sačuvani."
