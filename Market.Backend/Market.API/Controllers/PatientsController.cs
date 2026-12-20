@@ -1,4 +1,5 @@
 using Market.Application.Modules.Patients.Queries.GetById;
+using Market.Application.Modules.Patients.Queries.JmbgAvailable;
 using Market.Application.Modules.Patients.Queries.List;
 using Market.Application.Modules.Patients.Commands.Create;
 using Market.Application.Modules.Patients.Commands.Update;
@@ -16,6 +17,12 @@ public class PatientsController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(query, ct);
         return result;
+    }
+
+    [HttpGet("jmbg-available")]
+    public async Task<JmbgAvailableQueryDto> JmbgAvailable([FromQuery] JmbgAvailableQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
     }
 
     [HttpGet("{id:int}")]
