@@ -1,5 +1,6 @@
 using Market.Application.Modules.Patients.Queries.GetById;
 using Market.Application.Modules.Patients.Queries.List;
+using Market.Application.Modules.Patients.Commands.Create;
 using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
@@ -22,5 +23,12 @@ public class PatientsController(ISender sender) : ControllerBase
         var query = new GetPatientByIdQuery { Id = id };
         var result = await sender.Send(query, ct);
         return result;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<int>> Create(CreatePatientCommand command, CancellationToken ct)
+    {
+        int id = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(GetById), new { id }, new { id });
     }
 }
