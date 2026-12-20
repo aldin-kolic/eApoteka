@@ -197,6 +197,14 @@ classDiagram
         +int DefaultMinStockLevel
     }
 
+    class Jmbg {
+        <<static>>
+        +IsValid(string? jmbg)$ bool
+        +TryGetDateOfBirth(string? jmbg, out DateOnly dateOfBirth)$ bool
+        -ControlDigit(string first12)$ int
+    }
+    note for Jmbg "Pravila JMBG-a (13 cifara, datum, kontrolna cifra) na jednom mjestu"
+
     class TherapyRequestStatus {
         <<enumeration>>
         Pending
@@ -242,6 +250,7 @@ classDiagram
     Payment "1" -- "*" Refund
     User "1" -- "*" Refund : obradio
 
+    Patient ..> Jmbg : provjera JMBG-a
     TherapyRequest --> TherapyRequestStatus
     Therapy --> TherapyStatus
     Dispensing --> DispensingStatus
