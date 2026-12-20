@@ -1,0 +1,92 @@
+<div class="container">
+  <!-- Naslovna kartica: naslov zavisi od toga da li dodajemo ili uređujemo -->
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>{{ isEditMode ? 'edit' : 'person_add' }}</mat-icon></div>
+      <div>
+        <h1>{{ (isEditMode ? 'PATIENTS.EDIT_TITLE' : 'PATIENTS.ADD') | translate }}</h1>
+        @if (isEditMode && model) {
+          <p class="subtitle">{{ model.firstName }} {{ model.lastName }}</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="section-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="patient-form">
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PATIENTS.JMBG' | translate }}</mat-label>
+        <input matInput formControlName="jmbg" inputmode="numeric" autocomplete="off"
+               [maxlength]="limits.jmbgLength" [errorStateMatcher]="jmbgErrorMatcher" />
+        <!-- pending = async validator čeka odgovor servera (jmbg-available) -->
+        <!-- svaki @if s jednim elementom: Material ga tako smjesta u pravi slot (sufiks / hint) -->
+        @if (form.controls.jmbg.pending) {
+          <mat-spinner matIconSuffix diameter="18"></mat-spinner>
+        }
+        <mat-hint>
+          {{ (form.controls.jmbg.pending ? 'PATIENTS.JMBG_CHECKING' : 'PATIENTS.JMBG_HINT') | translate }}
+        </mat-hint>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.jmbg" [messages]="{ jmbgTaken: 'PATIENTS.JMBG_TAKEN' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PATIENTS.DATE_OF_BIRTH' | translate }}</mat-label>
+        <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth" [max]="today" />
+        <mat-datepicker-toggle matIconSuffix [for]="dobPicker"></mat-datepicker-toggle>
+        <mat-datepicker #dobPicker startView="multi-year"></mat-datepicker>
+        <mat-hint>{{ 'PATIENTS.DATE_OF_BIRTH_HINT' | translate }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.dateOfBirth" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PATIENTS.FIRST_NAME' | translate }}</mat-label>
+        <input matInput formControlName="firstName" />
+        <mat-error><app-fit-field-error [control]="form.controls.firstName" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PATIENTS.LAST_NAME' | translate }}</mat-label>
+        <input matInput formControlName="lastName" />
+        <mat-error><app-fit-field-error [control]="form.controls.lastName" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PATIENTS.PHONE' | translate }}</mat-label>
+        <input matInput formControlName="phone" type="tel" />
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.phone" [messages]="{ pattern: 'VALIDATION.PHONE' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PATIENTS.CITY' | translate }}</mat-label>
+        <input matInput formControlName="city" />
+        <mat-error><app-fit-field-error [control]="form.controls.city" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'PATIENTS.ADDRESS' | translate }}</mat-label>
+        <input matInput formControlName="address" />
+        <mat-error><app-fit-field-error [control]="form.controls.address" /></mat-error>
+      </mat-form-field>
+
+      <!-- Opšta greška s backenda (409: JMBG već postoji, 404: pacijent ne postoji) -->
+      @if (errorMessage) {
+        <p class="full-width form-error">{{ errorMessage }}</p>
+      }
+
+      <div class="form-actions full-width">
+        <button mat-stroked-button type="button" routerLink="/doctor/patients">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+          <mat-icon>save</mat-icon>
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

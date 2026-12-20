@@ -102,6 +102,7 @@
       "MY_ORDERS": "My orders",
       "MY_PROFILE": "My profile",
       "ADMIN_PANEL": "Admin panel",
+      "DOCTOR_PANEL": "Doctor panel",
       "LOGOUT": "Log out"
     }
   },
@@ -238,6 +239,15 @@
       "CODEBOOKS": "CODEBOOKS",
       "MEDICINES": "Medicines",
       "USERS": "Users"
+    }
+  },
+  "DOCTOR_PANEL": {
+    "MENU": {
+      "WORK": "PATIENT CARE",
+      "PATIENTS": "Patients",
+      "ACCOUNT": "ACCOUNT",
+      "MY_PROFILE": "My profile",
+      "LOGOUT": "Logout"
     }
   },
   "ADMIN_SETTINGS": {
@@ -596,6 +606,27 @@
       "Patient": "Patient"
     }
   },
+  "PATIENTS": {
+    "TITLE": "My patients",
+    "SUBTITLE": "View, search and edit patients",
+    "ADD": "Add patient",
+    "SEARCH": "Search (first name, last name, JMBG, city)",
+    "NO_DATA": "No patients to display",
+    "JMBG": "JMBG",
+    "FIRST_NAME": "First name",
+    "LAST_NAME": "Last name",
+    "DATE_OF_BIRTH": "Date of birth",
+    "PHONE": "Phone",
+    "ADDRESS": "Address",
+    "CITY": "City",
+    "EDIT_TITLE": "Edit patient",
+    "JMBG_HINT": "13 digits, e.g. 1204988185122",
+    "JMBG_CHECKING": "Checking JMBG…",
+    "JMBG_TAKEN": "A patient with this JMBG already exists",
+    "DATE_OF_BIRTH_HINT": "Filled in from the JMBG",
+    "CREATED": "The patient has been added.",
+    "UPDATED": "The patient's details have been saved."
+  },
   "COMMON": {
     "YES": "Yes",
     "NO": "No",
@@ -750,6 +781,7 @@
     "SELECT_FROM_LIST": "Select a value from the list",
     "DUPLICATE_PRODUCT": "The same product cannot be in two items.",
     "FILE_TYPE": "Allowed formats: {{types}}",
+    "JMBG": "JMBG is not valid (13 digits, date of birth and check digit)",
     "FILE_SIZE": "The file is larger than {{max}} MB"
   },
   "ERRORS": {

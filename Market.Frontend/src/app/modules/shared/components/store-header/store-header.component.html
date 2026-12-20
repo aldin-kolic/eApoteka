@@ -31,6 +31,12 @@
             <span>{{ 'PUBLIC.NAV.ADMIN_PANEL' | translate }}</span>
           </a>
         }
+        @if (currentUser.isDoctor()) {
+          <a mat-menu-item routerLink="/doctor">
+            <mat-icon>medical_services</mat-icon>
+            <span>{{ 'PUBLIC.NAV.DOCTOR_PANEL' | translate }}</span>
+          </a>
+        }
         <mat-divider></mat-divider>
         <a mat-menu-item routerLink="/auth/logout">
           <mat-icon>logout</mat-icon>

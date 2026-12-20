@@ -102,6 +102,7 @@
       "MY_ORDERS": "Moje narudžbe",
       "MY_PROFILE": "Moj profil",
       "ADMIN_PANEL": "Admin panel",
+      "DOCTOR_PANEL": "Doktorski panel",
       "LOGOUT": "Odjava"
     }
   },
@@ -238,6 +239,15 @@
       "CODEBOOKS": "Šifarnici",
       "MEDICINES": "Lijekovi",
       "USERS": "Korisnici"
+    }
+  },
+  "DOCTOR_PANEL": {
+    "MENU": {
+      "WORK": "RAD S PACIJENTIMA",
+      "PATIENTS": "Pacijenti",
+      "ACCOUNT": "NALOG",
+      "MY_PROFILE": "Moj profil",
+      "LOGOUT": "Odjava"
     }
   },
   "ADMIN_SETTINGS": {
@@ -596,6 +606,27 @@
       "Patient": "Pacijent"
     }
   },
+  "PATIENTS": {
+    "TITLE": "Moji pacijenti",
+    "SUBTITLE": "Pregled, pretraga i uređivanje pacijenata",
+    "ADD": "Dodaj pacijenta",
+    "SEARCH": "Pretraga (ime, prezime, JMBG, grad)",
+    "NO_DATA": "Nema pacijenata za prikaz",
+    "JMBG": "JMBG",
+    "FIRST_NAME": "Ime",
+    "LAST_NAME": "Prezime",
+    "DATE_OF_BIRTH": "Datum rođenja",
+    "PHONE": "Telefon",
+    "ADDRESS": "Adresa",
+    "CITY": "Grad",
+    "EDIT_TITLE": "Uređivanje pacijenta",
+    "JMBG_HINT": "13 cifara, npr. 1204988185122",
+    "JMBG_CHECKING": "Provjera JMBG-a…",
+    "JMBG_TAKEN": "Pacijent s ovim JMBG-om već postoji",
+    "DATE_OF_BIRTH_HINT": "Popunjava se iz JMBG-a",
+    "CREATED": "Pacijent je dodan.",
+    "UPDATED": "Podaci pacijenta su sačuvani."
+  },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",
@@ -750,6 +781,7 @@
     "SELECT_FROM_LIST": "Odaberite vrijednost iz liste",
     "DUPLICATE_PRODUCT": "Isti proizvod ne može biti u dvije stavke.",
     "FILE_TYPE": "Dozvoljeni formati: {{types}}",
+    "JMBG": "JMBG nije ispravan (13 cifara, datum rođenja i kontrolna cifra)",
     "FILE_SIZE": "Fajl je veći od {{max}} MB"
   },
   "ERRORS": {

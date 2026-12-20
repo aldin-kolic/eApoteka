@@ -500,7 +500,13 @@ public static class DynamicDataSeeder
             throw new InvalidOperationException($"JMBG {first12}? nema ispravnu kontrolnu cifru - promijeni broj (BBB).");
 
         var controlDigit = k == 11 ? 0 : k;
-        return first12 + controlDigit;
+        var jmbg = first12 + controlDigit;
+
+        // Seeder JMBG sastavlja, a Jmbg.IsValid ga provjerava: ako se pravila razidju, seed odmah pada.
+        if (!Jmbg.IsValid(jmbg))
+            throw new InvalidOperationException($"Seed JMBG {jmbg} nije ispravan po pravilima iz Jmbg.IsValid.");
+
+        return jmbg;
     }
 
     /// <summary>
