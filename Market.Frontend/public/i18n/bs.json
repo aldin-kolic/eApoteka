@@ -606,6 +606,20 @@
       "Patient": "Pacijent"
     }
   },
+  "PATIENTS": {
+    "TITLE": "Moji pacijenti",
+    "SUBTITLE": "Pregled, pretraga i uređivanje pacijenata",
+    "ADD": "Dodaj pacijenta",
+    "SEARCH": "Pretraga (ime, prezime, JMBG, grad)",
+    "NO_DATA": "Nema pacijenata za prikaz",
+    "JMBG": "JMBG",
+    "FIRST_NAME": "Ime",
+    "LAST_NAME": "Prezime",
+    "DATE_OF_BIRTH": "Datum rođenja",
+    "PHONE": "Telefon",
+    "ADDRESS": "Adresa",
+    "CITY": "Grad"
+  },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",

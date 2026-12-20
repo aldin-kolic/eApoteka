@@ -606,6 +606,20 @@
       "Patient": "Patient"
     }
   },
+  "PATIENTS": {
+    "TITLE": "My patients",
+    "SUBTITLE": "View, search and edit patients",
+    "ADD": "Add patient",
+    "SEARCH": "Search (first name, last name, JMBG, city)",
+    "NO_DATA": "No patients to display",
+    "JMBG": "JMBG",
+    "FIRST_NAME": "First name",
+    "LAST_NAME": "Last name",
+    "DATE_OF_BIRTH": "Date of birth",
+    "PHONE": "Phone",
+    "ADDRESS": "Address",
+    "CITY": "City"
+  },
   "COMMON": {
     "YES": "Yes",
     "NO": "No",
