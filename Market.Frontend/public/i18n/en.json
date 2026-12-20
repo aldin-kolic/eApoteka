@@ -774,6 +774,7 @@
     "SELECT_FROM_LIST": "Select a value from the list",
     "DUPLICATE_PRODUCT": "The same product cannot be in two items.",
     "FILE_TYPE": "Allowed formats: {{types}}",
+    "JMBG": "JMBG is not valid (13 digits, date of birth and check digit)",
     "FILE_SIZE": "The file is larger than {{max}} MB"
   },
   "ERRORS": {

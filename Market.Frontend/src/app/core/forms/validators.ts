@@ -122,6 +122,28 @@ export class AppValidators {
       return password === confirm ? null : { passwordMismatch: true };
     };
   }
+
+  /**
+   * JMBG (DDMMGGG RR BBB K): tačno 13 cifara, prvih 7 cifara je stvaran datum koji nije u
+   * budućnosti i kontrolna cifra odgovara. Ista pravila kao Jmbg.IsValid na backendu
+   * (Market.Domain/Entities/Patients/Jmbg.cs) – server ih ponovo provjerava. Greška: { jmbg: true }
+   */
+  static jmbg(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+    if (isEmpty(value)) {
+      return null;
+    }
+    const text = String(value);
+
+    // pokriva 13 cifara i datum (kao TryGetDateOfBirth na backendu)
+    if (!jmbgToDateOfBirth(text)) {
+      return { jmbg: true };
+    }
+
+    const expected = jmbgControlDigit(text.slice(0, 12));
+    // -1: za ovih 12 cifara ne postoji ispravna kontrolna cifra
+    return expected !== -1 && Number(text[12]) === expected ? null : { jmbg: true };
+  }
 }
 
 /**
@@ -144,6 +166,53 @@ export class CrossFieldErrorStateMatcher implements ErrorStateMatcher {
     const groupError = !!control.parent?.hasError(this.groupErrorKey);
     return shown && (control.invalid || groupError);
   }
+}
+
+/**
+ * Datum rođenja iz prvih 7 cifara JMBG-a (DDMMGGG) kao Date u lokalnoj ponoći (za datepicker).
+ * GGG 900-999 → 1900-1999, 000-899 → 2000-2899.
+ * null ako JMBG nema tačno 13 cifara, ako datum ne postoji (npr. 31.02.) ili je u budućnosti.
+ * Kontrolnu cifru NE provjerava (za to je AppValidators.jmbg).
+ */
+export function jmbgToDateOfBirth(jmbg: string | null | undefined): Date | null {
+  if (!jmbg || !/^\d{13}$/.test(jmbg)) {
+    return null;
+  }
+
+  const day = Number(jmbg.slice(0, 2));
+  const month = Number(jmbg.slice(2, 4));
+  const yyy = Number(jmbg.slice(4, 7));
+  const year = yyy >= 900 ? 1000 + yyy : 2000 + yyy;
+
+  if (month < 1 || month > 12) {
+    return null;
+  }
+  // dan 0 sljedećeg mjeseca = zadnji dan ovog mjeseca → broj dana u mjesecu
+  const daysInMonth = new Date(year, month, 0).getDate();
+  if (day < 1 || day > daysInMonth) {
+    return null;
+  }
+
+  const date = new Date(year, month - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return date.getTime() > today.getTime() ? null : date;
+}
+
+/**
+ * Kontrolna cifra (13. cifra) za prvih 12 cifara JMBG-a.
+ * sum = 7(a1+a7) + 6(a2+a8) + 5(a3+a9) + 4(a4+a10) + 3(a5+a11) + 2(a6+a12); k = 11 - sum % 11
+ * k = 11 → 0; k = 10 → -1 (takav JMBG ne postoji).
+ */
+function jmbgControlDigit(first12: string): number {
+  const d = first12.split('').map(Number);
+  const sum = 7 * (d[0] + d[6]) + 6 * (d[1] + d[7]) + 5 * (d[2] + d[8])
+            + 4 * (d[3] + d[9]) + 3 * (d[4] + d[10]) + 2 * (d[5] + d[11]);
+  const k = 11 - (sum % 11);
+  if (k === 11) {
+    return 0;
+  }
+  return k === 10 ? -1 : k;
 }
 
 function isEmpty(value: unknown): boolean {

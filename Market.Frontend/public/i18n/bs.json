@@ -774,6 +774,7 @@
     "SELECT_FROM_LIST": "Odaberite vrijednost iz liste",
     "DUPLICATE_PRODUCT": "Isti proizvod ne može biti u dvije stavke.",
     "FILE_TYPE": "Dozvoljeni formati: {{types}}",
+    "JMBG": "JMBG nije ispravan (13 cifara, datum rođenja i kontrolna cifra)",
     "FILE_SIZE": "Fajl je veći od {{max}} MB"
   },
   "ERRORS": {
