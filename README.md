@@ -66,7 +66,7 @@ Ako HTTPS certifikat ne radi, pokrenite backend s profilom `http` i u `src/envir
 | Farmaceut (Swagger) | `string` | `string` | |
 | Farmaceut (testovi) | `test` | `test123` | |
 
-Administrator nakon prijave ide na `/admin`, svi ostali (zasad) na `/client`. Samostalna registracija na `/auth/register` pravi **pacijenta** (odmah je prijavljen). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
+Administrator nakon prijave ide na `/admin`, doktor na `/doctor`, a ostali (zasad) na `/client`. Samostalna registracija na `/auth/register` pravi **pacijenta** (odmah je prijavljen). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
 
 Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` (`Market.Infrastructure/Database/Seeders`) ubacuje i:
 
@@ -92,6 +92,7 @@ dotnet run --project Market.API
 | Šifarnik lijekova (pretraga, sortiranje, paging, dodavanje, izmjena, brisanje) | `/admin/medicines` | `/Medicines` | administrator |
 | Upravljanje korisnicima | `/admin/users` | `/Users` | administrator |
 | Podaci o apoteci i postavke | `/admin/settings` | `/Pharmacy`, `/Settings` | administrator (`GET /Pharmacy` je javan) |
+| Pacijenti doktora (pretraga, sortiranje, paging, dodavanje, izmjena, provjera JMBG-a) | `/doctor/patients` | `/Patients` | doktor |
 
 ### Upravljanje korisnicima
 
@@ -110,6 +111,22 @@ dotnet run --project Market.API
   - *Upozorenje prije isteka roka (dana)*, 1..365, početno 30: koliko dana prije isteka roka dnevna provjera (#22) upozorava na seriju lijeka.
   - *Podrazumijevana minimalna zaliha*, 0..10000, početno 10: automatski se upisuje u formu za **novi** lijek. Minimalna zaliha je i dalje **po lijeku** (`Medicine.MinStockLevel`) i dnevna provjera poredi s njom.
 - Postavke su u bazi, a ne u `appsettings.json`, da ih administrator može mijenjati kroz aplikaciju bez novog deploya.
+
+### Pacijenti doktora
+
+- Doktor ima svoj dio aplikacije (`/doctor`, meni s lijeve strane). Lista pacijenata ima pretragu (ime, prezime, JMBG, grad), sortiranje i paging.
+- Doktor vidi i mijenja **samo svoje** pacijente. Filter radi backend, ne frontend, jer bi inače tuđi podaci ipak stigli u browser.
+- Za tuđeg pacijenta (`GET`/`PUT /Patients/{id}`) API vraća **404**, isto kao za nepostojećeg, a ne 403. Tako se pogađanjem id-eva ne može saznati koji pacijenti postoje.
+- `DoctorId` se ne šalje u zahtjevu: backend ga uzima iz tokena prijavljenog doktora, pa doktor ne može dodati pacijenta drugom doktoru.
+- **Pravila JMBG-a** (`DDMMGGG RR BBB K`):
+  - tačno 13 cifara;
+  - prvih 7 cifara je stvaran datum koji nije u budućnosti (`GGG` 900–999 → 1900–1999, 000–899 → 2000–2899);
+  - kontrolna cifra: `sum = 7(a1+a7) + 6(a2+a8) + 5(a3+a9) + 4(a4+a10) + 3(a5+a11) + 2(a6+a12)`, `k = 11 − sum % 11`; `k = 11` → 0, a za `k = 10` JMBG nije ispravan;
+  - datum rođenja mora odgovarati JMBG-u. Forma ga sama popuni iz JMBG-a (može se i ručno mijenjati, a backend provjerava).
+- Pravila su na backendu na **jednom mjestu**, u `Market.Domain/Entities/Patients/Jmbg.cs`. Koriste ih validatori za dodavanje i izmjenu i seeder, a pokrivaju ih unit testovi. Frontend validator (`AppValidators.jmbg`) radi isto, ali služi samo da korisnik grešku vidi odmah. Zaštita je backend.
+- JMBG je **jedinstven u cijeloj bazi** (409 „Pacijent s ovim JMBG-om već postoji.“, bez imena i doktora zbog privatnosti). Forma upozorava već pri unosu: nakon kratke pauze u kucanju pita `GET /Patients/jmbg-available?jmbg=...&excludeId=...`, koji vraća samo `{ available: true/false }`. Server JMBG ponovo provjerava i pri snimanju.
+- Pacijent se **ne briše**: kasnije ima nalaze, terapije i izdavanja lijekova, koji se ne smiju izgubiti.
+- Seed: `doctor1` i `doctor2` imaju po 5 pacijenata.
 
 ## Okruženja (environments)
 
