@@ -102,6 +102,7 @@
       "MY_ORDERS": "My orders",
       "MY_PROFILE": "My profile",
       "ADMIN_PANEL": "Admin panel",
+      "DOCTOR_PANEL": "Doctor panel",
       "LOGOUT": "Log out"
     }
   },
@@ -238,6 +239,15 @@
       "CODEBOOKS": "CODEBOOKS",
       "MEDICINES": "Medicines",
       "USERS": "Users"
+    }
+  },
+  "DOCTOR_PANEL": {
+    "MENU": {
+      "WORK": "PATIENT CARE",
+      "PATIENTS": "Patients",
+      "ACCOUNT": "ACCOUNT",
+      "MY_PROFILE": "My profile",
+      "LOGOUT": "Logout"
     }
   },
   "ADMIN_SETTINGS": {

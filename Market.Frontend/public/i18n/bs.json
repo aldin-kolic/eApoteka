@@ -102,6 +102,7 @@
       "MY_ORDERS": "Moje narudžbe",
       "MY_PROFILE": "Moj profil",
       "ADMIN_PANEL": "Admin panel",
+      "DOCTOR_PANEL": "Doktorski panel",
       "LOGOUT": "Odjava"
     }
   },
@@ -238,6 +239,15 @@
       "CODEBOOKS": "Šifarnici",
       "MEDICINES": "Lijekovi",
       "USERS": "Korisnici"
+    }
+  },
+  "DOCTOR_PANEL": {
+    "MENU": {
+      "WORK": "RAD S PACIJENTIMA",
+      "PATIENTS": "Pacijenti",
+      "ACCOUNT": "NALOG",
+      "MY_PROFILE": "Moj profil",
+      "LOGOUT": "Odjava"
     }
   },
   "ADMIN_SETTINGS": {
