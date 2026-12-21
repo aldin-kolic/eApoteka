@@ -1,0 +1,51 @@
+// Isti izgled stranice kao u admin panelu
+@use '../../../admin/admin-page';
+@use '../../labels';
+
+.container {
+  @include admin-page.container;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.table-card {
+  @include admin-page.table-card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+
+  .medicine-field {
+    min-width: 340px;
+  }
+}
+
+table {
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+.form {
+  font-size: 12px;
+  color: #757575;
+}
+
+.expiry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

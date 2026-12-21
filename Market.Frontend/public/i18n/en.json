@@ -103,6 +103,7 @@
       "MY_PROFILE": "My profile",
       "ADMIN_PANEL": "Admin panel",
       "DOCTOR_PANEL": "Doctor panel",
+      "PHARMACIST_PANEL": "Pharmacist panel",
       "LOGOUT": "Log out"
     }
   },
@@ -245,6 +246,16 @@
     "MENU": {
       "WORK": "PATIENT CARE",
       "PATIENTS": "Patients",
+      "ACCOUNT": "ACCOUNT",
+      "MY_PROFILE": "My profile",
+      "LOGOUT": "Logout"
+    }
+  },
+  "PHARMACIST_PANEL": {
+    "MENU": {
+      "WORK": "STOCK",
+      "STOCK": "Stock levels",
+      "BATCHES": "Batches",
       "ACCOUNT": "ACCOUNT",
       "MY_PROFILE": "My profile",
       "LOGOUT": "Logout"
@@ -651,6 +662,53 @@
       "DATE_IN_FUTURE": "The finding date cannot be in the future",
       "DATE_BEFORE_BIRTH": "The finding date cannot be before the patient's date of birth",
       "CREATED": "The finding has been added."
+    }
+  },
+  "STOCK": {
+    "TITLE": "Stock levels",
+    "SUBTITLE": "Total quantity, minimum and nearest expiry per medicine",
+    "SEARCH": "Search (name, ATC)",
+    "ONLY_BELOW_MINIMUM": "Below minimum only",
+    "NO_DATA": "No medicines to display",
+    "NAME": "Medicine",
+    "ATC_CODE": "ATC",
+    "TOTAL_AVAILABLE": "In stock",
+    "MIN_STOCK_LEVEL": "Minimum",
+    "NEAREST_EXPIRY": "Nearest expiry",
+    "LABELS": "Labels",
+    "SHOW_BATCHES": "Show batches",
+    "BELOW_MINIMUM": "Below minimum",
+    "EXPIRING_SOON": "Expiring soon",
+    "EXPIRED_QUANTITY": "Expired: {{count}}"
+  },
+  "BATCHES": {
+    "TITLE": "Batches",
+    "SUBTITLE": "Medicine batches in stock, earliest expiry first",
+    "ADD": "New batch",
+    "MEDICINE": "Medicine",
+    "BATCH_NUMBER": "Batch number",
+    "EXPIRY_DATE": "Expiry date",
+    "QUANTITY_RECEIVED": "Received",
+    "QUANTITY_AVAILABLE": "In stock",
+    "ONLY_AVAILABLE": "Available only",
+    "EXPIRY_STATUS": "Expiry",
+    "EXPIRY_STATUSES": {
+      "All": "All",
+      "Expiring": "Expiring soon",
+      "Expired": "Expired"
+    },
+    "EXPIRED": "Expired",
+    "EXPIRING_SOON": "Expiring soon",
+    "NO_DATA": "No batches to display",
+    "FORM": {
+      "TITLE": "New batch",
+      "SUBTITLE": "Enter a received medicine batch",
+      "MEDICINE_HINT": "Start typing the name or ATC and pick a medicine from the list",
+      "MEDICINE_REQUIRED": "Pick a medicine from the list",
+      "BATCH_NUMBER_HINT": "E.g. MK26-1201",
+      "QUANTITY": "Quantity",
+      "EXPIRY_NOT_IN_FUTURE": "The expiry date must be in the future",
+      "CREATED": "The batch has been added."
     }
   },
   "COMMON": {

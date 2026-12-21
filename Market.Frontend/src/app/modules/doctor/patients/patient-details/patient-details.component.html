@@ -50,8 +50,8 @@
             </div>
             <div>
                 <dt>{{ 'PATIENTS.DATE_OF_BIRTH' | translate }}</dt>
-                <!-- "yyyy-MM-dd" je datum bez vremena: prikaz u zoni UTC, da se ne pomjeri za dan -->
-                <dd>{{ patient.dateOfBirth | date: 'dd.MM.yyyy' : 'UTC' }}</dd>
+                <!-- "yyyy-MM-dd": Angular ga cita kao lokalni datum, pa NE ide zona UTC (pomjerila bi ga dan unazad) -->
+                <dd>{{ patient.dateOfBirth | date: 'dd.MM.yyyy' }}</dd>
             </div>
             <div>
                 <dt>{{ 'PATIENTS.PHONE' | translate }}</dt>
@@ -90,7 +90,7 @@
         <table mat-table [dataSource]="items" [class.loading]="isLoading">
             <ng-container matColumnDef="findingDate">
                 <th mat-header-cell *matHeaderCellDef>{{ 'FINDINGS.DATE' | translate }}</th>
-                <td mat-cell *matCellDef="let finding" class="nowrap">{{ finding.findingDate | date: 'dd.MM.yyyy' : 'UTC' }}</td>
+                <td mat-cell *matCellDef="let finding" class="nowrap">{{ finding.findingDate | date: 'dd.MM.yyyy' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="specialty">

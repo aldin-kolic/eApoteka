@@ -19,15 +19,16 @@ export class CurrentUserService {
     return this.auth.currentUser();
   }
 
-  /** Pravilo: admin > doktor > ostali → client */
+  /** Pravilo: admin > doktor > farmaceut > ostali → client */
   getDefaultRoute(): string {
     const user = this.snapshot;
     // Redoslijed: admin -> doktor -> farmaceut -> pacijent (uloga s najvise ovlasti ima prednost).
-    // Doktor ima svoj modul (/doctor, #7); farmaceut zasad ide na /client (svoj modul dobija u #9).
+    // Doktor ima svoj modul (/doctor, #7), farmaceut svoj (/pharmacist, #9); pacijent ide na /client.
     if (!user) return '/auth/login';
 
     if (user.isAdmin) return '/admin';
     if (user.isDoctor) return '/doctor';
+    if (user.isPharmacist) return '/pharmacist';
     return '/client';
   }
 }
