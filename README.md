@@ -93,6 +93,7 @@ dotnet run --project Market.API
 | Upravljanje korisnicima | `/admin/users` | `/Users` | administrator |
 | Podaci o apoteci i postavke | `/admin/settings` | `/Pharmacy`, `/Settings` | administrator (`GET /Pharmacy` je javan) |
 | Pacijenti doktora (pretraga, sortiranje, paging, dodavanje, izmjena, provjera JMBG-a) | `/doctor/patients` | `/Patients` | doktor |
+| Nalazi specijalista (karton pacijenta, lista s pagingom, novi nalaz) | `/doctor/patients/:id` | `/Patients/{patientId}/Findings` | doktor |
 
 ### Upravljanje korisnicima
 
@@ -127,6 +128,20 @@ dotnet run --project Market.API
 - JMBG je **jedinstven u cijeloj bazi** (409 „Pacijent s ovim JMBG-om već postoji.“, bez imena i doktora zbog privatnosti). Forma upozorava već pri unosu: nakon kratke pauze u kucanju pita `GET /Patients/jmbg-available?jmbg=...&excludeId=...`, koji vraća samo `{ available: true/false }`. Server JMBG ponovo provjerava i pri snimanju.
 - Pacijent se **ne briše**: kasnije ima nalaze, terapije i izdavanja lijekova, koji se ne smiju izgubiti.
 - Seed: `doctor1` i `doctor2` imaju po 5 pacijenata.
+
+### Nalazi specijalista
+
+- **Karton pacijenta** (`/doctor/patients/:id`, ikona u listi pacijenata) prikazuje podatke pacijenta i njegove nalaze, od najnovijeg, s pagingom. Dugme „Dodaj nalaz” vodi na formu `/doctor/patients/:id/findings/new`.
+- Rute su **ugniježđene pod pacijenta**, jer nalaz uvijek pripada pacijentu: `GET` i `POST /Patients/{patientId}/Findings`. `patientId` se uzima iz rute, ne iz tijela zahtjeva.
+- Doktor vidi i dodaje nalaze **samo svojim** pacijentima. Tuđi ili nepostojeći pacijent → **404** (isto kao kod pacijenata). Pacijent bez nalaza → 200 i prazna lista.
+- Polja nalaza (sva obavezna):
+  - *datum*: ne smije biti u budućnosti ni prije datuma rođenja pacijenta;
+  - *oblast* (npr. Kardiologija) i *specijalista* (npr. dr. Edin Mehić), do 100 znakova;
+  - *šifra dijagnoze* u **MKB-10** formatu: slovo + 2 cifre, opciono tačka + 1–2 cifre (`I10`, `E11.9`, `J45.0`). Čuva se velikim slovima;
+  - *opis dijagnoze* (do 200 znakova) i *nalaz i preporuka* (do 2000 znakova).
+- „Datum nije u budućnosti” provjerava validator. „Datum nije prije rođenja” treba datum rođenja iz baze, pa ga provjerava handler, koji grešku vraća kao 400 na polju `findingDate`, da je forma prikaže ispod datuma. Datepicker na formi ionako ne nudi nemoguće datume, ali zaštita je backend.
+- Nalaz se **ne mijenja i ne briše**: to je medicinski zapis, a kasnije se terapija poziva na nalaz.
+- Seed: 14 nalaza sa stvarnim MKB-10 šiframa, datumi su relativni (npr. danas − 40 dana).
 
 ## Okruženja (environments)
 
