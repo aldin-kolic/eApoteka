@@ -52,10 +52,10 @@
                 <td mat-cell *matCellDef="let patient">{{ patient.jmbg }}</td>
             </ng-container>
 
-            <!-- "yyyy-MM-dd" je datum bez vremena: prikaz u zoni UTC, da se ne pomjeri za dan -->
+            <!-- "yyyy-MM-dd": Angular ga cita kao lokalni datum, pa NE ide zona UTC (pomjerila bi ga dan unazad) -->
             <ng-container matColumnDef="dateOfBirth">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'PATIENTS.DATE_OF_BIRTH' | translate }}</th>
-                <td mat-cell *matCellDef="let patient">{{ patient.dateOfBirth | date: 'dd.MM.yyyy' : 'UTC' }}</td>
+                <td mat-cell *matCellDef="let patient">{{ patient.dateOfBirth | date: 'dd.MM.yyyy' }}</td>
             </ng-container>
 
             <!-- telefon nije sortabilan (backend ga ne podrzava u SortBy) -->
