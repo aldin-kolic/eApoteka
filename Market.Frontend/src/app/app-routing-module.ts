@@ -18,6 +18,13 @@ const routes: Routes = [
       import('./modules/doctor/doctor-module').then(m => m.DoctorModule)
   },
   {
+    path: 'pharmacist',
+    canActivate: [myAuthGuard],
+    data: myAuthData({ requireAuth: true, requirePharmacist: true }),
+    loadChildren: () =>
+      import('./modules/pharmacist/pharmacist-module').then(m => m.PharmacistModule)
+  },
+  {
     path: 'auth',
     loadChildren: () =>
       import('./modules/auth/auth-module').then(m => m.AuthModule)
