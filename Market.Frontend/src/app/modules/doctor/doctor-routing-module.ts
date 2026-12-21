@@ -5,6 +5,7 @@ import { DoctorLayoutComponent } from './doctor-layout/doctor-layout.component';
 import { MyProfileComponent } from '../account/my-profile/my-profile.component';
 import { PatientsListComponent } from './patients/patients-list/patients-list.component';
 import { PatientUpsertComponent } from './patients/patient-upsert/patient-upsert.component';
+import { PatientDetailsComponent } from './patients/patient-details/patient-details.component';
 
 const routes: Routes = [
   {
@@ -24,6 +25,11 @@ const routes: Routes = [
       {
         path: 'patients/:id/edit',
         component: PatientUpsertComponent,
+      },
+      // KARTON PACIJENTA - POSLIJE 'patients/new' (inace bi se "new" shvatilo kao :id)
+      {
+        path: 'patients/:id',
+        component: PatientDetailsComponent,
       },
       // MOJ PROFIL (ista stranica kao /client/profile, deklarisana u AccountModule)
       {

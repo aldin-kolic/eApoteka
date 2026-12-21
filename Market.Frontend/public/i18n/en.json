@@ -625,7 +625,18 @@
     "JMBG_TAKEN": "A patient with this JMBG already exists",
     "DATE_OF_BIRTH_HINT": "Filled in from the JMBG",
     "CREATED": "The patient has been added.",
-    "UPDATED": "The patient's details have been saved."
+    "UPDATED": "The patient's details have been saved.",
+    "DETAILS_TITLE": "Patient record",
+    "DETAILS_SUBTITLE": "Patient details and specialist findings",
+    "BACK_TO_LIST": "Back to list"
+  },
+  "FINDINGS": {
+    "TITLE": "Specialist findings",
+    "NO_DATA": "The patient has no findings",
+    "DATE": "Date",
+    "SPECIALTY": "Specialty",
+    "SPECIALIST": "Specialist",
+    "DIAGNOSIS": "Diagnosis"
   },
   "COMMON": {
     "YES": "Yes",

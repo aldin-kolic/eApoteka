@@ -625,7 +625,18 @@
     "JMBG_TAKEN": "Pacijent s ovim JMBG-om već postoji",
     "DATE_OF_BIRTH_HINT": "Popunjava se iz JMBG-a",
     "CREATED": "Pacijent je dodan.",
-    "UPDATED": "Podaci pacijenta su sačuvani."
+    "UPDATED": "Podaci pacijenta su sačuvani.",
+    "DETAILS_TITLE": "Karton pacijenta",
+    "DETAILS_SUBTITLE": "Podaci pacijenta i nalazi specijalista",
+    "BACK_TO_LIST": "Nazad na listu"
+  },
+  "FINDINGS": {
+    "TITLE": "Nalazi specijalista",
+    "NO_DATA": "Pacijent nema nalaza",
+    "DATE": "Datum",
+    "SPECIALTY": "Oblast",
+    "SPECIALIST": "Specijalista",
+    "DIAGNOSIS": "Dijagnoza"
   },
   "COMMON": {
     "YES": "Da",
