@@ -103,6 +103,7 @@
       "MY_PROFILE": "My profile",
       "ADMIN_PANEL": "Admin panel",
       "DOCTOR_PANEL": "Doctor panel",
+      "PHARMACIST_PANEL": "Pharmacist panel",
       "LOGOUT": "Log out"
     }
   },
@@ -245,6 +246,15 @@
     "MENU": {
       "WORK": "PATIENT CARE",
       "PATIENTS": "Patients",
+      "ACCOUNT": "ACCOUNT",
+      "MY_PROFILE": "My profile",
+      "LOGOUT": "Logout"
+    }
+  },
+  "PHARMACIST_PANEL": {
+    "MENU": {
+      "WORK": "STOCK",
+      "STOCK": "Stock levels",
       "ACCOUNT": "ACCOUNT",
       "MY_PROFILE": "My profile",
       "LOGOUT": "Logout"
@@ -652,6 +662,22 @@
       "DATE_BEFORE_BIRTH": "The finding date cannot be before the patient's date of birth",
       "CREATED": "The finding has been added."
     }
+  },
+  "STOCK": {
+    "TITLE": "Stock levels",
+    "SUBTITLE": "Total quantity, minimum and nearest expiry per medicine",
+    "SEARCH": "Search (name, ATC)",
+    "ONLY_BELOW_MINIMUM": "Below minimum only",
+    "NO_DATA": "No medicines to display",
+    "NAME": "Medicine",
+    "ATC_CODE": "ATC",
+    "TOTAL_AVAILABLE": "In stock",
+    "MIN_STOCK_LEVEL": "Minimum",
+    "NEAREST_EXPIRY": "Nearest expiry",
+    "LABELS": "Labels",
+    "BELOW_MINIMUM": "Below minimum",
+    "EXPIRING_SOON": "Expiring soon",
+    "EXPIRED_QUANTITY": "Expired: {{count}}"
   },
   "COMMON": {
     "YES": "Yes",

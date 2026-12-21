@@ -103,6 +103,7 @@
       "MY_PROFILE": "Moj profil",
       "ADMIN_PANEL": "Admin panel",
       "DOCTOR_PANEL": "Doktorski panel",
+      "PHARMACIST_PANEL": "Farmaceutski panel",
       "LOGOUT": "Odjava"
     }
   },
@@ -245,6 +246,15 @@
     "MENU": {
       "WORK": "RAD S PACIJENTIMA",
       "PATIENTS": "Pacijenti",
+      "ACCOUNT": "NALOG",
+      "MY_PROFILE": "Moj profil",
+      "LOGOUT": "Odjava"
+    }
+  },
+  "PHARMACIST_PANEL": {
+    "MENU": {
+      "WORK": "LAGER",
+      "STOCK": "Stanje lagera",
       "ACCOUNT": "NALOG",
       "MY_PROFILE": "Moj profil",
       "LOGOUT": "Odjava"
@@ -652,6 +662,22 @@
       "DATE_BEFORE_BIRTH": "Datum nalaza ne može biti prije datuma rođenja pacijenta",
       "CREATED": "Nalaz je dodan."
     }
+  },
+  "STOCK": {
+    "TITLE": "Stanje lagera",
+    "SUBTITLE": "Ukupna količina, minimum i najbliži rok po lijeku",
+    "SEARCH": "Pretraga (naziv, ATC)",
+    "ONLY_BELOW_MINIMUM": "Samo ispod minimuma",
+    "NO_DATA": "Nema lijekova za prikaz",
+    "NAME": "Lijek",
+    "ATC_CODE": "ATC",
+    "TOTAL_AVAILABLE": "Na stanju",
+    "MIN_STOCK_LEVEL": "Minimum",
+    "NEAREST_EXPIRY": "Najbliži rok",
+    "LABELS": "Oznake",
+    "BELOW_MINIMUM": "Ispod minimuma",
+    "EXPIRING_SOON": "Ističe uskoro",
+    "EXPIRED_QUANTITY": "Isteklo: {{count}}"
   },
   "COMMON": {
     "YES": "Da",

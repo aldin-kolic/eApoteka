@@ -1,0 +1,95 @@
+<div class="container">
+    <!-- Naslovna kartica -->
+    <div class="header-card">
+        <div class="title-section">
+            <div class="title-icon"><mat-icon>inventory_2</mat-icon></div>
+            <div>
+                <h1>{{ 'STOCK.TITLE' | translate }}</h1>
+                <p class="subtitle">{{ 'STOCK.SUBTITLE' | translate }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kartica s tabelom -->
+    <section class="table-card">
+        <div class="table-toolbar">
+            <mat-checkbox [formControl]="onlyBelowMinimumControl">
+                {{ 'STOCK.ONLY_BELOW_MINIMUM' | translate }}
+            </mat-checkbox>
+            <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'STOCK.SEARCH' | translate }}</mat-label>
+                <mat-icon matPrefix>search</mat-icon>
+                <input matInput [formControl]="searchControl" />
+            </mat-form-field>
+        </div>
+
+        @if (errorMessage) {
+        <div class="state">
+            <p>{{ errorMessage }}</p>
+            <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+                <mat-icon>refresh</mat-icon>
+                {{ 'COMMON.RETRY' | translate }}
+            </button>
+        </div>
+        } @else {
+        <table mat-table [dataSource]="items" [class.loading]="isLoading" matSort
+            (matSortChange)="onSortChange($event)">
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STOCK.NAME' | translate }}</th>
+                <td mat-cell *matCellDef="let medicine">
+                    {{ medicine.name }}
+                    <div class="form">{{ medicine.form }}</div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="atcCode">
+                <th mat-header-cell *matHeaderCellDef>{{ 'STOCK.ATC_CODE' | translate }}</th>
+                <td mat-cell *matCellDef="let medicine">{{ medicine.atcCode }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalAvailable">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STOCK.TOTAL_AVAILABLE' | translate }}</th>
+                <td mat-cell *matCellDef="let medicine">{{ medicine.totalAvailable }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="minStockLevel">
+                <th mat-header-cell *matHeaderCellDef>{{ 'STOCK.MIN_STOCK_LEVEL' | translate }}</th>
+                <td mat-cell *matCellDef="let medicine">{{ medicine.minStockLevel }}</td>
+            </ng-container>
+
+            <!-- "yyyy-MM-dd": Angular ga cita kao lokalni datum, pa NE ide zona UTC (pomjerila bi ga dan unazad) -->
+            <ng-container matColumnDef="nearestExpiry">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STOCK.NEAREST_EXPIRY' | translate }}</th>
+                <td mat-cell *matCellDef="let medicine">{{ (medicine.nearestExpiry | date: 'dd.MM.yyyy') ?? '–' }}</td>
+            </ng-container>
+
+            <!-- Lijek moze imati vise oznaka odjednom, zato tri odvojena @if-a (a ne @else if) -->
+            <ng-container matColumnDef="labels">
+                <th mat-header-cell *matHeaderCellDef>{{ 'STOCK.LABELS' | translate }}</th>
+                <td mat-cell *matCellDef="let medicine">
+                    <div class="labels">
+                        @if (medicine.belowMinimum) {
+                        <span class="label danger">{{ 'STOCK.BELOW_MINIMUM' | translate }}</span>
+                        }
+                        @if (medicine.isExpiringSoon) {
+                        <span class="label warning">{{ 'STOCK.EXPIRING_SOON' | translate }}</span>
+                        }
+                        @if (medicine.expiredQuantity > 0) {
+                        <span class="label muted">{{ 'STOCK.EXPIRED_QUANTITY' | translate: { count: medicine.expiredQuantity } }}</span>
+                        }
+                    </div>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+                    {{ (isLoading ? 'COMMON.LOADING' : 'STOCK.NO_DATA') | translate }}
+                </td>
+            </tr>
+        </table>
+        <app-fit-paginator-bar [vm]="this" />
+        }
+    </section>
+</div>
