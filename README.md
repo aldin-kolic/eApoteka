@@ -66,7 +66,7 @@ Ako HTTPS certifikat ne radi, pokrenite backend s profilom `http` i u `src/envir
 | Farmaceut (Swagger) | `string` | `string` | |
 | Farmaceut (testovi) | `test` | `test123` | |
 
-Administrator nakon prijave ide na `/admin`, doktor na `/doctor`, a ostali (zasad) na `/client`. Samostalna registracija na `/auth/register` pravi **pacijenta** (odmah je prijavljen). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
+Administrator nakon prijave ide na `/admin`, doktor na `/doctor`, farmaceut na `/pharmacist`, a pacijent na `/client`. Samostalna registracija na `/auth/register` pravi **pacijenta** (odmah je prijavljen). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
 
 Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` (`Market.Infrastructure/Database/Seeders`) ubacuje i:
 
@@ -94,6 +94,8 @@ dotnet run --project Market.API
 | Podaci o apoteci i postavke | `/admin/settings` | `/Pharmacy`, `/Settings` | administrator (`GET /Pharmacy` je javan) |
 | Pacijenti doktora (pretraga, sortiranje, paging, dodavanje, izmjena, provjera JMBG-a) | `/doctor/patients` | `/Patients` | doktor |
 | Nalazi specijalista (karton pacijenta, lista s pagingom, novi nalaz) | `/doctor/patients/:id` | `/Patients/{patientId}/Findings` | doktor |
+| Stanje lagera po lijeku (ukupno, minimum, najbliži rok, oznake) | `/pharmacist/stock` | `/Stock/medicines` | farmaceut |
+| Serije lijekova (filter po lijeku i roku, paging, nova serija) | `/pharmacist/batches` | `/Stock/batches` | farmaceut |
 
 ### Upravljanje korisnicima
 
@@ -109,7 +111,7 @@ dotnet run --project Market.API
 - Početne vrijednosti dolaze iz **migracije** (`StaticDataSeeder`, `HasData`), pa postoje u svakom okruženju, i u produkciji.
 - **Podaci o apoteci** (naziv, adresa, grad, telefon, email, radno vrijeme) su javni: prikazuju se na početnoj stranici i na PDF dokumentima. Mijenja ih samo administrator.
 - **Postavke** (samo administrator):
-  - *Upozorenje prije isteka roka (dana)*, 1..365, početno 30: koliko dana prije isteka roka dnevna provjera (#22) upozorava na seriju lijeka.
+  - *Upozorenje prije isteka roka (dana)*, 1..365, početno 30: koliko dana prije isteka roka dnevna provjera (#22) upozorava na seriju lijeka. Isti broj dana koristi i oznaka „Ističe uskoro” na lageru.
   - *Podrazumijevana minimalna zaliha*, 0..10000, početno 10: automatski se upisuje u formu za **novi** lijek. Minimalna zaliha je i dalje **po lijeku** (`Medicine.MinStockLevel`) i dnevna provjera poredi s njom.
 - Postavke su u bazi, a ne u `appsettings.json`, da ih administrator može mijenjati kroz aplikaciju bez novog deploya.
 
@@ -142,6 +144,20 @@ dotnet run --project Market.API
 - „Datum nije u budućnosti” provjerava validator. „Datum nije prije rođenja” treba datum rođenja iz baze, pa ga provjerava handler, koji grešku vraća kao 400 na polju `findingDate`, da je forma prikaže ispod datuma. Datepicker na formi ionako ne nudi nemoguće datume, ali zaštita je backend.
 - Nalaz se **ne mijenja i ne briše**: to je medicinski zapis, a kasnije se terapija poziva na nalaz.
 - Seed: 14 nalaza sa stvarnim MKB-10 šiframa, datumi su relativni (npr. danas − 40 dana).
+
+### Lager po serijama
+
+- Farmaceut ima svoj dio aplikacije (`/pharmacist`, meni s lijeve strane). Lager vidi **samo farmaceut** (doktor i administrator → 403).
+- **Stanje lagera** (`/pharmacist/stock`) prikazuje sve lijekove, i one bez ijedne serije (ukupno 0). Ima pretragu (naziv, ATC), filter „Samo ispod minimuma”, sortiranje i paging.
+- **Ukupna količina računa samo neistekle serije**, jer se istekla serija ne smije izdati. Istekla količina je prikazana odvojeno, pa „Ispod minimuma” stvarno znači da lijek treba naručiti.
+- Oznake računa backend, frontend ih samo boji:
+  - *Ispod minimuma*: ukupno je manje od `Medicine.MinStockLevel`.
+  - *Ističe uskoro*: rok je od danas do danas + `ExpiryWarningDays` (postavke). Serija kojoj rok ističe danas još nije istekla.
+  - *Isteklo*: rok je prije današnjeg dana.
+- **Serije** (`/pharmacist/batches`): filter po lijeku, po roku (svi / ističe uskoro / isteklo) i „Samo dostupne”. Najraniji rok je prvi (FEFO). Lijek je u adresi (`?medicineId=`), pa filter ostaje poslije osvježavanja stranice, a ikona u stanju lagera otvara serije tog lijeka.
+- **Nova serija** (`/pharmacist/batches/new`): lijek se bira iz liste prijedloga (autocomplete, pretraga na serveru), rok mora biti u budućnosti, a količina 1..100000. Broj serije se čuva bez razmaka na krajevima i velikim slovima.
+- Broj serije je **jedinstven po lijeku**: ista serija istog lijeka → 409, a ista oznaka za drugi lijek je dozvoljena.
+- Serija se zasad ne mijenja i ne briše.
 
 ## Okruženja (environments)
 
