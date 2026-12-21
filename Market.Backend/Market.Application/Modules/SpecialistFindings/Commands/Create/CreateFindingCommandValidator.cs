@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Market.Domain.Entities.Patients;
 
 namespace Market.Application.Modules.SpecialistFindings.Commands.Create;
@@ -25,14 +26,14 @@ public sealed class CreateFindingCommandValidator : AbstractValidator<CreateFind
             .MaximumLength(SpecialistFindingEntity.Constraints.SpecialtyMaxLength)
             .WithMessage($"Oblast može imati maksimalno {SpecialistFindingEntity.Constraints.SpecialtyMaxLength} karaktera.");
 
-        // MKB-10: slovo + 2 cifre, opciono tacka + 1-2 cifre (I10, E11.9, J45.0)
+        // MKB-10: slovo + 2 cifre, opciono tacka + 1-2 cifre (I10, E11.9, J45.0).
+        // Format se provjerava na sifri bez razmaka sa strane (handler je ionako Trim-a),
+        // da " i10 " (npr. kopirano) ne padne. Regex vec ogranicava duzinu na max 6.
         RuleFor(x => x.DiagnosisCode)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .WithMessage("Šifra dijagnoze je obavezna.")
-            .MaximumLength(SpecialistFindingEntity.Constraints.DiagnosisCodeMaxLength)
-            .WithMessage($"Šifra dijagnoze može imati maksimalno {SpecialistFindingEntity.Constraints.DiagnosisCodeMaxLength} karaktera.")
-            .Matches(@"^[A-Za-z][0-9]{2}(\.[0-9]{1,2})?$")
+            .Must(code => Regex.IsMatch(code.Trim(), @"^[A-Za-z][0-9]{2}(\.[0-9]{1,2})?$"))
             .WithMessage("Šifra dijagnoze mora biti u MKB-10 formatu (npr. I10, E11.9).");
 
         RuleFor(x => x.Diagnosis)
