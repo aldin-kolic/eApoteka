@@ -185,6 +185,18 @@ public class StockIntegrationTests(CustomWebApplicationFactory<Program> factory)
         Assert.Empty(enoughPage!.Items);
     }
 
+    [Fact]
+    public async Task ListMedicines_ByMedicineId_ReturnsOnlyThatMedicine()
+    {
+        var medicine = await AddMedicineAsync();
+        await AddMedicineAsync();
+        var client = await PharmacistAsync();
+
+        var page = await client.GetFromJsonAsync<PageResult<ListStockMedicinesQueryDto>>($"/Stock/medicines?medicineId={medicine.Id}");
+
+        Assert.Equal(medicine.Id, Assert.Single(page!.Items).MedicineId);
+    }
+
     // ---------------------------------------------------------------- Nova serija
 
     [Fact]

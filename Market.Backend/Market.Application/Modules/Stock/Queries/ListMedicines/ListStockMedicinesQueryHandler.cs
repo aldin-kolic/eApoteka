@@ -18,6 +18,10 @@ public sealed class ListStockMedicinesQueryHandler(IAppDbContext ctx, TimeProvid
         // Krecemo od lijekova (ne od serija) da u listi budu i lijekovi bez ijedne serije
         var medicines = ctx.Medicines.AsNoTracking();
 
+        // Jedan lijek (frontend po Id-u iz URL-a ucita naziv za polje "Lijek")
+        if (request.MedicineId.HasValue)
+            medicines = medicines.Where(x => x.Id == request.MedicineId.Value);
+
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             var s = request.Search.Trim().ToLower();
