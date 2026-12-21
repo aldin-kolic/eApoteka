@@ -25,7 +25,7 @@ export class StockMedicinesComponent
   private api = inject(StockApiService);
   private destroyRef = inject(DestroyRef);
 
-  readonly displayedColumns = ['name', 'atcCode', 'totalAvailable', 'minStockLevel', 'nearestExpiry', 'labels'];
+  readonly displayedColumns = ['name', 'atcCode', 'totalAvailable', 'minStockLevel', 'nearestExpiry', 'labels', 'actions'];
   readonly searchControl = new FormControl<string>('', { nonNullable: true });
   readonly onlyBelowMinimumControl = new FormControl<boolean>(false, { nonNullable: true });
 

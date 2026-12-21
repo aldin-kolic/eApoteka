@@ -1,5 +1,6 @@
 // Isti izgled stranice kao u admin panelu
 @use '../../../admin/admin-page';
+@use '../../labels';
 
 .container {
   @include admin-page.container;
@@ -47,28 +48,4 @@ table {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-// Oznaka: zajednicki oblik je u .label, a boja u drugoj klasi (danger / warning / muted)
-.label {
-  padding: 2px 10px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-
-  &.danger {
-    background: rgba(239, 83, 80, 0.15);
-    color: #c62828;
-  }
-
-  &.warning {
-    background: rgba(255, 167, 38, 0.18);
-    color: #e65100;
-  }
-
-  &.muted {
-    background: rgba(97, 97, 97, 0.15);
-    color: #424242;
-  }
 }

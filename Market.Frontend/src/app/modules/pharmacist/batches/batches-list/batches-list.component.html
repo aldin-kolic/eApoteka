@@ -1,0 +1,117 @@
+<div class="container">
+    <!-- Naslovna kartica -->
+    <div class="header-card">
+        <div class="title-section">
+            <div class="title-icon"><mat-icon>qr_code_2</mat-icon></div>
+            <div>
+                <h1>{{ 'BATCHES.TITLE' | translate }}</h1>
+                <p class="subtitle">{{ 'BATCHES.SUBTITLE' | translate }}</p>
+            </div>
+        </div>
+        <div class="actions">
+            <!-- lijek iz filtera se prenosi u formu -->
+            <button mat-raised-button color="primary" type="button" routerLink="/pharmacist/batches/new"
+                [queryParams]="{ medicineId: request.medicineId }">
+                <mat-icon>add</mat-icon>
+                {{ 'BATCHES.ADD' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Kartica s tabelom -->
+    <section class="table-card">
+        <div class="table-toolbar">
+            <mat-checkbox [formControl]="onlyAvailableControl">
+                {{ 'BATCHES.ONLY_AVAILABLE' | translate }}
+            </mat-checkbox>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'BATCHES.EXPIRY_STATUS' | translate }}</mat-label>
+                <mat-select [value]="request.expiryStatus" (selectionChange)="onExpiryStatusChange($event.value)">
+                    @for (status of expiryStatuses; track status) {
+                    <mat-option [value]="status">{{ 'BATCHES.EXPIRY_STATUSES.' + status | translate }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <!-- requireSelection: vrijednost je uvijek lijek iz liste ili null, nikad samo upisan tekst -->
+            <mat-form-field class="medicine-field" appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'BATCHES.MEDICINE' | translate }}</mat-label>
+                <mat-icon matPrefix>search</mat-icon>
+                <input #medicineInput matInput [formControl]="medicineControl" [matAutocomplete]="medicineAuto"
+                    (input)="medicineSearch.search(medicineInput.value)" />
+                @if (medicineControl.value) {
+                <button matSuffix mat-icon-button type="button" (click)="clearMedicine()"
+                    [attr.aria-label]="'COMMON.CLEAR' | translate">
+                    <mat-icon>close</mat-icon>
+                </button>
+                }
+                <mat-autocomplete #medicineAuto="matAutocomplete" [displayWith]="displayMedicine" requireSelection>
+                    @for (medicine of medicineSearch.options$ | async; track medicine.medicineId) {
+                    <mat-option [value]="medicine">{{ displayMedicine(medicine) }}</mat-option>
+                    }
+                </mat-autocomplete>
+            </mat-form-field>
+        </div>
+
+        @if (errorMessage) {
+        <div class="state">
+            <p>{{ errorMessage }}</p>
+            <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+                <mat-icon>refresh</mat-icon>
+                {{ 'COMMON.RETRY' | translate }}
+            </button>
+        </div>
+        } @else {
+        <table mat-table [dataSource]="items" [class.loading]="isLoading" matSort
+            (matSortChange)="onSortChange($event)">
+            <ng-container matColumnDef="medicineName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BATCHES.MEDICINE' | translate }}</th>
+                <td mat-cell *matCellDef="let batch">
+                    {{ batch.medicineName }}
+                    <div class="form">{{ batch.medicineForm }}</div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="batchNumber">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BATCHES.BATCH_NUMBER' | translate }}</th>
+                <td mat-cell *matCellDef="let batch">{{ batch.batchNumber }}</td>
+            </ng-container>
+
+            <!-- DateOnly ("yyyy-MM-dd"): bez zone 'UTC', inace bi datum bio dan ranije -->
+            <ng-container matColumnDef="expiryDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BATCHES.EXPIRY_DATE' | translate }}</th>
+                <td mat-cell *matCellDef="let batch">
+                    <div class="expiry">
+                        {{ batch.expiryDate | date: 'dd.MM.yyyy' }}
+                        @if (batch.isExpired) {
+                        <span class="label danger">{{ 'BATCHES.EXPIRED' | translate }}</span>
+                        } @else if (batch.isExpiringSoon) {
+                        <span class="label warning">{{ 'BATCHES.EXPIRING_SOON' | translate }}</span>
+                        }
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="quantityReceived">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BATCHES.QUANTITY_RECEIVED' | translate }}</th>
+                <td mat-cell *matCellDef="let batch">{{ batch.quantityReceived }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="quantityAvailable">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BATCHES.QUANTITY_AVAILABLE' | translate }}</th>
+                <td mat-cell *matCellDef="let batch">{{ batch.quantityAvailable }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+                    {{ (isLoading ? 'COMMON.LOADING' : 'BATCHES.NO_DATA') | translate }}
+                </td>
+            </tr>
+        </table>
+        <app-fit-paginator-bar [vm]="this" />
+        }
+    </section>
+</div>

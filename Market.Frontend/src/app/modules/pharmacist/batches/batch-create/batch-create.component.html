@@ -1,0 +1,71 @@
+<div class="container">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>add_box</mat-icon></div>
+      <div>
+        <h1>{{ 'BATCHES.FORM.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'BATCHES.FORM.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="batch-form">
+
+      <!-- requireSelection: lijek mora biti ODABRAN iz liste; samo upisan tekst se brise -> "obavezno" -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'BATCHES.MEDICINE' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input #medicineInput matInput formControlName="medicine" [matAutocomplete]="medicineAuto"
+          (input)="medicineSearch.search(medicineInput.value)" />
+        <mat-autocomplete #medicineAuto="matAutocomplete" [displayWith]="displayMedicine" requireSelection>
+          @for (medicine of medicineSearch.options$ | async; track medicine.medicineId) {
+            <mat-option [value]="medicine">{{ displayMedicine(medicine) }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>{{ 'BATCHES.FORM.MEDICINE_HINT' | translate }}</mat-hint>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.medicine" [messages]="{ required: 'BATCHES.FORM.MEDICINE_REQUIRED' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'BATCHES.BATCH_NUMBER' | translate }}</mat-label>
+        <input matInput formControlName="batchNumber" autocomplete="off" class="batch-number" />
+        <mat-hint>{{ 'BATCHES.FORM.BATCH_NUMBER_HINT' | translate }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.batchNumber" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BATCHES.EXPIRY_DATE' | translate }}</mat-label>
+        <input matInput [matDatepicker]="datePicker" formControlName="expiryDate" [min]="minDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.expiryDate" [messages]="{ matDatepickerMin: 'BATCHES.FORM.EXPIRY_NOT_IN_FUTURE' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BATCHES.FORM.QUANTITY' | translate }}</mat-label>
+        <input matInput type="number" formControlName="quantity" min="1" step="1" />
+        <mat-error><app-fit-field-error [control]="form.controls.quantity" /></mat-error>
+      </mat-form-field>
+
+      <!-- Opsta greska s backenda (npr. 409: serija za ovaj lijek vec postoji) -->
+      @if (errorMessage) {
+        <p class="full-width form-error">{{ errorMessage }}</p>
+      }
+
+      <div class="form-actions full-width">
+        <button mat-stroked-button type="button" routerLink="/pharmacist/batches" [queryParams]="{ medicineId: medicineId }">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+          <mat-icon>save</mat-icon>
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

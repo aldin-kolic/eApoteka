@@ -29,6 +29,7 @@ export interface ListStockBatchesQueryDto {
 export type ListStockBatchesResponse = PageResult<ListStockBatchesQueryDto>;
 
 export class ListStockMedicinesRequest extends BasePagedQuery {
+    medicineId?: number | null;
     search?: string | null;
     onlyBelowMinimum?: boolean;
     sortBy?: string | null;

@@ -255,6 +255,7 @@
     "MENU": {
       "WORK": "LAGER",
       "STOCK": "Stanje lagera",
+      "BATCHES": "Serije",
       "ACCOUNT": "NALOG",
       "MY_PROFILE": "Moj profil",
       "LOGOUT": "Odjava"
@@ -675,9 +676,40 @@
     "MIN_STOCK_LEVEL": "Minimum",
     "NEAREST_EXPIRY": "Najbliži rok",
     "LABELS": "Oznake",
+    "SHOW_BATCHES": "Prikaži serije",
     "BELOW_MINIMUM": "Ispod minimuma",
     "EXPIRING_SOON": "Ističe uskoro",
     "EXPIRED_QUANTITY": "Isteklo: {{count}}"
+  },
+  "BATCHES": {
+    "TITLE": "Serije",
+    "SUBTITLE": "Serije lijekova na lageru, najraniji rok prvi",
+    "ADD": "Nova serija",
+    "MEDICINE": "Lijek",
+    "BATCH_NUMBER": "Broj serije",
+    "EXPIRY_DATE": "Rok trajanja",
+    "QUANTITY_RECEIVED": "Primljeno",
+    "QUANTITY_AVAILABLE": "Na stanju",
+    "ONLY_AVAILABLE": "Samo dostupne",
+    "EXPIRY_STATUS": "Rok",
+    "EXPIRY_STATUSES": {
+      "All": "Svi",
+      "Expiring": "Ističe uskoro",
+      "Expired": "Isteklo"
+    },
+    "EXPIRED": "Isteklo",
+    "EXPIRING_SOON": "Ističe uskoro",
+    "NO_DATA": "Nema serija za prikaz",
+    "FORM": {
+      "TITLE": "Nova serija",
+      "SUBTITLE": "Unos primljene serije lijeka",
+      "MEDICINE_HINT": "Počnite kucati naziv ili ATC i odaberite lijek iz liste",
+      "MEDICINE_REQUIRED": "Odaberite lijek iz liste",
+      "BATCH_NUMBER_HINT": "Npr. MK26-1201",
+      "QUANTITY": "Količina",
+      "EXPIRY_NOT_IN_FUTURE": "Rok trajanja mora biti u budućnosti",
+      "CREATED": "Serija je dodana."
+    }
   },
   "COMMON": {
     "YES": "Da",
