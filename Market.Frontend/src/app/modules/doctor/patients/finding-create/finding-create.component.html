@@ -1,0 +1,83 @@
+<div class="container">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>note_add</mat-icon></div>
+      <div>
+        <h1>{{ 'FINDINGS.FORM.TITLE' | translate }}</h1>
+        @if (model) {
+          <p class="subtitle">{{ model.firstName }} {{ model.lastName }}</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="section-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="finding-form">
+
+      <!-- [min] = datum rođenja, [max] = danas: datepicker ne nudi nemoguće datume -->
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'FINDINGS.DATE' | translate }}</mat-label>
+        <input matInput [matDatepicker]="datePicker" formControlName="findingDate" [min]="minDate" [max]="today" />
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.findingDate"
+            [messages]="{ matDatepickerMax: 'FINDINGS.FORM.DATE_IN_FUTURE', matDatepickerMin: 'FINDINGS.FORM.DATE_BEFORE_BIRTH' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'FINDINGS.SPECIALTY' | translate }}</mat-label>
+        <input matInput formControlName="specialty" />
+        <mat-hint>{{ 'FINDINGS.FORM.SPECIALTY_HINT' | translate }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.specialty" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'FINDINGS.SPECIALIST' | translate }}</mat-label>
+        <input matInput formControlName="specialistName" />
+        <mat-hint>{{ 'FINDINGS.FORM.SPECIALIST_HINT' | translate }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.specialistName" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'FINDINGS.FORM.CODE' | translate }}</mat-label>
+        <input matInput formControlName="diagnosisCode" autocomplete="off" class="code-input" />
+        <mat-hint>{{ 'FINDINGS.FORM.CODE_HINT' | translate }}</mat-hint>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.diagnosisCode" [messages]="{ pattern: 'FINDINGS.FORM.CODE_PATTERN' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'FINDINGS.FORM.DIAGNOSIS' | translate }}</mat-label>
+        <input matInput formControlName="diagnosis" />
+        <mat-error><app-fit-field-error [control]="form.controls.diagnosis" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'FINDINGS.FORM.DESCRIPTION' | translate }}</mat-label>
+        <textarea matInput formControlName="description" rows="6"></textarea>
+        <mat-hint>{{ 'FINDINGS.FORM.DESCRIPTION_HINT' | translate }}</mat-hint>
+        <!-- brojač znakova (backend dozvoljava najviše 2000) -->
+        <mat-hint align="end">{{ form.controls.description.value.length }} / {{ limits.descriptionMaxLength }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.description" /></mat-error>
+      </mat-form-field>
+
+      <!-- Opšta greška s backenda (404: pacijent ne postoji / nije vaš) -->
+      @if (errorMessage) {
+        <p class="full-width form-error">{{ errorMessage }}</p>
+      }
+
+      <div class="form-actions full-width">
+        <button mat-stroked-button type="button" [routerLink]="['/doctor/patients', patientId]">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+          <mat-icon>save</mat-icon>
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

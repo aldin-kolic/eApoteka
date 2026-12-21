@@ -636,7 +636,22 @@
     "DATE": "Datum",
     "SPECIALTY": "Oblast",
     "SPECIALIST": "Specijalista",
-    "DIAGNOSIS": "Dijagnoza"
+    "DIAGNOSIS": "Dijagnoza",
+    "ADD": "Dodaj nalaz",
+    "FORM": {
+      "TITLE": "Novi nalaz specijaliste",
+      "CODE": "Šifra dijagnoze (MKB-10)",
+      "CODE_HINT": "Npr. I10, E11.9, J45.0",
+      "CODE_PATTERN": "Šifra mora biti u MKB-10 formatu (npr. I10, E11.9)",
+      "DIAGNOSIS": "Opis dijagnoze",
+      "DESCRIPTION": "Nalaz i preporuka",
+      "DESCRIPTION_HINT": "Nalaz specijaliste, terapija i preporuke",
+      "SPECIALTY_HINT": "Npr. Kardiologija, Endokrinologija",
+      "SPECIALIST_HINT": "Npr. dr. Edin Mehić",
+      "DATE_IN_FUTURE": "Datum nalaza ne može biti u budućnosti",
+      "DATE_BEFORE_BIRTH": "Datum nalaza ne može biti prije datuma rođenja pacijenta",
+      "CREATED": "Nalaz je dodan."
+    }
   },
   "COMMON": {
     "YES": "Da",

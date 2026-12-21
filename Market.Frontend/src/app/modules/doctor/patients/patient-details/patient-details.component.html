@@ -72,6 +72,10 @@
     <section class="table-card">
         <div class="table-header">
             <h2>{{ 'FINDINGS.TITLE' | translate }}</h2>
+            <button mat-raised-button color="primary" type="button" [routerLink]="['/doctor/patients', patient.id, 'findings', 'new']">
+                <mat-icon>note_add</mat-icon>
+                {{ 'FINDINGS.ADD' | translate }}
+            </button>
         </div>
 
         @if (errorMessage) {

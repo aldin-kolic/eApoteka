@@ -45,6 +45,11 @@
 }
 
 .table-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 16px 24px 8px;
 
   h2 {

@@ -6,6 +6,7 @@ import { MyProfileComponent } from '../account/my-profile/my-profile.component';
 import { PatientsListComponent } from './patients/patients-list/patients-list.component';
 import { PatientUpsertComponent } from './patients/patient-upsert/patient-upsert.component';
 import { PatientDetailsComponent } from './patients/patient-details/patient-details.component';
+import { FindingCreateComponent } from './patients/finding-create/finding-create.component';
 
 const routes: Routes = [
   {
@@ -30,6 +31,11 @@ const routes: Routes = [
       {
         path: 'patients/:id',
         component: PatientDetailsComponent,
+      },
+      // NOVI NALAZ (nalaz uvijek pripada pacijentu -> ruta ispod pacijenta)
+      {
+        path: 'patients/:id/findings/new',
+        component: FindingCreateComponent,
       },
       // MOJ PROFIL (ista stranica kao /client/profile, deklarisana u AccountModule)
       {

@@ -636,7 +636,22 @@
     "DATE": "Date",
     "SPECIALTY": "Specialty",
     "SPECIALIST": "Specialist",
-    "DIAGNOSIS": "Diagnosis"
+    "DIAGNOSIS": "Diagnosis",
+    "ADD": "Add finding",
+    "FORM": {
+      "TITLE": "New specialist finding",
+      "CODE": "Diagnosis code (ICD-10)",
+      "CODE_HINT": "E.g. I10, E11.9, J45.0",
+      "CODE_PATTERN": "The code must be in ICD-10 format (e.g. I10, E11.9)",
+      "DIAGNOSIS": "Diagnosis description",
+      "DESCRIPTION": "Findings and recommendation",
+      "DESCRIPTION_HINT": "Specialist findings, therapy and recommendations",
+      "SPECIALTY_HINT": "E.g. Cardiology, Endocrinology",
+      "SPECIALIST_HINT": "E.g. dr. Edin Mehić",
+      "DATE_IN_FUTURE": "The finding date cannot be in the future",
+      "DATE_BEFORE_BIRTH": "The finding date cannot be before the patient's date of birth",
+      "CREATED": "The finding has been added."
+    }
   },
   "COMMON": {
     "YES": "Yes",
