@@ -1,0 +1,102 @@
+// Isti izgled stranice kao u admin panelu
+@use '../../../admin/admin-page';
+
+.container {
+  @include admin-page.container;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.table-card {
+  @include admin-page.table-card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+// Podaci pacijenta: naziv polja (sivo, malo) iznad vrijednosti, u mrezi
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    font-size: 12px;
+    color: admin-page.$text-secondary;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: admin-page.$text-primary;
+  }
+}
+
+.table-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px 8px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: admin-page.$text-primary;
+  }
+}
+
+table {
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+td.mat-mdc-cell {
+  vertical-align: top;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.diagnosis {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+
+  .code {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 8px;
+    border-radius: 8px;
+    background: admin-page.$primary-lighter;
+    color: admin-page.$primary-dark;
+    font-family: monospace;
+    font-size: 13px;
+  }
+}
+
+.description {
+  margin: 6px 0 0;
+  color: admin-page.$text-secondary;
+  // sacuva prelome redova iz unosa
+  white-space: pre-line;
+}

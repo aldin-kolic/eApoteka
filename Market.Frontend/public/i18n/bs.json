@@ -625,7 +625,33 @@
     "JMBG_TAKEN": "Pacijent s ovim JMBG-om već postoji",
     "DATE_OF_BIRTH_HINT": "Popunjava se iz JMBG-a",
     "CREATED": "Pacijent je dodan.",
-    "UPDATED": "Podaci pacijenta su sačuvani."
+    "UPDATED": "Podaci pacijenta su sačuvani.",
+    "DETAILS_TITLE": "Karton pacijenta",
+    "DETAILS_SUBTITLE": "Podaci pacijenta i nalazi specijalista",
+    "BACK_TO_LIST": "Nazad na listu"
+  },
+  "FINDINGS": {
+    "TITLE": "Nalazi specijalista",
+    "NO_DATA": "Pacijent nema nalaza",
+    "DATE": "Datum",
+    "SPECIALTY": "Oblast",
+    "SPECIALIST": "Specijalista",
+    "DIAGNOSIS": "Dijagnoza",
+    "ADD": "Dodaj nalaz",
+    "FORM": {
+      "TITLE": "Novi nalaz specijaliste",
+      "CODE": "Šifra dijagnoze (MKB-10)",
+      "CODE_HINT": "Npr. I10, E11.9, J45.0",
+      "CODE_PATTERN": "Šifra mora biti u MKB-10 formatu (npr. I10, E11.9)",
+      "DIAGNOSIS": "Opis dijagnoze",
+      "DESCRIPTION": "Nalaz i preporuka",
+      "DESCRIPTION_HINT": "Nalaz specijaliste, terapija i preporuke",
+      "SPECIALTY_HINT": "Npr. Kardiologija, Endokrinologija",
+      "SPECIALIST_HINT": "Npr. dr. Edin Mehić",
+      "DATE_IN_FUTURE": "Datum nalaza ne može biti u budućnosti",
+      "DATE_BEFORE_BIRTH": "Datum nalaza ne može biti prije datuma rođenja pacijenta",
+      "CREATED": "Nalaz je dodan."
+    }
   },
   "COMMON": {
     "YES": "Da",
