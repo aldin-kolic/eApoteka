@@ -97,7 +97,8 @@ dotnet run --project Market.API
 | Nalazi specijalista (karton pacijenta, lista s pagingom, novi nalaz) | `/doctor/patients/:id` | `/Patients/{patientId}/Findings` | doktor |
 | Stanje lagera po lijeku (ukupno, minimum, najbliži rok, oznake) | `/pharmacist/stock` | `/Stock/medicines` | farmaceut |
 | Serije lijekova (filter po lijeku i roku, paging, nova serija) | `/pharmacist/batches` | `/Stock/batches` | farmaceut |
-| Zahtjevi za terapiju (vlastiti zahtjevi, filter po statusu, paging, novi zahtjev) | `/client/therapy-requests` | `/TherapyRequests` | pacijent |
+| Zahtjevi za terapiju (vlastiti zahtjevi, filter po statusu, paging, novi zahtjev) | `/client/therapy-requests` | `/TherapyRequests/my`, `POST /TherapyRequests` | pacijent |
+| Obrada zahtjeva (lista, filter po statusu, paging, detalji s nalazima, prihvati / odbij) | `/doctor/therapy-requests` | `/TherapyRequests` | doktor |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
 ### Upravljanje korisnicima
@@ -164,7 +165,7 @@ dotnet run --project Market.API
 
 ### Zahtjev za terapiju
 
-- Pacijent bira lijek koji već koristi, dopiše poruku (obavezna, do 1000 znakova) i šalje zahtjev **svom doktoru**. Obradu zahtjeva (prihvati / odbij) radi doktor u #11.
+- Pacijent bira lijek koji već koristi, dopiše poruku (obavezna, do 1000 znakova) i šalje zahtjev **svom doktoru**. Doktor ga zatim prihvati ili odbije.
 - Statusi: `Pending` (na ekranu „Poslan”), `Approved` („Prihvaćen”) i `Rejected` („Odbijen”). U bazi su brojevi, a u API-ju tekst.
 - **Moji zahtjevi** (`GET /TherapyRequests/my`): pacijent vidi **samo svoje** zahtjeve, od najnovijeg, s filterom po statusu i pagingom. Ostale uloge → 403.
 - **Novi zahtjev** (`POST /TherapyRequests`) prima samo `medicineId` i `note`. Pacijenta i doktora backend nalazi preko tokena (korisnik → karton → doktor), pa pacijent ne može poslati zahtjev u tuđe ime.
@@ -173,7 +174,16 @@ dotnet run --project Market.API
 - Kod odbijenog zahtjeva se vidi razlog i dugme „Pošalji novi”, koje otvara formu s već odabranim lijekom (`?medicineId=`). Stari zahtjev ostaje u listi.
 - Korisnik koji se sam registrovao, a doktor ga još nije unio kao pacijenta, nema karton: lista mu je prazna, a slanje vraća 409 s porukom da se obrati doktoru.
 - `GET /Medicines/lookup` služi za izbor lijeka i vraća samo id, naziv i oblik, bez cijena. Ostatak `/Medicines` je i dalje samo za administratora.
-- Zahtjev se ne mijenja i ne briše.
+- Pacijent zahtjev ne može mijenjati ni brisati.
+
+**Obrada (doktor)**
+
+- Doktor vidi i obrađuje **samo zahtjeve poslane njemu** (`DoctorId` iz tokena). Tuđi i nepostojeći zahtjev vraćaju isti 404, a ostale uloge dobiju 403.
+- **Lista** (`GET /TherapyRequests`): najnoviji prvi, filter po statusu i paging. Stranica se otvara s filterom „Poslan”.
+- **Detalji** (`GET /TherapyRequests/{id}`): zahtjev, pacijent i njegovi nalazi specijalista (postojeći `GET /Patients/{patientId}/Findings`).
+- **Prihvati** (`PUT /TherapyRequests/{id}/approve`) samo mijenja status, uz potvrdu u dijalogu.
+- **Odbij** (`PUT /TherapyRequests/{id}/reject`) traži razlog (obavezan, do 1000 znakova, provjera i na frontendu i na backendu). Pacijent ga vidi u „Moji zahtjevi”.
+- Obraditi se može samo zahtjev na čekanju. Već obrađen vraća 409, a odluka se ne može poništiti.
 
 ## Okruženja (environments)
 
