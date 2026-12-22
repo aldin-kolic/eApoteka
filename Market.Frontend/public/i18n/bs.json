@@ -104,6 +104,7 @@
       "ADMIN_PANEL": "Admin panel",
       "DOCTOR_PANEL": "Doktorski panel",
       "PHARMACIST_PANEL": "Farmaceutski panel",
+      "MY_THERAPY_REQUESTS": "Moji zahtjevi",
       "LOGOUT": "Odjava"
     }
   },
@@ -200,7 +201,7 @@
     "HOME": {
       "TITLE": "Dobrodošli",
       "LOGGED_IN_AS": "Prijavljeni ste kao {{email}}.",
-      "DESCRIPTION": "Pregledajte svoje narudžbe ili ponudu proizvoda.",
+      "DESCRIPTION": "Ovdje su Vaš profil i usluge apoteke.",
       "SEARCH_PRODUCTS": "Pretraga proizvoda",
       "LOGOUT": "Odjava",
       "MY_ORDERS": "Moje narudžbe"
@@ -709,6 +710,35 @@
       "QUANTITY": "Količina",
       "EXPIRY_NOT_IN_FUTURE": "Rok trajanja mora biti u budućnosti",
       "CREATED": "Serija je dodana."
+    }
+  },
+  "THERAPY_REQUESTS": {
+    "TITLE": "Moji zahtjevi",
+    "SUBTITLE": "Zahtjevi za terapiju koje ste poslali svom doktoru",
+    "ADD": "Novi zahtjev",
+    "MEDICINE": "Lijek",
+    "NOTE": "Poruka doktoru",
+    "SENT_AT": "Poslano",
+    "DOCTOR": "Doktor: {{name}}",
+    "STATUS": "Status",
+    "ALL_STATUSES": "Svi",
+    "STATUSES": {
+      "Pending": "Poslan",
+      "Approved": "Prihvaćen",
+      "Rejected": "Odbijen"
+    },
+    "REASON": "Razlog:",
+    "SEND_AGAIN": "Pošalji novi",
+    "NO_DATA": "Nema zahtjeva za prikaz",
+    "FORM": {
+      "TITLE": "Novi zahtjev",
+      "SUBTITLE": "Zahtjev za terapiju se šalje Vašem doktoru",
+      "MEDICINE_HINT": "Počnite kucati naziv i odaberite lijek iz liste",
+      "MEDICINE_REQUIRED": "Odaberite lijek iz liste",
+      "NOTE_HINT": "Npr. koliko Vam je lijeka ostalo",
+      "NOTE_REQUIRED": "Poruka je obavezna",
+      "SEND": "Pošalji",
+      "CREATED": "Zahtjev je poslan."
     }
   },
   "COMMON": {

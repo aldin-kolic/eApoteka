@@ -1,0 +1,72 @@
+// Isti izgled stranice kao u panelima
+@use '../../../admin/admin-page';
+@use '../../../pharmacist/labels';
+
+.container {
+  @include admin-page.container;
+  // pozadinu vec daje ClientLayoutComponent
+  min-height: 0;
+  background: none;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.table-card {
+  @include admin-page.table-card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+table {
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+
+  td.mat-mdc-cell {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    vertical-align: top;
+  }
+}
+
+.secondary {
+  font-size: 12px;
+  color: #757575;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+// poruka i razlog mogu imati do 1000 znakova i nove redove
+.text {
+  min-width: 220px;
+  max-width: 360px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.reason {
+  margin: 8px 0;
+}
+
+.send-again {
+  margin-top: 4px;
+}
+
+.no-data {
+  padding: 24px 16px;
+  text-align: center;
+}
