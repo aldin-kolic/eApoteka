@@ -3,6 +3,7 @@ using Market.Application.Modules.Medicines.Commands.Delete;
 using Market.Application.Modules.Medicines.Commands.Update;
 using Market.Application.Modules.Medicines.Queries.GetById;
 using Market.Application.Modules.Medicines.Queries.List;
+using Market.Application.Modules.Medicines.Queries.Lookup;
 using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
@@ -25,6 +26,14 @@ public class MedicinesController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(query, ct);
         return result;
+    }
+
+    // Svaki prijavljeni korisnik: vraca samo naziv i oblik, za izbor lijeka u formama
+    [HttpGet("lookup")]
+    [Authorize]
+    public async Task<PageResult<LookupMedicinesQueryDto>> Lookup([FromQuery] LookupMedicinesQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
     }
 
     [HttpGet("{id:int}")]
