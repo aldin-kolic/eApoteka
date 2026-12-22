@@ -8,6 +8,7 @@ import { PatientUpsertComponent } from './patients/patient-upsert/patient-upsert
 import { PatientDetailsComponent } from './patients/patient-details/patient-details.component';
 import { FindingCreateComponent } from './patients/finding-create/finding-create.component';
 import { DoctorTherapyRequestsListComponent } from './therapy-requests/doctor-therapy-requests-list/doctor-therapy-requests-list.component';
+import { TherapyRequestDetailsComponent } from './therapy-requests/therapy-request-details/therapy-request-details.component';
 
 const routes: Routes = [
   {
@@ -42,6 +43,10 @@ const routes: Routes = [
       {
         path: 'therapy-requests',
         component: DoctorTherapyRequestsListComponent,
+      },
+      {
+        path: 'therapy-requests/:id',
+        component: TherapyRequestDetailsComponent,
       },
       // MOJ PROFIL (ista stranica kao /client/profile, deklarisana u AccountModule)
       {

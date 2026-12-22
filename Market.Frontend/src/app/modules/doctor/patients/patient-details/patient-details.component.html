@@ -69,62 +69,11 @@
     </section>
 
     <!-- Nalazi specijalista (najnoviji prvi, paging) -->
-    <section class="table-card">
-        <div class="table-header">
-            <h2>{{ 'FINDINGS.TITLE' | translate }}</h2>
-            <button mat-raised-button color="primary" type="button" [routerLink]="['/doctor/patients', patient.id, 'findings', 'new']">
-                <mat-icon>note_add</mat-icon>
-                {{ 'FINDINGS.ADD' | translate }}
-            </button>
-        </div>
-
-        @if (errorMessage) {
-        <div class="state">
-            <p>{{ errorMessage }}</p>
-            <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
-                <mat-icon>refresh</mat-icon>
-                {{ 'COMMON.RETRY' | translate }}
-            </button>
-        </div>
-        } @else {
-        <table mat-table [dataSource]="items" [class.loading]="isLoading">
-            <ng-container matColumnDef="findingDate">
-                <th mat-header-cell *matHeaderCellDef>{{ 'FINDINGS.DATE' | translate }}</th>
-                <td mat-cell *matCellDef="let finding" class="nowrap">{{ finding.findingDate | date: 'dd.MM.yyyy' }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="specialty">
-                <th mat-header-cell *matHeaderCellDef>{{ 'FINDINGS.SPECIALTY' | translate }}</th>
-                <td mat-cell *matCellDef="let finding">{{ finding.specialty }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="specialistName">
-                <th mat-header-cell *matHeaderCellDef>{{ 'FINDINGS.SPECIALIST' | translate }}</th>
-                <td mat-cell *matCellDef="let finding">{{ finding.specialistName }}</td>
-            </ng-container>
-
-            <!-- Sifra + opis dijagnoze, a ispod napomena (nalaz i preporuka, do 2000 znakova) -->
-            <ng-container matColumnDef="diagnosis">
-                <th mat-header-cell *matHeaderCellDef>{{ 'FINDINGS.DIAGNOSIS' | translate }}</th>
-                <td mat-cell *matCellDef="let finding" class="diagnosis-cell">
-                    <div class="diagnosis">
-                        <span class="code">{{ finding.diagnosisCode }}</span>
-                        {{ finding.diagnosis }}
-                    </div>
-                    <p class="description">{{ finding.description }}</p>
-                </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-            <tr class="mat-row" *matNoDataRow>
-                <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
-                    {{ (isLoading ? 'COMMON.LOADING' : 'FINDINGS.NO_DATA') | translate }}
-                </td>
-            </tr>
-        </table>
-        <app-fit-paginator-bar [vm]="this" />
-        }
-    </section>
+    <app-patient-findings [patientId]="patient.id">
+        <button mat-raised-button color="primary" type="button" [routerLink]="['/doctor/patients', patient.id, 'findings', 'new']">
+            <mat-icon>note_add</mat-icon>
+            {{ 'FINDINGS.ADD' | translate }}
+        </button>
+    </app-patient-findings>
     }
 </div>
