@@ -1,0 +1,58 @@
+<div class="container">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>note_add</mat-icon></div>
+      <div>
+        <h1>{{ 'THERAPY_REQUESTS.FORM.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'THERAPY_REQUESTS.FORM.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="request-form">
+
+      <!-- requireSelection: lijek mora biti ODABRAN iz liste; samo upisan tekst se brise -> "obavezno" -->
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'THERAPY_REQUESTS.MEDICINE' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input #medicineInput matInput formControlName="medicine" [matAutocomplete]="medicineAuto"
+          (input)="medicineLookup.search(medicineInput.value)" />
+        <mat-autocomplete #medicineAuto="matAutocomplete" [displayWith]="displayMedicine" requireSelection>
+          @for (medicine of medicineLookup.options$ | async; track medicine.id) {
+            <mat-option [value]="medicine">{{ displayMedicine(medicine) }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>{{ 'THERAPY_REQUESTS.FORM.MEDICINE_HINT' | translate }}</mat-hint>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.medicine" [messages]="{ required: 'THERAPY_REQUESTS.FORM.MEDICINE_REQUIRED' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'THERAPY_REQUESTS.NOTE' | translate }}</mat-label>
+        <textarea matInput formControlName="note" rows="5" [maxlength]="noteMaxLength"></textarea>
+        <mat-hint>{{ 'THERAPY_REQUESTS.FORM.NOTE_HINT' | translate }}</mat-hint>
+        <mat-hint align="end">{{ form.controls.note.value.length }} / {{ noteMaxLength }}</mat-hint>
+        <mat-error>
+          <app-fit-field-error [control]="form.controls.note" [messages]="{ pattern: 'THERAPY_REQUESTS.FORM.NOTE_REQUIRED' }" />
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Opsta greska s backenda (409: vec ima zahtjev na cekanju ili nalog nije povezan s kartonom) -->
+      @if (errorMessage) {
+        <p class="form-error">{{ errorMessage }}</p>
+      }
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" routerLink="/client/therapy-requests">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading">
+          <mat-icon>send</mat-icon>
+          {{ 'THERAPY_REQUESTS.FORM.SEND' | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -4,6 +4,7 @@ import { ClientLayoutComponent } from './client-layout/client-layout.component';
 import { ClientHomeComponent } from './client-home/client-home.component';
 import { MyProfileComponent } from '../account/my-profile/my-profile.component';
 import { TherapyRequestsListComponent } from './therapy-requests/therapy-requests-list/therapy-requests-list.component';
+import { TherapyRequestCreateComponent } from './therapy-requests/therapy-request-create/therapy-request-create.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
 
 // Rute ispod /client (guard u app-routing-module.ts: bilo koji prijavljeni korisnik)
@@ -23,6 +24,7 @@ const routes: Routes = [
         data: myAuthData({ requirePatient: true }),
         children: [
           { path: '', component: TherapyRequestsListComponent, pathMatch: 'full' },
+          { path: 'new', component: TherapyRequestCreateComponent },
         ]
       },
     ]
