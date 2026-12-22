@@ -1,6 +1,7 @@
 ﻿using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Patients;
+using Market.Domain.Entities.Therapies;
 
 namespace Market.Infrastructure.Database.Seeders;
 
@@ -22,6 +23,7 @@ public static class DynamicDataSeeder
         await SeedPatientsAsync(context);
         await SeedFindingsAsync(context);
         await SeedStockBatchesAsync(context);
+        await SeedTherapyRequestsAsync(context);
         await SeedExchangeRatesAsync(context);
     }
 
@@ -435,6 +437,62 @@ public static class DynamicDataSeeder
         await context.SaveChangesAsync();
 
         Console.WriteLine($"✅ Dynamic seed: {batches.Count} stock batches added.");
+    }
+
+    /// <summary>
+    /// Kreira demo zahtjeve za terapiju za pacijente koji imaju korisnički nalog (patient1-3).
+    /// Selma (patient1) ima sva tri statusa, pa se s jednom prijavom vidi cijela lista.
+    /// Redoslijed je od najstarijeg ka najnovijem. Ako pacijent ili lijek više ne postoji, zahtjev se preskače.
+    /// </summary>
+    private static async Task SeedTherapyRequestsAsync(DatabaseContext context)
+    {
+        if (await context.TherapyRequests.AnyAsync())
+            return;
+
+        var requests = new List<TherapyRequestEntity>();
+
+        await AddAsync("patient1@eapoteka.local", "Glucophage 500 mg", TherapyRequestStatus.Approved,
+            "Ostalo mi je tableta za još sedam dana, molim Vas da mi produžite terapiju.");
+        await AddAsync("patient1@eapoteka.local", "Januvia 100 mg", TherapyRequestStatus.Rejected,
+            "Ovaj lijek sam ranije koristila uz metformin, molim Vas da mi ga ponovo propišete.",
+            "Potreban je novi nalaz HbA1c, zadnji je stariji od tri mjeseca. Uradite nalaz pa pošaljite novi zahtjev.");
+        await AddAsync("patient2@eapoteka.local", "Amlopin 5 mg", TherapyRequestStatus.Approved,
+            "Redovna terapija za pritisak, potrebna mi je nova kutija.");
+        await AddAsync("patient3@eapoteka.local", "Ventolin inhaler 100 mcg/doza", TherapyRequestStatus.Rejected,
+            "Potrošila sam inhaler, molim Vas za novi.",
+            "Inhaler se troši prebrzo, što znači da astma nije pod kontrolom. Javite se na pregled.");
+        await AddAsync("patient2@eapoteka.local", "Atoris 20 mg", TherapyRequestStatus.Pending,
+            "Pri kraju sam s tabletama za holesterol, molim Vas za novi recept.");
+        await AddAsync("patient1@eapoteka.local", "Prilinda 2,5 mg", TherapyRequestStatus.Pending,
+            "Pritisak je sada uredan, molim Vas da nastavim s istom terapijom.");
+
+        if (requests.Count == 0)
+            return;
+
+        context.TherapyRequests.AddRange(requests);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {requests.Count} therapy requests added.");
+
+        async Task AddAsync(string patientEmail, string medicineName, TherapyRequestStatus status, string note, string? doctorComment = null)
+        {
+            var patient = await context.Patients.FirstOrDefaultAsync(p => p.User != null && p.User.Email == patientEmail);
+            var medicine = await context.Medicines.FirstOrDefaultAsync(m => m.Name == medicineName);
+
+            if (patient is null || medicine is null)
+                return;
+
+            requests.Add(new TherapyRequestEntity
+            {
+                PatientId = patient.Id,
+                DoctorId = patient.DoctorId,
+                MedicineId = medicine.Id,
+                Note = note,
+                Status = status,
+                DoctorComment = doctorComment,
+                CreatedAtUtc = DateTime.UtcNow
+            });
+        }
     }
 
     private static StockBatchEntity CreateBatch(
