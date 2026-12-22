@@ -74,10 +74,11 @@ Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` 
 - **10 pacijenata** s ispravnim JMBG-om, raspoređenih na dva doktora; Selma, Haris i Merima su povezani s nalozima `patient1..3`.
 - **14 nalaza specijalista** (MKB-10 šifre: hipertenzija, dijabetes, astma, KOPB, infekcije) koji odgovaraju seed lijekovima.
 - **190 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
+- **6 zahtjeva za terapiju** za naloge `patient1..3`: na čekanju, prihvaćeni i odbijeni s razlogom. Selma (`patient1`) ima sva tri statusa.
 
 Datumi (nalazi, rokovi serija) su relativni u odnosu na dan pokretanja, pa podaci ne zastarijevaju. Seeder ne radi u Production (nalozi s poznatim lozinkama).
 
-Korisnici, pacijenti, nalazi i serije se seed-aju samo ako je odgovarajuća tabela prazna, a lijekovi se dodaju po nazivu (ručno uneseni lijekovi ostaju). Za potpuno svježe demo podatke obrišite bazu i ponovo pokrenite backend:
+Korisnici, pacijenti, nalazi, serije i zahtjevi se seed-aju samo ako je odgovarajuća tabela prazna, a lijekovi se dodaju po nazivu (ručno uneseni lijekovi ostaju). Za potpuno svježe demo podatke obrišite bazu i ponovo pokrenite backend:
 
 ```bash
 cd Market.Backend
@@ -96,6 +97,8 @@ dotnet run --project Market.API
 | Nalazi specijalista (karton pacijenta, lista s pagingom, novi nalaz) | `/doctor/patients/:id` | `/Patients/{patientId}/Findings` | doktor |
 | Stanje lagera po lijeku (ukupno, minimum, najbliži rok, oznake) | `/pharmacist/stock` | `/Stock/medicines` | farmaceut |
 | Serije lijekova (filter po lijeku i roku, paging, nova serija) | `/pharmacist/batches` | `/Stock/batches` | farmaceut |
+| Zahtjevi za terapiju (vlastiti zahtjevi, filter po statusu, paging, novi zahtjev) | `/client/therapy-requests` | `/TherapyRequests` | pacijent |
+| Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
 ### Upravljanje korisnicima
 
@@ -158,6 +161,19 @@ dotnet run --project Market.API
 - **Nova serija** (`/pharmacist/batches/new`): lijek se bira iz liste prijedloga (autocomplete, pretraga na serveru), rok mora biti u budućnosti, a količina 1..100000. Broj serije se čuva bez razmaka na krajevima i velikim slovima.
 - Broj serije je **jedinstven po lijeku**: ista serija istog lijeka → 409, a ista oznaka za drugi lijek je dozvoljena.
 - Serija se zasad ne mijenja i ne briše.
+
+### Zahtjev za terapiju
+
+- Pacijent bira lijek koji već koristi, dopiše poruku (obavezna, do 1000 znakova) i šalje zahtjev **svom doktoru**. Obradu zahtjeva (prihvati / odbij) radi doktor u #11.
+- Statusi: `Pending` (na ekranu „Poslan”), `Approved` („Prihvaćen”) i `Rejected` („Odbijen”). U bazi su brojevi, a u API-ju tekst.
+- **Moji zahtjevi** (`GET /TherapyRequests/my`): pacijent vidi **samo svoje** zahtjeve, od najnovijeg, s filterom po statusu i pagingom. Ostale uloge → 403.
+- **Novi zahtjev** (`POST /TherapyRequests`) prima samo `medicineId` i `note`. Pacijenta i doktora backend nalazi preko tokena (korisnik → karton → doktor), pa pacijent ne može poslati zahtjev u tuđe ime.
+- Doktor se pamti **na zahtjevu**, iako ga pacijent već ima u kartonu: ako pacijent kasnije promijeni doktora, stari zahtjevi i dalje pokazuju kome su poslani.
+- Za isti lijek može postojati samo **jedan zahtjev na čekanju** (409). Kad je obrađen, može se poslati novi.
+- Kod odbijenog zahtjeva se vidi razlog i dugme „Pošalji novi”, koje otvara formu s već odabranim lijekom (`?medicineId=`). Stari zahtjev ostaje u listi.
+- Korisnik koji se sam registrovao, a doktor ga još nije unio kao pacijenta, nema karton: lista mu je prazna, a slanje vraća 409 s porukom da se obrati doktoru.
+- `GET /Medicines/lookup` služi za izbor lijeka i vraća samo id, naziv i oblik, bez cijena. Ostatak `/Medicines` je i dalje samo za administratora.
+- Zahtjev se ne mijenja i ne briše.
 
 ## Okruženja (environments)
 
