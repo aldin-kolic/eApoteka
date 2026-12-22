@@ -2,6 +2,7 @@
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Patients;
 using Market.Domain.Entities.Settings;
+using Market.Domain.Entities.Therapies;
 
 namespace Market.Application.Abstractions;
 
@@ -20,6 +21,7 @@ public interface IAppDbContext
     DbSet<StockBatchEntity> StockBatches { get; }
     DbSet<PharmacyEntity> Pharmacies { get; }
     DbSet<AppSettingsEntity> AppSettings { get; }
+    DbSet<TherapyRequestEntity> TherapyRequests { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }
