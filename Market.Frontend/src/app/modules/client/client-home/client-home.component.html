@@ -13,6 +13,12 @@
     </mat-card-content>
 
     <mat-card-actions align="end">
+      @if (isPatient()) {
+        <a mat-flat-button color="primary" routerLink="/client/therapy-requests">
+          <mat-icon>assignment</mat-icon>
+          {{ 'PUBLIC.NAV.MY_THERAPY_REQUESTS' | translate }}
+        </a>
+      }
       <a mat-button routerLink="/auth/logout">
         <mat-icon>logout</mat-icon>
         {{ 'CLIENT.HOME.LOGOUT' | translate }}

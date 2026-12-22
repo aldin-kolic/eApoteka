@@ -7,6 +7,8 @@ import { CreatedResponse } from '../../core/models/created-response';
 import {
   ListMedicinesRequest,
   ListMedicinesResponse,
+  LookupMedicinesRequest,
+  LookupMedicinesResponse,
   CreateMedicineCommand,
   UpdateMedicineCommand,
   GetMedicineByIdQueryDto
@@ -22,6 +24,11 @@ export class MedicinesApiService {
     list(request?: ListMedicinesRequest): Observable<ListMedicinesResponse> {
         const params = request ? buildHttpParams(request) : undefined;
         return this.http.get<ListMedicinesResponse>(`${this.baseUrl}`, { params });
+    }
+
+    lookup(request?: LookupMedicinesRequest): Observable<LookupMedicinesResponse> {
+        const params = request ? buildHttpParams(request) : undefined;
+        return this.http.get<LookupMedicinesResponse>(`${this.baseUrl}/lookup`, { params });
     }
 
     getById(id: number): Observable<GetMedicineByIdQueryDto> {

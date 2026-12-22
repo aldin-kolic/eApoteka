@@ -104,6 +104,7 @@
       "ADMIN_PANEL": "Admin panel",
       "DOCTOR_PANEL": "Doctor panel",
       "PHARMACIST_PANEL": "Pharmacist panel",
+      "MY_THERAPY_REQUESTS": "My requests",
       "LOGOUT": "Log out"
     }
   },
@@ -200,7 +201,7 @@
     "HOME": {
       "TITLE": "Welcome",
       "LOGGED_IN_AS": "You are logged in as {{email}}.",
-      "DESCRIPTION": "View your orders or browse our products.",
+      "DESCRIPTION": "Your profile and pharmacy services are here.",
       "SEARCH_PRODUCTS": "Search products",
       "LOGOUT": "Log out",
       "MY_ORDERS": "My orders"
@@ -709,6 +710,35 @@
       "QUANTITY": "Quantity",
       "EXPIRY_NOT_IN_FUTURE": "The expiry date must be in the future",
       "CREATED": "The batch has been added."
+    }
+  },
+  "THERAPY_REQUESTS": {
+    "TITLE": "My requests",
+    "SUBTITLE": "Therapy requests you sent to your doctor",
+    "ADD": "New request",
+    "MEDICINE": "Medicine",
+    "NOTE": "Message to the doctor",
+    "SENT_AT": "Sent",
+    "DOCTOR": "Doctor: {{name}}",
+    "STATUS": "Status",
+    "ALL_STATUSES": "All",
+    "STATUSES": {
+      "Pending": "Sent",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "REASON": "Reason:",
+    "SEND_AGAIN": "Send a new one",
+    "NO_DATA": "No requests to show",
+    "FORM": {
+      "TITLE": "New request",
+      "SUBTITLE": "The therapy request is sent to your doctor",
+      "MEDICINE_HINT": "Start typing the name and pick a medicine from the list",
+      "MEDICINE_REQUIRED": "Pick a medicine from the list",
+      "NOTE_HINT": "E.g. how much of the medicine you have left",
+      "NOTE_REQUIRED": "The message is required",
+      "SEND": "Send",
+      "CREATED": "The request has been sent."
     }
   },
   "COMMON": {

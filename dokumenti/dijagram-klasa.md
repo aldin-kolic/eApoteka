@@ -79,6 +79,8 @@ classDiagram
         +Patient Patient
         +int DoctorId
         +User Doctor
+        +int MedicineId
+        +Medicine Medicine
         +string Note
         +TherapyRequestStatus Status
         +string? DoctorComment
@@ -235,6 +237,7 @@ classDiagram
     Patient "1" -- "*" Dispensing
     User "1" -- "*" TherapyRequest : doktor
     User "1" -- "*" Therapy : doktor
+    Medicine "1" -- "*" TherapyRequest
     TherapyRequest "1" -- "0..1" Therapy
     Therapy "1" *-- "*" TherapyItem
     Medicine "1" -- "*" TherapyItem

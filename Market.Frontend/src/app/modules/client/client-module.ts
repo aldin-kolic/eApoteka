@@ -4,6 +4,8 @@ import {ClientRoutingModule} from './client-routing-module';
 import {SharedModule} from '../shared/shared-module';
 import {ClientLayoutComponent} from './client-layout/client-layout.component';
 import {ClientHomeComponent} from './client-home/client-home.component';
+import {TherapyRequestsListComponent} from './therapy-requests/therapy-requests-list/therapy-requests-list.component';
+import {TherapyRequestCreateComponent} from './therapy-requests/therapy-request-create/therapy-request-create.component';
 import {AccountModule} from '../account/account-module';
 
 
@@ -11,6 +13,8 @@ import {AccountModule} from '../account/account-module';
   declarations: [
     ClientLayoutComponent,
     ClientHomeComponent,
+    TherapyRequestsListComponent,
+    TherapyRequestCreateComponent,
   ],
   imports: [
     SharedModule,

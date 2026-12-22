@@ -35,8 +35,4 @@ export class MedicineSearch {
   }
 }
 
-/** ?medicineId=5 -> 5; bez parametra ili besmislen -> null. */
-export function parseMedicineId(value: string | null): number | null {
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
+export { parseMedicineId } from '../shared/medicine-lookup';

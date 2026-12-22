@@ -1,0 +1,34 @@
+// Isti izgled stranice kao u panelima
+@use '../../../admin/admin-page';
+
+.container {
+  @include admin-page.container(900px);
+  // pozadinu vec daje ClientLayoutComponent
+  min-height: 0;
+  background: none;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.request-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.form-error {
+  @include admin-page.error-banner;
+  margin: 0;
+}

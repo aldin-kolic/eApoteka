@@ -92,9 +92,10 @@ Table TherapyRequest {
   Id int [pk]
   PatientId int [ref: > Patient.Id]
   DoctorId int [ref: > User.Id]
-  Note nvarchar
+  MedicineId int [ref: > Medicine.Id]
+  Note nvarchar(1000)
   Status TherapyRequestStatus
-  DoctorComment nvarchar [null]
+  DoctorComment nvarchar(1000) [null]
 }
 
 Table Therapy {
