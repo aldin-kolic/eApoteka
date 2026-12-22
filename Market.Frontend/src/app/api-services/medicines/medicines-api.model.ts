@@ -22,6 +22,20 @@ export interface ListMedicinesQueryDto {
 
 export type ListMedicinesResponse = PageResult<ListMedicinesQueryDto>;
 
+/** Izbor lijeka u formama - smije svaki prijavljeni, bez cijena. */
+export class LookupMedicinesRequest extends BasePagedQuery {
+    search?: string | null;
+    medicineId?: number | null;
+}
+
+export interface LookupMedicinesQueryDto {
+    id: number;
+    name: string;
+    form: string;
+}
+
+export type LookupMedicinesResponse = PageResult<LookupMedicinesQueryDto>;
+
 export interface GetMedicineByIdQueryDto {
     id : number;
     name : string;
