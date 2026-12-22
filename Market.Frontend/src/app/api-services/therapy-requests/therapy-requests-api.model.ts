@@ -24,6 +24,37 @@ export interface ListMyTherapyRequestsQueryDto {
 
 export type ListMyTherapyRequestsResponse = PageResult<ListMyTherapyRequestsQueryDto>;
 
+/** Lista za doktora: zahtjevi poslani njemu. */
+export class ListTherapyRequestsRequest extends BasePagedQuery {
+    /** null = svi statusi */
+    status?: TherapyRequestStatus | null;
+}
+
+export interface ListTherapyRequestsQueryDto {
+    id: number;
+    patientId: number;
+    patientName: string;
+    medicineName: string;
+    medicineForm: string;
+    note: string;
+    status: TherapyRequestStatus;
+    /** Pravo UTC vrijeme ("...Z"), a ne DateOnly. */
+    createdAtUtc: string;
+}
+
+export type ListTherapyRequestsResponse = PageResult<ListTherapyRequestsQueryDto>;
+
+export interface GetTherapyRequestByIdQueryDto extends ListTherapyRequestsQueryDto {
+    /** DateOnly ("yyyy-MM-dd") */
+    patientDateOfBirth: string;
+    /** Razlog odbijanja; null dok zahtjev nije odbijen. */
+    doctorComment: string | null;
+}
+
+export interface RejectTherapyRequestCommand {
+    reason: string;
+}
+
 /** Pacijenta i doktora odredjuje backend iz tokena - zato ih ovdje nema. */
 export interface CreateTherapyRequestCommand {
     medicineId: number;
