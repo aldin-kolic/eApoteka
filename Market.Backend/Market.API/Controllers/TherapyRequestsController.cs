@@ -1,4 +1,6 @@
+using Market.Application.Modules.TherapyRequests.Commands.Approve;
 using Market.Application.Modules.TherapyRequests.Commands.Create;
+using Market.Application.Modules.TherapyRequests.Commands.Reject;
 using Market.Application.Modules.TherapyRequests.Queries.ListMy;
 using Market.Application.Modules.TherapyRequests.Queries.List;
 using Market.Application.Modules.TherapyRequests.Queries.GetById;
@@ -39,5 +41,22 @@ public class TherapyRequestsController(ISender sender) : ControllerBase
         var query = new GetTherapyRequestByIdQuery { Id = id };
         var result = await sender.Send(query, ct);
         return result;
+    }
+
+    [HttpPut("{id:int}/approve")]
+    [Authorize(Policy = PolicyNames.Doctor)]
+    public async Task<IActionResult> Approve(int id, CancellationToken ct)
+    {
+        await sender.Send(new ApproveTherapyRequestCommand { Id = id }, ct);
+        return NoContent();
+    }
+
+    [HttpPut("{id:int}/reject")]
+    [Authorize(Policy = PolicyNames.Doctor)]
+    public async Task<IActionResult> Reject(int id, RejectTherapyRequestCommand command, CancellationToken ct)
+    {
+        command.Id = id;
+        await sender.Send(command, ct);
+        return NoContent();
     }
 }
