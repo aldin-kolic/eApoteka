@@ -6,8 +6,12 @@ import { buildHttpParams } from '../../core/models/build-http-params';
 import { CreatedResponse } from '../../core/models/created-response';
 import {
   CreateTherapyRequestCommand,
+  GetTherapyRequestByIdQueryDto,
   ListMyTherapyRequestsRequest,
-  ListMyTherapyRequestsResponse
+  ListMyTherapyRequestsResponse,
+  ListTherapyRequestsRequest,
+  ListTherapyRequestsResponse,
+  RejectTherapyRequestCommand
 } from './therapy-requests-api.model';
 
 @Injectable({
@@ -25,5 +29,23 @@ export class TherapyRequestsApiService {
 
     create(payload: CreateTherapyRequestCommand): Observable<CreatedResponse> {
         return this.http.post<CreatedResponse>(this.baseUrl, payload);
+    }
+
+    /** Doktor: zahtjevi poslani njemu. */
+    list(request?: ListTherapyRequestsRequest): Observable<ListTherapyRequestsResponse> {
+        const params = request ? buildHttpParams(request) : undefined;
+        return this.http.get<ListTherapyRequestsResponse>(this.baseUrl, { params });
+    }
+
+    getById(id: number): Observable<GetTherapyRequestByIdQueryDto> {
+        return this.http.get<GetTherapyRequestByIdQueryDto>(`${this.baseUrl}/${id}`);
+    }
+
+    approve(id: number): Observable<void> {
+        return this.http.put<void>(`${this.baseUrl}/${id}/approve`, {});
+    }
+
+    reject(id: number, payload: RejectTherapyRequestCommand): Observable<void> {
+        return this.http.put<void>(`${this.baseUrl}/${id}/reject`, payload);
     }
 }

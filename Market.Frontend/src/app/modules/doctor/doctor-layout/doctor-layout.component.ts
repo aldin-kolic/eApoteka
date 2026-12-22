@@ -4,7 +4,7 @@ import { AuthFacadeService } from '../../../core/services/auth/auth-facade.servi
 
 /**
  * Okvir doktorskog modula: sidebar s menijem, izbor jezika i <router-outlet> za stranice.
- * Pojednostavljena kopija AdminLayoutComponent. Meni ce dobiti jos linkova u #8, #11 i #12.
+ * Pojednostavljena kopija AdminLayoutComponent. Meni ce dobiti jos linkova u #12.
  */
 @Component({
   selector: 'app-doctor-layout',

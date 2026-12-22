@@ -1,0 +1,132 @@
+<div class="container">
+    @if (request) {
+    <!-- Naslovna kartica: lijek, pacijent i status -->
+    <div class="header-card">
+        <div class="title-section">
+            <div class="title-icon"><mat-icon>assignment</mat-icon></div>
+            <div>
+                <h1>{{ request.medicineName }}</h1>
+                <p class="subtitle">{{ request.patientName }}</p>
+            </div>
+        </div>
+        <div class="actions">
+            <button mat-stroked-button type="button" routerLink="/doctor/therapy-requests">
+                <mat-icon>arrow_back</mat-icon>
+                {{ 'THERAPY_REQUESTS.PROCESSING.BACK_TO_LIST' | translate }}
+            </button>
+            <button mat-stroked-button color="primary" type="button" [routerLink]="['/doctor/patients', request.patientId]">
+                <mat-icon>folder_shared</mat-icon>
+                {{ 'PATIENTS.DETAILS_TITLE' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <section class="section-card">
+        <h2>{{ 'THERAPY_REQUESTS.PROCESSING.DETAILS_TITLE' | translate }}</h2>
+        <dl class="details-grid">
+            <div>
+                <dt>{{ 'THERAPY_REQUESTS.PROCESSING.PATIENT' | translate }}</dt>
+                <dd>{{ request.patientName }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'PATIENTS.DATE_OF_BIRTH' | translate }}</dt>
+                <!-- "yyyy-MM-dd": lokalni datum, NE ide zona UTC -->
+                <dd>{{ request.patientDateOfBirth | date: 'dd.MM.yyyy' }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'THERAPY_REQUESTS.MEDICINE' | translate }}</dt>
+                <dd>{{ request.medicineName }}, {{ request.medicineForm }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'THERAPY_REQUESTS.SENT_AT' | translate }}</dt>
+                <!-- pravo UTC vrijeme: pipe ga sam prebaci u lokalno -->
+                <dd>{{ request.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'THERAPY_REQUESTS.STATUS' | translate }}</dt>
+                <dd>
+                    <span class="label" [class]="statusClass">
+                        {{ 'THERAPY_REQUESTS.STATUSES.' + request.status | translate }}
+                    </span>
+                </dd>
+            </div>
+            <div class="wide">
+                <dt>{{ 'THERAPY_REQUESTS.PROCESSING.NOTE' | translate }}</dt>
+                <dd class="text">{{ request.note }}</dd>
+            </div>
+            @if (request.doctorComment) {
+            <div class="wide">
+                <dt>{{ 'THERAPY_REQUESTS.PROCESSING.REASON' | translate }}</dt>
+                <dd class="text">{{ request.doctorComment }}</dd>
+            </div>
+            }
+        </dl>
+
+        <!-- Obrada: samo dok je zahtjev na cekanju -->
+        @if (request.status === 'Pending') {
+        <div class="processing">
+            @if (actionError) {
+            <p class="form-error">{{ actionError }}</p>
+            }
+
+            @if (isRejecting) {
+            <form [formGroup]="rejectForm" (ngSubmit)="reject()">
+                <mat-form-field appearance="outline" class="reason-field">
+                    <mat-label>{{ 'THERAPY_REQUESTS.PROCESSING.REASON' | translate }}</mat-label>
+                    <textarea matInput formControlName="reason" rows="4" [maxlength]="reasonMaxLength"></textarea>
+                    <mat-hint>{{ 'THERAPY_REQUESTS.PROCESSING.REASON_HINT' | translate }}</mat-hint>
+                    <mat-hint align="end">{{ rejectForm.controls.reason.value.length }} / {{ reasonMaxLength }}</mat-hint>
+                    <mat-error>
+                        <app-fit-field-error [control]="rejectForm.controls.reason"
+                            [messages]="{ required: 'THERAPY_REQUESTS.PROCESSING.REASON_REQUIRED', pattern: 'THERAPY_REQUESTS.PROCESSING.REASON_REQUIRED' }" />
+                    </mat-error>
+                </mat-form-field>
+
+                <div class="processing-actions">
+                    <button mat-stroked-button type="button" [disabled]="isSaving" (click)="isRejecting = false">
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </button>
+                    <button mat-raised-button color="warn" type="submit" [disabled]="isSaving">
+                        <mat-icon>close</mat-icon>
+                        {{ 'THERAPY_REQUESTS.PROCESSING.REJECT_CONFIRM' | translate }}
+                    </button>
+                </div>
+            </form>
+            } @else {
+            <div class="processing-actions">
+                <button mat-stroked-button color="warn" type="button" [disabled]="isSaving" (click)="openReject()">
+                    <mat-icon>close</mat-icon>
+                    {{ 'THERAPY_REQUESTS.PROCESSING.REJECT' | translate }}
+                </button>
+                <button mat-raised-button color="primary" type="button" [disabled]="isSaving" (click)="approve()">
+                    <mat-icon>check</mat-icon>
+                    {{ 'THERAPY_REQUESTS.PROCESSING.APPROVE' | translate }}
+                </button>
+            </div>
+            }
+        </div>
+        }
+    </section>
+
+    <app-patient-findings [patientId]="request.patientId" />
+    } @else if (loadError) {
+    <!-- Tudji ili nepostojeci zahtjev (404): samo poruka i povratak na listu -->
+    <section class="section-card">
+        <div class="state">
+            <mat-icon>search_off</mat-icon>
+            <p>{{ loadError }}</p>
+            <button mat-stroked-button color="primary" type="button" routerLink="/doctor/therapy-requests">
+                <mat-icon>arrow_back</mat-icon>
+                {{ 'THERAPY_REQUESTS.PROCESSING.BACK_TO_LIST' | translate }}
+            </button>
+        </div>
+    </section>
+    } @else {
+    <section class="section-card">
+        <div class="state">
+            <mat-spinner diameter="32"></mat-spinner>
+            <p>{{ 'COMMON.LOADING' | translate }}</p>
+        </div>
+    </section>
+    }
+</div>

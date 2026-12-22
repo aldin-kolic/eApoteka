@@ -8,6 +8,7 @@ import {
 import { TherapyRequestsApiService } from '../../../../api-services/therapy-requests/therapy-requests-api.service';
 import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
+import { THERAPY_REQUEST_STATUS_CLASSES, THERAPY_REQUEST_STATUSES } from '../../../shared/therapy-request-status';
 
 /** Zahtjevi prijavljenog pacijenta (/client/therapy-requests), najnoviji prvi. */
 @Component({
@@ -24,14 +25,7 @@ export class TherapyRequestsListComponent
   private destroyRef = inject(DestroyRef);
 
   readonly displayedColumns = ['medicine', 'note', 'createdAt', 'status'];
-  readonly statuses: TherapyRequestStatus[] = ['Pending', 'Approved', 'Rejected'];
-
-  /** Status -> boja oznake (_labels.scss). */
-  private readonly statusClasses: Record<TherapyRequestStatus, string> = {
-    Pending: 'warning',
-    Approved: 'success',
-    Rejected: 'danger'
-  };
+  readonly statuses = THERAPY_REQUEST_STATUSES;
 
   constructor() {
     super();
@@ -44,7 +38,7 @@ export class TherapyRequestsListComponent
   }
 
   statusClassOf(item: ListMyTherapyRequestsQueryDto): string {
-    return this.statusClasses[item.status];
+    return THERAPY_REQUEST_STATUS_CLASSES[item.status];
   }
 
   onStatusChange(status: TherapyRequestStatus | null): void {

@@ -247,6 +247,7 @@
     "MENU": {
       "WORK": "PATIENT CARE",
       "PATIENTS": "Patients",
+      "THERAPY_REQUESTS": "Requests",
       "ACCOUNT": "ACCOUNT",
       "MY_PROFILE": "My profile",
       "LOGOUT": "Logout"
@@ -730,6 +731,24 @@
     "REASON": "Reason:",
     "SEND_AGAIN": "Send a new one",
     "NO_DATA": "No requests to show",
+    "PROCESSING": {
+      "TITLE": "Therapy requests",
+      "SUBTITLE": "Requests your patients have sent you",
+      "PATIENT": "Patient",
+      "NOTE": "Patient's message",
+      "DETAILS_TITLE": "Request details",
+      "BACK_TO_LIST": "Back to requests",
+      "APPROVE": "Approve",
+      "APPROVE_TITLE": "Approve request",
+      "APPROVE_MESSAGE": "Approve the request for {{medicine}} (patient: {{patient}})? This decision cannot be undone.",
+      "APPROVED": "The request has been approved.",
+      "REJECT": "Reject",
+      "REJECT_CONFIRM": "Reject request",
+      "REJECTED": "The request has been rejected.",
+      "REASON": "Reason for rejection",
+      "REASON_HINT": "The patient will see this reason",
+      "REASON_REQUIRED": "The reason for rejection is required"
+    },
     "FORM": {
       "TITLE": "New request",
       "SUBTITLE": "The therapy request is sent to your doctor",

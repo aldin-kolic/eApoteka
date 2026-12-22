@@ -1,0 +1,69 @@
+// Isti izgled stranice kao karton pacijenta
+@use '../../../admin/admin-page';
+@use '../../../pharmacist/labels';
+
+.container {
+  @include admin-page.container;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.form-error {
+  @include admin-page.error-banner;
+}
+
+// Podaci pacijenta: naziv polja (sivo, malo) iznad vrijednosti, u mrezi
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    font-size: 12px;
+    color: admin-page.$text-secondary;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: admin-page.$text-primary;
+  }
+}
+
+// poruka i razlog mogu imati do 1000 znakova i nove redove
+.text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.processing {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid admin-page.$border-color;
+}
+
+.reason-field {
+  width: 100%;
+}
+
+.processing-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

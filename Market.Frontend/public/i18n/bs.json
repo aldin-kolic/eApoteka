@@ -247,6 +247,7 @@
     "MENU": {
       "WORK": "RAD S PACIJENTIMA",
       "PATIENTS": "Pacijenti",
+      "THERAPY_REQUESTS": "Zahtjevi",
       "ACCOUNT": "NALOG",
       "MY_PROFILE": "Moj profil",
       "LOGOUT": "Odjava"
@@ -730,6 +731,24 @@
     "REASON": "Razlog:",
     "SEND_AGAIN": "Pošalji novi",
     "NO_DATA": "Nema zahtjeva za prikaz",
+    "PROCESSING": {
+      "TITLE": "Zahtjevi za terapiju",
+      "SUBTITLE": "Zahtjevi koje su Vam poslali pacijenti",
+      "PATIENT": "Pacijent",
+      "NOTE": "Poruka pacijenta",
+      "DETAILS_TITLE": "Podaci o zahtjevu",
+      "BACK_TO_LIST": "Nazad na zahtjeve",
+      "APPROVE": "Prihvati",
+      "APPROVE_TITLE": "Prihvatanje zahtjeva",
+      "APPROVE_MESSAGE": "Prihvatiti zahtjev za {{medicine}} (pacijent: {{patient}})? Odluka se ne može poništiti.",
+      "APPROVED": "Zahtjev je prihvaćen.",
+      "REJECT": "Odbij",
+      "REJECT_CONFIRM": "Odbij zahtjev",
+      "REJECTED": "Zahtjev je odbijen.",
+      "REASON": "Razlog odbijanja",
+      "REASON_HINT": "Pacijent će vidjeti ovaj razlog",
+      "REASON_REQUIRED": "Razlog odbijanja je obavezan"
+    },
     "FORM": {
       "TITLE": "Novi zahtjev",
       "SUBTITLE": "Zahtjev za terapiju se šalje Vašem doktoru",
