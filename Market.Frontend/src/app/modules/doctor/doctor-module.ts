@@ -6,6 +6,7 @@ import { PatientsListComponent } from './patients/patients-list/patients-list.co
 import { PatientUpsertComponent } from './patients/patient-upsert/patient-upsert.component';
 import { PatientDetailsComponent } from './patients/patient-details/patient-details.component';
 import { FindingCreateComponent } from './patients/finding-create/finding-create.component';
+import { DoctorTherapyRequestsListComponent } from './therapy-requests/doctor-therapy-requests-list/doctor-therapy-requests-list.component';
 
 import { SharedModule } from '../shared/shared-module';
 import { AccountModule } from '../account/account-module';
@@ -18,6 +19,7 @@ import { AccountModule } from '../account/account-module';
     PatientUpsertComponent,
     PatientDetailsComponent,
     FindingCreateComponent,
+    DoctorTherapyRequestsListComponent,
   ],
   imports: [
     DoctorRoutingModule,
