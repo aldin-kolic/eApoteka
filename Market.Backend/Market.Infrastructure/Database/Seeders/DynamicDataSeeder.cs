@@ -24,6 +24,7 @@ public static class DynamicDataSeeder
         await SeedFindingsAsync(context);
         await SeedStockBatchesAsync(context);
         await SeedTherapyRequestsAsync(context);
+        await SeedTherapiesAsync(context);
         await SeedExchangeRatesAsync(context);
     }
 
@@ -493,6 +494,57 @@ public static class DynamicDataSeeder
                 CreatedAtUtc = DateTime.UtcNow
             });
         }
+    }
+
+    /// <summary>
+    /// Kreira jednu demo terapiju: Selma (patient1), iz njenog prihvaćenog zahtjeva za Glucophage.
+    /// Harisov prihvaćen zahtjev namjerno ostaje bez terapije, za demonstraciju propisivanja.
+    /// Ako zahtjev ili nalaz više ne postoji, terapija se preskače.
+    /// </summary>
+    private static async Task SeedTherapiesAsync(DatabaseContext context)
+    {
+        if (await context.Therapies.AnyAsync())
+            return;
+
+        var request = await context.TherapyRequests.FirstOrDefaultAsync(r =>
+            r.Patient.User != null && r.Patient.User.Email == "patient1@eapoteka.local"
+            && r.Medicine.Name == "Glucophage 500 mg"
+            && r.Status == TherapyRequestStatus.Approved);
+
+        if (request is null)
+            return;
+
+        var finding = await context.SpecialistFindings.FirstOrDefaultAsync(f =>
+            f.PatientId == request.PatientId && f.DiagnosisCode == "E11.9");
+
+        if (finding is null)
+            return;
+
+        context.Therapies.Add(new TherapyEntity
+        {
+            PatientId = request.PatientId,
+            DoctorId = request.DoctorId,
+            TherapyRequestId = request.Id,
+            SpecialistFindingId = finding.Id,
+            DiagnosisCode = finding.DiagnosisCode,
+            Diagnosis = finding.Diagnosis,
+            StartDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            DurationDays = TherapyEntity.Constraints.MaxDurationDays,
+            CreatedAtUtc = DateTime.UtcNow,
+            Items =
+            {
+                new TherapyItemEntity
+                {
+                    MedicineId = request.MedicineId,
+                    Dosage = "1-0-1",
+                    Instructions = "Uz obrok",
+                    CreatedAtUtc = DateTime.UtcNow
+                }
+            }
+        });
+        await context.SaveChangesAsync();
+
+        Console.WriteLine("✅ Dynamic seed: 1 therapy added.");
     }
 
     private static StockBatchEntity CreateBatch(
