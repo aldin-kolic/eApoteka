@@ -10,7 +10,6 @@ public sealed class CreateTherapyCommandValidator : AbstractValidator<CreateTher
     {
         // Sve što treba bazu (čiji je pacijent, da li lijek postoji...) provjerava handler
 
-        // 1) PatientId: veći od 0, "Pacijent je obavezan."
         RuleFor(x => x.PatientId)
             .GreaterThan(0)
             .WithMessage("Pacijent je obavezan.");
@@ -28,13 +27,12 @@ public sealed class CreateTherapyCommandValidator : AbstractValidator<CreateTher
             .MaximumLength(TherapyEntity.Constraints.DiagnosisMaxLength)
             .WithMessage($"Opis dijagnoze može imati maksimalno {TherapyEntity.Constraints.DiagnosisMaxLength} karaktera.");
 
-        // 2) StartDate: obavezan, i ne prije današnjeg dana
         RuleFor(x => x.StartDate)
             .NotEmpty()
             .WithMessage("Datum početka je obavezan.")
             .GreaterThanOrEqualTo(_ => DateOnly.FromDateTime(timeProvider.GetLocalNow().Date))
             .WithMessage("Datum početka ne može biti u prošlosti.");
-        // 3) DurationDays: između MinDurationDays i MaxDurationDays
+
         RuleFor(x => x.DurationDays)
             .InclusiveBetween(TherapyEntity.Constraints.MinDurationDays, TherapyEntity.Constraints.MaxDurationDays)
             .WithMessage($"Trajanje terapije mora biti između {TherapyEntity.Constraints.MinDurationDays} i {TherapyEntity.Constraints.MaxDurationDays} dana.");
@@ -43,6 +41,8 @@ public sealed class CreateTherapyCommandValidator : AbstractValidator<CreateTher
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .WithMessage("Dodajte bar jedan lijek.")
+            .Must(items => items.All(l => l is not null))
+            .WithMessage("Stavka terapije ne može biti prazna.")
             .Must(items => items.Count <= TherapyEntity.Constraints.MaxItems)
             .WithMessage($"Terapija može imati najviše {TherapyEntity.Constraints.MaxItems} lijekova.")
             .Must(items => items.Select(l => l.MedicineId).Distinct().Count() == items.Count())

@@ -86,6 +86,16 @@ public class CreateTherapyCommandValidatorUnitTests
     }
 
     [Fact]
+    public void Validate_NullItem_Fails()
+    {
+        // JSON "items": [null] mora dati 400, a ne NullReferenceException (500)
+        var command = ValidCommand();
+        command.Items[1] = null!;
+
+        AssertSingleError(command, "Items");
+    }
+
+    [Fact]
     public void Validate_TenItems_Passes()
     {
         var command = ValidCommand();
