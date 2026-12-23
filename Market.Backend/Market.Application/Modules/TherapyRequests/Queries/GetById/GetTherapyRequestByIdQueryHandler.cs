@@ -15,12 +15,17 @@ public sealed class GetTherapyRequestByIdQueryHandler(IAppDbContext ctx, IAppCur
                 PatientId = x.PatientId,
                 PatientName = x.Patient.FirstName + " " + x.Patient.LastName,
                 PatientDateOfBirth = x.Patient.DateOfBirth,
+                MedicineId = x.MedicineId,
                 MedicineName = x.Medicine.Name,
                 MedicineForm = x.Medicine.Form,
                 Note = x.Note,
                 Status = x.Status,
                 DoctorComment = x.DoctorComment,
-                CreatedAtUtc = x.CreatedAtUtc
+                CreatedAtUtc = x.CreatedAtUtc,
+                TherapyId = ctx.Therapies
+                    .Where(t => t.TherapyRequestId == x.Id)
+                    .Select(t => (int?)t.Id)
+                    .FirstOrDefault()
             })
             .FirstOrDefaultAsync(cancellationToken);
 
