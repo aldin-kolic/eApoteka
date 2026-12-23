@@ -1,0 +1,26 @@
+@use '../../../admin/admin-page';
+
+.container {
+  @include admin-page.container;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.step-content {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

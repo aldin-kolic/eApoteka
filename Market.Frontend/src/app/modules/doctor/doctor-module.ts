@@ -9,6 +9,7 @@ import { FindingCreateComponent } from './patients/finding-create/finding-create
 import { PatientFindingsComponent } from './patients/patient-findings/patient-findings.component';
 import { DoctorTherapyRequestsListComponent } from './therapy-requests/doctor-therapy-requests-list/doctor-therapy-requests-list.component';
 import { TherapyRequestDetailsComponent } from './therapy-requests/therapy-request-details/therapy-request-details.component';
+import { TherapyWizardComponent } from './therapies/therapy-wizard/therapy-wizard.component';
 
 import { SharedModule } from '../shared/shared-module';
 import { AccountModule } from '../account/account-module';
@@ -24,6 +25,7 @@ import { AccountModule } from '../account/account-module';
     PatientFindingsComponent,
     DoctorTherapyRequestsListComponent,
     TherapyRequestDetailsComponent,
+    TherapyWizardComponent,
   ],
   imports: [
     DoctorRoutingModule,

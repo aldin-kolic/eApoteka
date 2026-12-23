@@ -760,6 +760,25 @@
       "CREATED": "The request has been sent."
     }
   },
+  "THERAPIES": {
+    "WIZARD": {
+      "TITLE": "New therapy",
+      "SUBTITLE": "Prescribe a long-term therapy in five steps",
+      "STEP_PATIENT": "Patient",
+      "STEP_DIAGNOSIS": "Diagnosis",
+      "STEP_MEDICINES": "Medicines",
+      "STEP_DURATION": "Duration",
+      "STEP_REVIEW": "Review",
+      "NEXT": "Next",
+      "BACK": "Back",
+      "PATIENT": "Patient",
+      "PATIENT_HINT": "Start typing a name or JMBG and pick a patient from the list",
+      "PATIENT_REQUIRED": "Pick a patient from the list",
+      "FINDING": "Finding (optional)",
+      "FINDING_NONE": "No finding",
+      "FINDING_HINT": "Picking a finding fills in the diagnosis code and description"
+    }
+  },
   "COMMON": {
     "YES": "Yes",
     "NO": "No",

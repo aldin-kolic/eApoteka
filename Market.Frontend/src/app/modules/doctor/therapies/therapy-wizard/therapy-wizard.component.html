@@ -1,0 +1,94 @@
+<div class="container">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>medication</mat-icon></div>
+      <div>
+        <h1>{{ 'THERAPIES.WIZARD.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'THERAPIES.WIZARD.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-card">
+    <mat-stepper [linear]="true">
+      <mat-step [stepControl]="form.controls.patientStep" [label]="'THERAPIES.WIZARD.STEP_PATIENT' | translate">
+        <div class="step-content" [formGroup]="form.controls.patientStep">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'THERAPIES.WIZARD.PATIENT' | translate }}</mat-label>
+            <input #patientInput matInput formControlName="patient" [matAutocomplete]="patientAuto"
+              (input)="patientLookup.search(patientInput.value)" />
+            <mat-autocomplete #patientAuto="matAutocomplete" [displayWith]="displayPatient" requireSelection
+              (optionSelected)="onPatientSelected($event.option.value)">
+              @for (patient of patientLookup.options$ | async; track patient.id) {
+              <mat-option [value]="patient">{{ displayPatient(patient) }}</mat-option>
+              }
+            </mat-autocomplete>
+            <mat-hint>{{ 'THERAPIES.WIZARD.PATIENT_HINT' | translate }}</mat-hint>
+            <mat-error>
+              <app-fit-field-error [control]="form.controls.patientStep.controls.patient"
+                [messages]="{ required: 'THERAPIES.WIZARD.PATIENT_REQUIRED' }" />
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="step-actions">
+          <button mat-flat-button type="button" matStepperNext>{{ 'THERAPIES.WIZARD.NEXT' | translate }}</button>
+        </div>
+      </mat-step>
+      <mat-step [stepControl]="form.controls.diagnosisStep" [label]="'THERAPIES.WIZARD.STEP_DIAGNOSIS' | translate">
+        <div class="step-content" [formGroup]="form.controls.diagnosisStep">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'THERAPIES.WIZARD.FINDING' | translate }}</mat-label>
+            <mat-select formControlName="findingId" (selectionChange)="onFindingSelected($event.value)">
+              <mat-option [value]="null">{{ 'THERAPIES.WIZARD.FINDING_NONE' | translate }}</mat-option>
+              @for (finding of findings; track finding.id) {
+              <mat-option [value]="finding.id">{{ finding.diagnosisCode }} - {{ finding.diagnosis }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ 'THERAPIES.WIZARD.FINDING_HINT' | translate }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'FINDINGS.FORM.CODE' | translate }}</mat-label>
+            <input matInput formControlName="diagnosisCode" />
+            <mat-hint>{{ 'FINDINGS.FORM.CODE_HINT' | translate }}</mat-hint>
+            <mat-error>
+              <app-fit-field-error [control]="form.controls.diagnosisStep.controls.diagnosisCode"
+                [messages]="{ pattern: 'FINDINGS.FORM.CODE_PATTERN' }" />
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'FINDINGS.FORM.DIAGNOSIS' | translate }}</mat-label>
+            <input matInput formControlName="diagnosis" />
+            <mat-error>
+              <app-fit-field-error [control]="form.controls.diagnosisStep.controls.diagnosis" />
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="step-actions">
+          <button mat-button type="button" matStepperPrevious>{{ 'THERAPIES.WIZARD.BACK' | translate }}</button>
+          <button mat-flat-button type="button" matStepperNext>{{ 'THERAPIES.WIZARD.NEXT' | translate }}</button>
+        </div>
+      </mat-step>
+      <mat-step [label]="'THERAPIES.WIZARD.STEP_MEDICINES' | translate">
+        <div class="step-content"></div>
+        <div class="step-actions">
+          <button mat-button type="button" matStepperPrevious>{{ 'THERAPIES.WIZARD.BACK' | translate }}</button>
+          <button mat-flat-button type="button" matStepperNext>{{ 'THERAPIES.WIZARD.NEXT' | translate }}</button>
+        </div>
+      </mat-step>
+      <mat-step [label]="'THERAPIES.WIZARD.STEP_DURATION' | translate">
+        <div class="step-content"></div>
+        <div class="step-actions">
+          <button mat-button type="button" matStepperPrevious>{{ 'THERAPIES.WIZARD.BACK' | translate }}</button>
+          <button mat-flat-button type="button" matStepperNext>{{ 'THERAPIES.WIZARD.NEXT' | translate }}</button>
+        </div>
+      </mat-step>
+      <mat-step [label]="'THERAPIES.WIZARD.STEP_REVIEW' | translate">
+        <div class="step-content"></div>
+        <div class="step-actions">
+          <button mat-button type="button" matStepperPrevious>{{ 'THERAPIES.WIZARD.BACK' | translate }}</button>
+        </div>
+      </mat-step>
+    </mat-stepper>
+  </section>
+</div>

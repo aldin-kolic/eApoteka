@@ -760,6 +760,25 @@
       "CREATED": "Zahtjev je poslan."
     }
   },
+  "THERAPIES": {
+    "WIZARD": {
+      "TITLE": "Nova terapija",
+      "SUBTITLE": "Propisivanje stalne terapije u pet koraka",
+      "STEP_PATIENT": "Pacijent",
+      "STEP_DIAGNOSIS": "Dijagnoza",
+      "STEP_MEDICINES": "Lijekovi",
+      "STEP_DURATION": "Trajanje",
+      "STEP_REVIEW": "Pregled",
+      "NEXT": "Dalje",
+      "BACK": "Nazad",
+      "PATIENT": "Pacijent",
+      "PATIENT_HINT": "Počnite kucati ime, prezime ili JMBG i odaberite pacijenta iz liste",
+      "PATIENT_REQUIRED": "Odaberite pacijenta iz liste",
+      "FINDING": "Nalaz (nije obavezno)",
+      "FINDING_NONE": "Bez nalaza",
+      "FINDING_HINT": "Izborom nalaza popunjavaju se šifra i opis dijagnoze"
+    }
+  },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",
