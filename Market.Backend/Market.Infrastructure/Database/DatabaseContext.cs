@@ -22,6 +22,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<PharmacyEntity> Pharmacies => Set<PharmacyEntity>();
     public DbSet<AppSettingsEntity> AppSettings => Set<AppSettingsEntity>();
     public DbSet<TherapyRequestEntity> TherapyRequests => Set<TherapyRequestEntity>();
+    public DbSet<TherapyEntity> Therapies => Set<TherapyEntity>();
+    public DbSet<TherapyItemEntity> TherapyItems => Set<TherapyItemEntity>();
 
     private readonly TimeProvider _clock;
 

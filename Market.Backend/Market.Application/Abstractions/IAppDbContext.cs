@@ -22,6 +22,8 @@ public interface IAppDbContext
     DbSet<PharmacyEntity> Pharmacies { get; }
     DbSet<AppSettingsEntity> AppSettings { get; }
     DbSet<TherapyRequestEntity> TherapyRequests { get; }
+    DbSet<TherapyEntity> Therapies { get; }
+    DbSet<TherapyItemEntity> TherapyItems { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }
