@@ -22,5 +22,10 @@ public sealed class ListTherapiesQueryItemDto
     public required string MedicineName { get; init; }
     public required string MedicineForm { get; init; }
     public required string Dosage { get; init; }
+
+    /// <summary>Doziranje je u jedinicama (inzulin), a ne u komadima.</summary>
+    public required bool IsDosedInUnits { get; init; }
+    public required int BoxesNeeded { get; init; }
+    public required int PackageSize { get; init; }
     public required string? Instructions { get; init; }
 }

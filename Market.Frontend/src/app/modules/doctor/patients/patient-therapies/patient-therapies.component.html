@@ -35,6 +35,8 @@
                 @for (item of therapy.items; track item.medicineId) {
                 <div class="medicine">
                     {{ item.medicineName }} ({{ item.medicineForm }}): <strong class="nowrap">{{ item.dosage }}</strong>
+                    @if (item.isDosedInUnits) { {{ 'THERAPIES.UNITS' | translate }} }
+                    <p class="instructions">{{ 'THERAPIES.LIST.BOXES' | translate: { boxes: item.boxesNeeded, size: item.packageSize } }}</p>
                     @if (item.instructions) {
                     <p class="instructions">{{ item.instructions }}</p>
                     }

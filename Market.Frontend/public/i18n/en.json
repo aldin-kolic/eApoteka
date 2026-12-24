@@ -571,6 +571,8 @@
     "MANUFACTURER": "Manufacturer",
     "IS_ON_LIST": "On List",
     "PACKAGE_SIZE": "Package Size",
+    "UNITS_PER_PIECE": "Units per pen (insulin)",
+    "UNITS_PER_PIECE_HINT": "Empty = the medicine is dosed in pieces",
     "PRICE": "Price",
     "PARTICIPATION_AMOUNT": "Participation Amount",
     "NO_DATA": "No medicines to display",
@@ -763,11 +765,13 @@
   },
   "THERAPIES": {
     "PRESCRIBE": "Prescribe therapy",
+    "UNITS": "IU",
     "LIST": {
       "TITLE": "Therapies",
       "NO_DATA": "The patient has no prescribed therapies",
       "PERIOD": "Period",
       "MEDICINES": "Medicines and dosage",
+      "BOXES": "Boxes: {{boxes}} ({{size}} pcs per box)",
       "STATUS": "Status",
       "STATUSES": {
         "ACTIVE": "Active",
@@ -794,6 +798,7 @@
       "MEDICINE": "Medicine",
       "DOSAGE": "Dosage",
       "DOSAGE_HINT": "Morning-noon-evening, e.g. 1-0-1",
+      "DOSAGE_UNITS_HINT": "Units morning-noon-evening, e.g. 12-0-20",
       "INSTRUCTIONS": "Note (optional)",
       "ADD_MEDICINE": "Add medicine",
       "REMOVE_MEDICINE": "Remove medicine",
@@ -965,6 +970,7 @@
     "FILE_TYPE": "Allowed formats: {{types}}",
     "JMBG": "JMBG is not valid (13 digits, date of birth and check digit)",
     "DOSAGE": "Dosage must look like 1-0-1 (three digits 0-9, at least one above 0)",
+    "DOSAGE_IN_UNITS": "Dosage must look like 12-0-20 (units 0-99, at least one above 0)",
     "FILE_SIZE": "The file is larger than {{max}} MB"
   },
   "ERRORS": {

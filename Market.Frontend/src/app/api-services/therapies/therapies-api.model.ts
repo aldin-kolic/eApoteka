@@ -13,6 +13,10 @@ export interface ListTherapiesQueryItemDto {
     medicineForm: string;
     /** "ujutro-podne-naveče", npr. "1-0-1" */
     dosage: string;
+    /** Doziranje je u jedinicama (inzulin), a ne u komadima. */
+    isDosedInUnits: boolean;
+    boxesNeeded: number;
+    packageSize: number;
     instructions: string | null;
 }
 

@@ -10,6 +10,9 @@ public sealed class MedicineEntity : BaseEntity
     public string Manufacturer { get; set; } = string.Empty;
     public bool IsOnList { get; set; }
     public int PackageSize { get; set; }
+
+    // Koliko jedinica (i.j.) ima jedan komad, npr. pen inzulina 300; null = dozira se u komadima (tablete, udisaji)
+    public int? UnitsPerPiece { get; set; }
     public decimal Price { get; set; }
     public decimal? ParticipationAmount { get; set; }
     public int MinStockLevel { get; set; }

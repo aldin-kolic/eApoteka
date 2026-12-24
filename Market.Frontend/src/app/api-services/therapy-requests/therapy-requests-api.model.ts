@@ -48,6 +48,8 @@ export interface GetTherapyRequestByIdQueryDto extends ListTherapyRequestsQueryD
     /** DateOnly ("yyyy-MM-dd") */
     patientDateOfBirth: string;
     medicineId: number;
+    /** Broj jedinica u jednom komadu (inzulin); null = dozira se u komadima. */
+    medicineUnitsPerPiece: number | null;
     /** Razlog odbijanja; null dok zahtjev nije odbijen. */
     doctorComment: string | null;
     /** Terapija propisana iz ovog zahtjeva; null = još nije propisana. */

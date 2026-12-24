@@ -74,6 +74,46 @@ public class TherapiesIntegrationTests(CustomWebApplicationFactory<Program> fact
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, object request) =>
         client.PostAsJsonAsync("/Therapies", request);
 
+    private Task<int> MedicineIdAsync(string name) =>
+        QueryAsync(db => db.Medicines.Where(x => x.Name == name).Select(x => x.Id).SingleAsync());
+
+    // ---------------------------------------------------------------- Broj kutija
+
+    [Fact]
+    public async Task Create_InsulinAndTablets_SavesBoxesNeeded()
+    {
+        var doctor = await DoctorClientAsync();
+        var request = await ValidRequestAsync();
+        request.DurationDays = 30;
+        request.Items =
+        [
+            new() { MedicineId = await MedicineIdAsync("Lantus 100 j./ml"), Dosage = "10-0-10" }, // 600 j. = 2 pena -> 1 kutija
+            new() { MedicineId = await MedicineIdAsync("Concor 5 mg"), Dosage = "1-0-1" }         // 60 tableta -> 2 kutije
+        ];
+
+        var response = await PostAsync(doctor, request);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var page = await doctor.GetFromJsonAsync<PageResult<ListTherapiesQueryDto>>($"/Patients/{request.PatientId}/Therapies");
+        var items = page!.Items.OrderByDescending(x => x.Id).First().Items;
+
+        Assert.Equal((1, 5, true), (items[0].BoxesNeeded, items[0].PackageSize, items[0].IsDosedInUnits));
+        Assert.Equal((2, 30, false), (items[1].BoxesNeeded, items[1].PackageSize, items[1].IsDosedInUnits));
+    }
+
+    [Fact]
+    public async Task Create_TwoDigitDosageForTablets_Return400OnThatItem()
+    {
+        var doctor = await DoctorClientAsync();
+        var request = await ValidRequestAsync();
+        request.Items[1].Dosage = "12-0-0";
+
+        var response = await PostAsync(doctor, request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("items[1].dosage", await response.Content.ReadAsStringAsync());
+    }
+
     // ---------------------------------------------------------------- Pristup
 
     [Fact]

@@ -571,6 +571,8 @@
     "MANUFACTURER": "Proizvođač",
     "IS_ON_LIST": "Na listi",
     "PACKAGE_SIZE": "Veličina pakovanja",
+    "UNITS_PER_PIECE": "Jedinica u jednom penu (inzulin)",
+    "UNITS_PER_PIECE_HINT": "Prazno = lijek se dozira u komadima",
     "PRICE": "Cijena",
     "PARTICIPATION_AMOUNT": "Participacija",
     "NO_DATA": "Nema lijekova za prikaz",
@@ -763,11 +765,13 @@
   },
   "THERAPIES": {
     "PRESCRIBE": "Propiši terapiju",
+    "UNITS": "j.",
     "LIST": {
       "TITLE": "Terapije",
       "NO_DATA": "Pacijent nema propisanih terapija",
       "PERIOD": "Period",
       "MEDICINES": "Lijekovi i doziranje",
+      "BOXES": "Kutija: {{boxes}} (u kutiji {{size}} kom.)",
       "STATUS": "Status",
       "STATUSES": {
         "ACTIVE": "Aktivna",
@@ -794,6 +798,7 @@
       "MEDICINE": "Lijek",
       "DOSAGE": "Doziranje",
       "DOSAGE_HINT": "Ujutro-podne-naveče, npr. 1-0-1",
+      "DOSAGE_UNITS_HINT": "Jedinice ujutro-podne-naveče, npr. 12-0-20",
       "INSTRUCTIONS": "Napomena (nije obavezno)",
       "ADD_MEDICINE": "Dodaj lijek",
       "REMOVE_MEDICINE": "Ukloni lijek",
@@ -965,6 +970,7 @@
     "FILE_TYPE": "Dozvoljeni formati: {{types}}",
     "JMBG": "JMBG nije ispravan (13 cifara, datum rođenja i kontrolna cifra)",
     "DOSAGE": "Doziranje mora biti u obliku 1-0-1 (tri cifre 0-9, bar jedna veća od 0)",
+    "DOSAGE_IN_UNITS": "Doziranje mora biti u obliku 12-0-20 (jedinice 0-99, bar jedna veća od 0)",
     "FILE_SIZE": "Fajl je veći od {{max}} MB"
   },
   "ERRORS": {

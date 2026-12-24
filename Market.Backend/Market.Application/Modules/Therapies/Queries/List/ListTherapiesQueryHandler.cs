@@ -38,6 +38,9 @@ public sealed class ListTherapiesQueryHandler(IAppDbContext ctx, IAppCurrentUser
                         MedicineName = i.Medicine.Name,
                         MedicineForm = i.Medicine.Form,
                         Dosage = i.Dosage,
+                        IsDosedInUnits = i.Medicine.UnitsPerPiece != null,
+                        BoxesNeeded = i.BoxesNeeded,
+                        PackageSize = i.Medicine.PackageSize,
                         Instructions = i.Instructions
                     })
                     .ToList()

@@ -17,6 +17,7 @@ public sealed class GetMedicineByIdQueryHandler(IAppDbContext ctx) : IRequestHan
                 Manufacturer = x.Manufacturer,
                 IsOnList = x.IsOnList,
                 PackageSize = x.PackageSize,
+                UnitsPerPiece = x.UnitsPerPiece,
                 Price = x.Price,
                 ParticipationAmount = x.ParticipationAmount,
                 MinStockLevel = x.MinStockLevel,

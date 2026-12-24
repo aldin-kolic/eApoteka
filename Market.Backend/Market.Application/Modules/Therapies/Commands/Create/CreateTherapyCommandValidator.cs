@@ -55,8 +55,9 @@ public sealed class CreateTherapyCommandValidator : AbstractValidator<CreateTher
                 .WithMessage("Lijek je obavezan.");
 
             line.RuleFor(l => l.Dosage)
-                .Must(code => Dosage.IsValid(code))
-                .WithMessage("Doziranje mora biti u formatu ujutro-podne-naveče (npr. 1-0-1), s bar jednom tabletom.");
+                // Ovdje samo format; da li lijek ide u komadima (0-9) ili jedinicama zna tek handler
+                .Must(code => Dosage.IsValid(code, inUnits: true))
+                .WithMessage("Doziranje mora biti u formatu ujutro-podne-naveče (npr. 1-0-1), s bar jednom dozom većom od 0.");
             
             line.RuleFor(l => l.Instructions)
                 .MaximumLength(TherapyItemEntity.Constraints.InstructionsMaxLength)

@@ -46,6 +46,13 @@
         <mat-error><app-fit-field-error [control]="form.controls.packageSize" /></mat-error>
       </mat-form-field>
 
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'MEDICINES.UNITS_PER_PIECE' | translate }}</mat-label>
+        <input matInput type="number" formControlName="unitsPerPiece" min="1" step="1" />
+        <mat-hint>{{ 'MEDICINES.UNITS_PER_PIECE_HINT' | translate }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.unitsPerPiece" /></mat-error>
+      </mat-form-field>
+
       <mat-form-field appearance="outline">
         <mat-label>{{ 'MEDICINES.MIN_STOCK_LEVEL' | translate }}</mat-label>
         <input matInput type="number" formControlName="minStockLevel" min="0" step="1" />

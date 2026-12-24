@@ -23,7 +23,8 @@ public sealed class LookupMedicinesQueryHandler(IAppDbContext ctx)
             {
                 Id = x.Id,
                 Name = x.Name,
-                Form = x.Form
+                Form = x.Form,
+                UnitsPerPiece = x.UnitsPerPiece
             });
 
         return await PageResult<LookupMedicinesQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, cancellationToken);

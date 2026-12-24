@@ -8,6 +8,7 @@ public sealed class CreateMedicineCommand : IRequest<int>
     public string Manufacturer { get; set; } = string.Empty;
     public bool IsOnList { get; set; }
     public int PackageSize { get; set; }
+    public int? UnitsPerPiece { get; set; }
     public decimal Price { get; set; }
     public decimal? ParticipationAmount { get; set; }
     public int MinStockLevel { get; set; }

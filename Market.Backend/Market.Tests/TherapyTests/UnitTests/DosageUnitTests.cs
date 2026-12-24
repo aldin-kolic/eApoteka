@@ -31,6 +31,29 @@ public class DosageUnitTests
     }
 
     [Theory]
+    [InlineData("12-0-20")]
+    [InlineData("0-0-99")]
+    [InlineData("1-0-1")]
+    public void IsValid_ValidUnits_ReturnsTrue(string dosage)
+    {
+        Assert.True(Dosage.IsValid(dosage, inUnits: true));
+    }
+
+    [Theory]
+    [InlineData("100-0-0")]   // najviše 99 jedinica po uzimanju
+    [InlineData("05-0-0")]    // vodeća nula
+    [InlineData("00-0-0")]
+    [InlineData("0-0-0")]
+    [InlineData("12-20")]
+    [InlineData("12--20")]
+    [InlineData("a2-0-0")]
+    public void IsValid_InvalidUnits_ReturnsFalse(string dosage)
+    {
+        Assert.False(Dosage.IsValid(dosage, inUnits: true));
+    }
+
+    [Theory]
+    [InlineData("12-0-20", 32)]
     [InlineData("1-0-1", 2)]
     [InlineData("2-1-2", 5)]
     [InlineData("0-0-1", 1)]

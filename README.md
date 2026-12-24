@@ -195,12 +195,20 @@ dotnet run --project Market.API
 - Otvara se iz kartona (`?patientId=`, pacijent je odabran) ili iz prihvaćenog zahtjeva (`?requestId=`, pacijent je zaključan, a lijek iz zahtjeva već odabran).
 - **Dijagnoza** (šifra i opis) je obavezna. Može se preuzeti iz nalaza pacijenta ili upisati ručno.
 - **Lijekovi**: 1 do 10, isti lijek ne može dva puta. Uz svaki ide doziranje i opciona napomena (do 500 znakova).
-- **Doziranje** je „ujutro-podne-naveče”, npr. `1-0-1`: tačno tri cifre 0–9, bar jedna veća od 0. Pravilo je na backendu u klasi `Dosage` (Domain), a na frontendu u `AppValidators.dosage`.
+- **Doziranje** je „ujutro-podne-naveče”, npr. `1-0-1`: tačno tri broja 0–9, bar jedan veći od 0. Pravilo je na backendu u klasi `Dosage` (Domain), a na frontendu u `AppValidators`.
+- **Inzulin se dozira u jedinicama**, npr. `12-0-20` (0–99 po uzimanju). To važi za lijek kojem je u šifarniku upisano „Jedinica u jednom penu” (`UnitsPerPiece`); ostali lijekovi se doziraju u komadima.
 - **Trajanje** je jedno za cijelu terapiju, 1 do 90 dana, a početak je danas ili kasnije. Zadnji dan se ne snima nego računa (početak + broj dana − 1), pa se ne može razići s trajanjem. Isto važi za „aktivna”: danas je između početka i zadnjeg dana.
 - `POST /Therapies` snima terapiju i sve stavke odjednom. Doktor se uzima iz tokena. Tuđi ili nepostojeći pacijent, nalaz, lijek ili zahtjev → **404**; zahtjev koji nije prihvaćen ili već ima terapiju → **409**.
 - Iz jednog zahtjeva ide najviše jedna terapija, što čuva i jedinstveni indeks u bazi.
 - Terapija se **ne mijenja i ne briše** (medicinski zapis, kao nalaz).
-- Zasad nije podržano doziranje u jedinicama (npr. inzulin) ni pola tablete.
+- Zasad nije podržano doziranje u mililitrima (sirup) i miligramima (Victoza), ni pola tablete.
+
+**Broj kutija** (`BoxCalculator`, Application sloj)
+
+- Tablete: dnevna doza × broj dana ÷ komada u kutiji, zaokruženo naviše. Primjer: `1-0-1` × 90 dana ÷ 30 = **6 kutija**.
+- Inzulin: prvo se iz jedinica izračuna broj penova, pa iz penova broj kutija, oba puta naviše. Primjer: `10-0-10` × 30 dana = 600 j. = 2 pena, a kutija ima 5 penova → **1 kutija**. Kutija se ne otvara, pa se uvijek izdaje cijela.
+- Računa se na serveru i snima uz stavku (`BoxesNeeded`), pa kasnija izmjena pakovanja u šifarniku ne mijenja već propisanu terapiju.
+- Pojednostavljenje: ne računaju se jedinice za provjeru pena prije uboda ni rok upotrebe otvorenog pena.
 
 ## Dijagrami
 

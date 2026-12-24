@@ -93,11 +93,12 @@ public static class MedicineSeedData
         NotOnList("Forxiga 10 mg", "A10BK01", "film tableta", "AstraZeneca", 28, 90.00m, 10),
 
         // Antidijabetici - inzulini i GLP-1 agonisti
-        OnList("Humulin R 100 i.j./ml", "A10AB01", "otopina za injekciju u ulošku", "Eli Lilly Export S.A.", 5, 43.26m, 10),
-        OnList("NovoRapid FlexPen 100 j./ml", "A10AB05", "rastvor za injekciju u penu", "Novo Nordisk A/S", 5, 62.85m, 10),
-        OnList("Lantus 100 j./ml", "A10AE04", "rastvor za injekciju u patroni", "Sanofi-Aventis Groupe", 5, 87.35m, 10),
-        OnList("Toujeo 300 j./ml", "A10AE04", "rastvor za injekciju u penu", "Sanofi-Aventis Groupe", 3, 74.73m, 10),
-        OnList("Tresiba 100 i.j./ml", "A10AE06", "otopina za injekciju u brizgalici", "Novo Nordisk A/S", 5, 126.00m, 5),
+        // Zadnji broj kod inzulina: jedinica u jednom penu/ulošku (3 ml x 100 = 300, Toujeo 1,5 ml x 300 = 450)
+        OnList("Humulin R 100 i.j./ml", "A10AB01", "otopina za injekciju u ulošku", "Eli Lilly Export S.A.", 5, 43.26m, 10, 300),
+        OnList("NovoRapid FlexPen 100 j./ml", "A10AB05", "rastvor za injekciju u penu", "Novo Nordisk A/S", 5, 62.85m, 10, 300),
+        OnList("Lantus 100 j./ml", "A10AE04", "rastvor za injekciju u patroni", "Sanofi-Aventis Groupe", 5, 87.35m, 10, 300),
+        OnList("Toujeo 300 j./ml", "A10AE04", "rastvor za injekciju u penu", "Sanofi-Aventis Groupe", 3, 74.73m, 10, 450),
+        OnList("Tresiba 100 i.j./ml", "A10AE06", "otopina za injekciju u brizgalici", "Novo Nordisk A/S", 5, 126.00m, 5, 300),
         OnList("Victoza 6 mg/ml", "A10BJ02", "rastvor za injekciju u penu", "Novo Nordisk A/S", 2, 173.86m, 5),
 
         // ---------------------------------------------------------------
@@ -147,7 +148,7 @@ public static class MedicineSeedData
     /// <summary>Lijek s A liste: Zavod pokriva 100%, participacija je 0 KM.</summary>
     private static MedicineEntity OnList(
         string name, string atcCode, string form, string manufacturer,
-        int packageSize, decimal price, int minStockLevel) => new()
+        int packageSize, decimal price, int minStockLevel, int? unitsPerPiece = null) => new()
     {
         Name = name,
         AtcCode = atcCode,
@@ -155,6 +156,7 @@ public static class MedicineSeedData
         Manufacturer = manufacturer,
         IsOnList = true,
         PackageSize = packageSize,
+        UnitsPerPiece = unitsPerPiece,
         Price = price,
         ParticipationAmount = 0m,
         MinStockLevel = minStockLevel

@@ -26,6 +26,7 @@ public sealed class CreateMedicineCommandHandler(IAppDbContext db)
             Manufacturer = medicineManufacturer,
             IsOnList = request.IsOnList,
             PackageSize = request.PackageSize,
+            UnitsPerPiece = request.UnitsPerPiece,
             Price = request.Price,
             ParticipationAmount = request.ParticipationAmount,
             MinStockLevel = request.MinStockLevel,

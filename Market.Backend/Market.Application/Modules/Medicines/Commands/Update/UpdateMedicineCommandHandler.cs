@@ -28,6 +28,7 @@ public sealed class UpdateMedicineCommandHandler(IAppDbContext ctx) : IRequestHa
         medicine.Manufacturer = medicineManufacturer;
         medicine.IsOnList = request.IsOnList;
         medicine.PackageSize = request.PackageSize;
+        medicine.UnitsPerPiece = request.UnitsPerPiece;
         medicine.Price = request.Price;
         medicine.ParticipationAmount = request.ParticipationAmount;
         medicine.MinStockLevel = request.MinStockLevel;
