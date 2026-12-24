@@ -59,6 +59,7 @@ classDiagram
         +string Manufacturer
         +bool IsOnList
         +int PackageSize
+        +int? UnitsPerPiece
         +decimal Price
         +decimal? ParticipationAmount
         +int MinStockLevel
@@ -209,11 +210,15 @@ classDiagram
 
     class Dosage {
         <<static>>
-        +IsValid(string? dosage)$ bool
+        +IsValid(string? dosage, bool inUnits)$ bool
         +DailyDose(string dosage)$ int
     }
-    note for Dosage "Doziranje ujutro-podne-naveče, npr. 1-0-1"
-    note for TherapyItem "BoxesNeeded dolazi u #13"
+    note for Dosage "Ujutro-podne-naveče: 1-0-1 ili u jedinicama 12-0-20"
+
+    class BoxCalculator {
+        <<static>>
+        +Calculate(string dosage, int durationDays, int packageSize, int? unitsPerPiece)$ int
+    }
     note for Therapy "QrCode dolazi u #14"
 
     class TherapyRequestStatus {
@@ -258,6 +263,7 @@ classDiagram
 
     Patient ..> Jmbg : provjera JMBG-a
     TherapyItem ..> Dosage : provjera doziranja
+    BoxCalculator ..> Dosage : dnevna doza
     TherapyRequest --> TherapyRequestStatus
     Dispensing --> DispensingStatus
 ```

@@ -57,6 +57,7 @@ Table Medicine {
   Manufacturer nvarchar(100)
   IsOnList bit [note: 'na listi lijekova koje pokriva osiguranje']
   PackageSize int
+  UnitsPerPiece int [null, note: 'jedinica u jednom penu; null = dozira se u komadima']
   Price decimal(18,2)
   ParticipationAmount decimal(18,2) [null, note: 'obavezno ako IsOnList, inače null; <= Price']
   MinStockLevel int
@@ -109,8 +110,8 @@ Table TherapyItem {
   Id int [pk]
   TherapyId int [ref: > Therapy.Id, note: 'Cascade']
   MedicineId int [ref: > Medicine.Id]
-  Dosage nvarchar(5) [note: 'ujutro-podne-naveče, npr. 1-0-1']
-  BoxesNeeded int [note: 'plan: #13']
+  Dosage nvarchar(8) [note: 'ujutro-podne-naveče: 1-0-1 ili u jedinicama 12-0-20']
+  BoxesNeeded int [note: 'računa BoxCalculator pri propisivanju']
   Instructions nvarchar(500) [null]
 }
 
