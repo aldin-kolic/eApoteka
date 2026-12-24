@@ -6,9 +6,9 @@ import { PatientsApiService } from '../../../../api-services/patients/patients-a
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
 
 /**
- * Karton pacijenta (/doctor/patients/:id): podaci pacijenta gore, nalazi specijalista ispod.
+ * Karton pacijenta (/doctor/patients/:id): podaci pacijenta, terapije i nalazi specijalista.
  *
- * Nalaze ucitava i prikazuje PatientFindingsComponent. Ako pacijent nije
+ * Terapije i nalaze ucitavaju PatientTherapiesComponent i PatientFindingsComponent. Ako pacijent nije
  * nadjen (404 - tudji ili nepostojeci), umjesto kartona se prikaze samo poruka.
  *
  * patientId se cita iz rute (ActivatedRoute), a ne iz nekog "globalnog" stanja:

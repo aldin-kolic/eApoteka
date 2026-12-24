@@ -68,6 +68,14 @@
         </dl>
     </section>
 
+    <!-- Terapije (najnovija prva, paging) -->
+    <app-patient-therapies [patientId]="patient.id">
+        <button mat-raised-button color="primary" type="button" routerLink="/doctor/therapies/new" [queryParams]="{ patientId: patient.id }">
+            <mat-icon>medication</mat-icon>
+            {{ 'THERAPIES.PRESCRIBE' | translate }}
+        </button>
+    </app-patient-therapies>
+
     <!-- Nalazi specijalista (najnoviji prvi, paging) -->
     <app-patient-findings [patientId]="patient.id">
         <button mat-raised-button color="primary" type="button" [routerLink]="['/doctor/patients', patient.id, 'findings', 'new']">

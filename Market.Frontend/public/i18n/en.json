@@ -640,7 +640,7 @@
     "CREATED": "The patient has been added.",
     "UPDATED": "The patient's details have been saved.",
     "DETAILS_TITLE": "Patient record",
-    "DETAILS_SUBTITLE": "Patient details and specialist findings",
+    "DETAILS_SUBTITLE": "Patient details, therapies and specialist findings",
     "BACK_TO_LIST": "Back to list"
   },
   "FINDINGS": {
@@ -747,7 +747,8 @@
       "REJECTED": "The request has been rejected.",
       "REASON": "Reason for rejection",
       "REASON_HINT": "The patient will see this reason",
-      "REASON_REQUIRED": "The reason for rejection is required"
+      "REASON_REQUIRED": "The reason for rejection is required",
+      "THERAPY_PRESCRIBED": "Therapy prescribed"
     },
     "FORM": {
       "TITLE": "New request",
@@ -761,6 +762,19 @@
     }
   },
   "THERAPIES": {
+    "PRESCRIBE": "Prescribe therapy",
+    "LIST": {
+      "TITLE": "Therapies",
+      "NO_DATA": "The patient has no prescribed therapies",
+      "PERIOD": "Period",
+      "MEDICINES": "Medicines and dosage",
+      "STATUS": "Status",
+      "STATUSES": {
+        "ACTIVE": "Active",
+        "UPCOMING": "Not started yet",
+        "FINISHED": "Finished"
+      }
+    },
     "WIZARD": {
       "TITLE": "New therapy",
       "SUBTITLE": "Prescribe a long-term therapy in five steps",
@@ -791,7 +805,8 @@
       "END_DATE": "Last day of therapy",
       "DAYS": "days: {{days}}",
       "SUBMIT": "Prescribe therapy",
-      "CREATED": "Therapy has been prescribed."
+      "CREATED": "Therapy has been prescribed.",
+      "REQUEST_NOT_AVAILABLE": "The request is not approved or its therapy has already been prescribed."
     }
   },
   "COMMON": {

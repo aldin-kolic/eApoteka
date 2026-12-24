@@ -1,0 +1,71 @@
+// Isti izgled kao kartica s nalazima
+@use '../../../admin/admin-page';
+@use '../../../pharmacist/labels';
+
+:host {
+  display: block;
+  margin-bottom: 24px;
+}
+
+.table-card {
+  @include admin-page.table-card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.table-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px 8px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: admin-page.$text-primary;
+  }
+}
+
+table {
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+td.mat-mdc-cell {
+  vertical-align: top;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.code {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: admin-page.$primary-lighter;
+  color: admin-page.$primary-dark;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.medicine + .medicine {
+  margin-top: 8px;
+}
+
+.instructions {
+  margin: 2px 0 0;
+  color: admin-page.$text-secondary;
+  overflow-wrap: anywhere;
+}

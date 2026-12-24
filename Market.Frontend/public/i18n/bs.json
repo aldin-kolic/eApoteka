@@ -640,7 +640,7 @@
     "CREATED": "Pacijent je dodan.",
     "UPDATED": "Podaci pacijenta su sačuvani.",
     "DETAILS_TITLE": "Karton pacijenta",
-    "DETAILS_SUBTITLE": "Podaci pacijenta i nalazi specijalista",
+    "DETAILS_SUBTITLE": "Podaci pacijenta, terapije i nalazi specijalista",
     "BACK_TO_LIST": "Nazad na listu"
   },
   "FINDINGS": {
@@ -747,7 +747,8 @@
       "REJECTED": "Zahtjev je odbijen.",
       "REASON": "Razlog odbijanja",
       "REASON_HINT": "Pacijent će vidjeti ovaj razlog",
-      "REASON_REQUIRED": "Razlog odbijanja je obavezan"
+      "REASON_REQUIRED": "Razlog odbijanja je obavezan",
+      "THERAPY_PRESCRIBED": "Terapija je propisana"
     },
     "FORM": {
       "TITLE": "Novi zahtjev",
@@ -761,6 +762,19 @@
     }
   },
   "THERAPIES": {
+    "PRESCRIBE": "Propiši terapiju",
+    "LIST": {
+      "TITLE": "Terapije",
+      "NO_DATA": "Pacijent nema propisanih terapija",
+      "PERIOD": "Period",
+      "MEDICINES": "Lijekovi i doziranje",
+      "STATUS": "Status",
+      "STATUSES": {
+        "ACTIVE": "Aktivna",
+        "UPCOMING": "Još nije počela",
+        "FINISHED": "Završena"
+      }
+    },
     "WIZARD": {
       "TITLE": "Nova terapija",
       "SUBTITLE": "Propisivanje stalne terapije u pet koraka",
@@ -791,7 +805,8 @@
       "END_DATE": "Zadnji dan terapije",
       "DAYS": "broj dana: {{days}}",
       "SUBMIT": "Propiši terapiju",
-      "CREATED": "Terapija je propisana."
+      "CREATED": "Terapija je propisana.",
+      "REQUEST_NOT_AVAILABLE": "Zahtjev nije prihvaćen ili je terapija iz njega već propisana."
     }
   },
   "COMMON": {
