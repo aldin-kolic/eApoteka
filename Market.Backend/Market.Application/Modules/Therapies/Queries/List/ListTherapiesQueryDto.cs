@@ -1,0 +1,26 @@
+namespace Market.Application.Modules.Therapies.Queries.List;
+
+public sealed class ListTherapiesQueryDto
+{
+    public required int Id { get; init; }
+    public required string DiagnosisCode { get; init; }
+    public required string Diagnosis { get; init; }
+    public required DateOnly StartDate { get; init; }
+
+    /// <summary>Zadnji dan terapije (računa se, nije kolona u bazi).</summary>
+    public required DateOnly EndDate { get; init; }
+    public required int DurationDays { get; init; }
+
+    /// <summary>Danas je između početka i kraja terapije.</summary>
+    public required bool IsActive { get; init; }
+    public required IReadOnlyList<ListTherapiesQueryItemDto> Items { get; init; }
+}
+
+public sealed class ListTherapiesQueryItemDto
+{
+    public required int MedicineId { get; init; }
+    public required string MedicineName { get; init; }
+    public required string MedicineForm { get; init; }
+    public required string Dosage { get; init; }
+    public required string? Instructions { get; init; }
+}

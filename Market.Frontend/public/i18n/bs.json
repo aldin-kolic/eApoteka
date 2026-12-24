@@ -640,7 +640,7 @@
     "CREATED": "Pacijent je dodan.",
     "UPDATED": "Podaci pacijenta su sačuvani.",
     "DETAILS_TITLE": "Karton pacijenta",
-    "DETAILS_SUBTITLE": "Podaci pacijenta i nalazi specijalista",
+    "DETAILS_SUBTITLE": "Podaci pacijenta, terapije i nalazi specijalista",
     "BACK_TO_LIST": "Nazad na listu"
   },
   "FINDINGS": {
@@ -747,7 +747,8 @@
       "REJECTED": "Zahtjev je odbijen.",
       "REASON": "Razlog odbijanja",
       "REASON_HINT": "Pacijent će vidjeti ovaj razlog",
-      "REASON_REQUIRED": "Razlog odbijanja je obavezan"
+      "REASON_REQUIRED": "Razlog odbijanja je obavezan",
+      "THERAPY_PRESCRIBED": "Terapija je propisana"
     },
     "FORM": {
       "TITLE": "Novi zahtjev",
@@ -758,6 +759,54 @@
       "NOTE_REQUIRED": "Poruka je obavezna",
       "SEND": "Pošalji",
       "CREATED": "Zahtjev je poslan."
+    }
+  },
+  "THERAPIES": {
+    "PRESCRIBE": "Propiši terapiju",
+    "LIST": {
+      "TITLE": "Terapije",
+      "NO_DATA": "Pacijent nema propisanih terapija",
+      "PERIOD": "Period",
+      "MEDICINES": "Lijekovi i doziranje",
+      "STATUS": "Status",
+      "STATUSES": {
+        "ACTIVE": "Aktivna",
+        "UPCOMING": "Još nije počela",
+        "FINISHED": "Završena"
+      }
+    },
+    "WIZARD": {
+      "TITLE": "Nova terapija",
+      "SUBTITLE": "Propisivanje stalne terapije u pet koraka",
+      "STEP_PATIENT": "Pacijent",
+      "STEP_DIAGNOSIS": "Dijagnoza",
+      "STEP_MEDICINES": "Lijekovi",
+      "STEP_DURATION": "Trajanje",
+      "STEP_REVIEW": "Pregled",
+      "NEXT": "Dalje",
+      "BACK": "Nazad",
+      "PATIENT": "Pacijent",
+      "PATIENT_HINT": "Počnite kucati ime, prezime ili JMBG i odaberite pacijenta iz liste",
+      "PATIENT_REQUIRED": "Odaberite pacijenta iz liste",
+      "FINDING": "Nalaz (nije obavezno)",
+      "FINDING_NONE": "Bez nalaza",
+      "FINDING_HINT": "Izborom nalaza popunjavaju se šifra i opis dijagnoze",
+      "MEDICINE": "Lijek",
+      "DOSAGE": "Doziranje",
+      "DOSAGE_HINT": "Ujutro-podne-naveče, npr. 1-0-1",
+      "INSTRUCTIONS": "Napomena (nije obavezno)",
+      "ADD_MEDICINE": "Dodaj lijek",
+      "REMOVE_MEDICINE": "Ukloni lijek",
+      "DUPLICATE_MEDICINE": "Isti lijek je odabran više puta",
+      "START_DATE": "Početak terapije",
+      "START_DATE_IN_PAST": "Početak ne može biti u prošlosti",
+      "DURATION_DAYS": "Trajanje (broj dana)",
+      "DURATION_DAYS_HINT": "Od 1 do 90 dana",
+      "END_DATE": "Zadnji dan terapije",
+      "DAYS": "broj dana: {{days}}",
+      "SUBMIT": "Propiši terapiju",
+      "CREATED": "Terapija je propisana.",
+      "REQUEST_NOT_AVAILABLE": "Zahtjev nije prihvaćen ili je terapija iz njega već propisana."
     }
   },
   "COMMON": {
@@ -915,6 +964,7 @@
     "DUPLICATE_PRODUCT": "Isti proizvod ne može biti u dvije stavke.",
     "FILE_TYPE": "Dozvoljeni formati: {{types}}",
     "JMBG": "JMBG nije ispravan (13 cifara, datum rođenja i kontrolna cifra)",
+    "DOSAGE": "Doziranje mora biti u obliku 1-0-1 (tri cifre 0-9, bar jedna veća od 0)",
     "FILE_SIZE": "Fajl je veći od {{max}} MB"
   },
   "ERRORS": {

@@ -9,6 +9,7 @@ import { PatientDetailsComponent } from './patients/patient-details/patient-deta
 import { FindingCreateComponent } from './patients/finding-create/finding-create.component';
 import { DoctorTherapyRequestsListComponent } from './therapy-requests/doctor-therapy-requests-list/doctor-therapy-requests-list.component';
 import { TherapyRequestDetailsComponent } from './therapy-requests/therapy-request-details/therapy-request-details.component';
+import { TherapyWizardComponent } from './therapies/therapy-wizard/therapy-wizard.component';
 
 const routes: Routes = [
   {
@@ -47,6 +48,11 @@ const routes: Routes = [
       {
         path: 'therapy-requests/:id',
         component: TherapyRequestDetailsComponent,
+      },
+      // PROPISIVANJE TERAPIJE (wizard)
+      {
+        path: 'therapies/new',
+        component: TherapyWizardComponent,
       },
       // MOJ PROFIL (ista stranica kao /client/profile, deklarisana u AccountModule)
       {

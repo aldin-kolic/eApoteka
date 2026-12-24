@@ -106,6 +106,22 @@
             }
         </div>
         }
+
+        <!-- Iz prihvacenog zahtjeva se terapija moze propisati samo jednom -->
+        @if (request.status === 'Approved') {
+        <div class="processing">
+            <div class="processing-actions">
+            @if (request.therapyId) {
+            <span class="label success">{{ 'THERAPY_REQUESTS.PROCESSING.THERAPY_PRESCRIBED' | translate }}</span>
+            } @else {
+            <button mat-raised-button color="primary" type="button" routerLink="/doctor/therapies/new" [queryParams]="{ requestId: request.id }">
+                <mat-icon>medication</mat-icon>
+                {{ 'THERAPIES.PRESCRIBE' | translate }}
+            </button>
+            }
+            </div>
+        </div>
+        }
     </section>
 
     <app-patient-findings [patientId]="request.patientId" />

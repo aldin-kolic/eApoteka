@@ -47,8 +47,11 @@ export type ListTherapyRequestsResponse = PageResult<ListTherapyRequestsQueryDto
 export interface GetTherapyRequestByIdQueryDto extends ListTherapyRequestsQueryDto {
     /** DateOnly ("yyyy-MM-dd") */
     patientDateOfBirth: string;
+    medicineId: number;
     /** Razlog odbijanja; null dok zahtjev nije odbijen. */
     doctorComment: string | null;
+    /** Terapija propisana iz ovog zahtjeva; null = još nije propisana. */
+    therapyId: number | null;
 }
 
 export interface RejectTherapyRequestCommand {

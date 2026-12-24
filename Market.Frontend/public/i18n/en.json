@@ -640,7 +640,7 @@
     "CREATED": "The patient has been added.",
     "UPDATED": "The patient's details have been saved.",
     "DETAILS_TITLE": "Patient record",
-    "DETAILS_SUBTITLE": "Patient details and specialist findings",
+    "DETAILS_SUBTITLE": "Patient details, therapies and specialist findings",
     "BACK_TO_LIST": "Back to list"
   },
   "FINDINGS": {
@@ -747,7 +747,8 @@
       "REJECTED": "The request has been rejected.",
       "REASON": "Reason for rejection",
       "REASON_HINT": "The patient will see this reason",
-      "REASON_REQUIRED": "The reason for rejection is required"
+      "REASON_REQUIRED": "The reason for rejection is required",
+      "THERAPY_PRESCRIBED": "Therapy prescribed"
     },
     "FORM": {
       "TITLE": "New request",
@@ -758,6 +759,54 @@
       "NOTE_REQUIRED": "The message is required",
       "SEND": "Send",
       "CREATED": "The request has been sent."
+    }
+  },
+  "THERAPIES": {
+    "PRESCRIBE": "Prescribe therapy",
+    "LIST": {
+      "TITLE": "Therapies",
+      "NO_DATA": "The patient has no prescribed therapies",
+      "PERIOD": "Period",
+      "MEDICINES": "Medicines and dosage",
+      "STATUS": "Status",
+      "STATUSES": {
+        "ACTIVE": "Active",
+        "UPCOMING": "Not started yet",
+        "FINISHED": "Finished"
+      }
+    },
+    "WIZARD": {
+      "TITLE": "New therapy",
+      "SUBTITLE": "Prescribe a long-term therapy in five steps",
+      "STEP_PATIENT": "Patient",
+      "STEP_DIAGNOSIS": "Diagnosis",
+      "STEP_MEDICINES": "Medicines",
+      "STEP_DURATION": "Duration",
+      "STEP_REVIEW": "Review",
+      "NEXT": "Next",
+      "BACK": "Back",
+      "PATIENT": "Patient",
+      "PATIENT_HINT": "Start typing a name or JMBG and pick a patient from the list",
+      "PATIENT_REQUIRED": "Pick a patient from the list",
+      "FINDING": "Finding (optional)",
+      "FINDING_NONE": "No finding",
+      "FINDING_HINT": "Picking a finding fills in the diagnosis code and description",
+      "MEDICINE": "Medicine",
+      "DOSAGE": "Dosage",
+      "DOSAGE_HINT": "Morning-noon-evening, e.g. 1-0-1",
+      "INSTRUCTIONS": "Note (optional)",
+      "ADD_MEDICINE": "Add medicine",
+      "REMOVE_MEDICINE": "Remove medicine",
+      "DUPLICATE_MEDICINE": "The same medicine is picked more than once",
+      "START_DATE": "Therapy start",
+      "START_DATE_IN_PAST": "The start cannot be in the past",
+      "DURATION_DAYS": "Duration (days)",
+      "DURATION_DAYS_HINT": "From 1 to 90 days",
+      "END_DATE": "Last day of therapy",
+      "DAYS": "days: {{days}}",
+      "SUBMIT": "Prescribe therapy",
+      "CREATED": "Therapy has been prescribed.",
+      "REQUEST_NOT_AVAILABLE": "The request is not approved or its therapy has already been prescribed."
     }
   },
   "COMMON": {
@@ -915,6 +964,7 @@
     "DUPLICATE_PRODUCT": "The same product cannot be in two items.",
     "FILE_TYPE": "Allowed formats: {{types}}",
     "JMBG": "JMBG is not valid (13 digits, date of birth and check digit)",
+    "DOSAGE": "Dosage must look like 1-0-1 (three digits 0-9, at least one above 0)",
     "FILE_SIZE": "The file is larger than {{max}} MB"
   },
   "ERRORS": {

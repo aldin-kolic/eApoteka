@@ -1,0 +1,69 @@
+using Market.Domain.Entities.Therapies;
+
+namespace Market.Application.Modules.Therapies.Commands.Create;
+
+public sealed class CreateTherapyCommandHandler(IAppDbContext db, IAppCurrentUser currentUser)
+    : IRequestHandler<CreateTherapyCommand, int>
+{
+    public async Task<int> Handle(CreateTherapyCommand request, CancellationToken ct)
+    {
+        // Samo svoj pacijent; tuđi i nepostojeći -> 404
+        if (!await db.Patients.AnyAsync(x => x.Id == request.PatientId && currentUser.UserId == x.DoctorId, ct))
+            throw new MarketNotFoundException($"Pacijent sa Id-om {request.PatientId} ne postoji.");
+
+        // Nalaz nije obavezan, ali ako je poslan mora pripadati tom pacijentu
+        if (request.SpecialistFindingId is not null)
+        {
+            if (!await db.SpecialistFindings.AnyAsync(x => x.Id == request.SpecialistFindingId && request.PatientId == x.PatientId, ct))
+                throw new MarketNotFoundException($"Nalaz sa Id-om {request.SpecialistFindingId} ne postoji.");
+        }
+
+        // Jedan upit za sve lijekove; duplikate je već odbio validator
+        var medicinesIds = request.Items.Select(l => l.MedicineId).ToList();
+
+        var existingCount = await db.Medicines.CountAsync(p => medicinesIds.Contains(p.Id), ct);
+
+        if (existingCount != medicinesIds.Count)
+            throw new MarketNotFoundException("Jedan ili više lijekova ne postoji.");
+
+        if (request.TherapyRequestId is not null)
+        {
+            var therapyRequest = await db.TherapyRequests
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(x => x.Id == request.TherapyRequestId
+                                                    && x.DoctorId == currentUser.UserId
+                                                    && x.PatientId == request.PatientId, ct);
+
+            if (therapyRequest == null)
+                throw new MarketNotFoundException($"Zahtjev sa Id-om {request.TherapyRequestId} ne postoji.");
+
+            if (therapyRequest.Status != TherapyRequestStatus.Approved)
+                throw new MarketConflictException("Terapija se može propisati samo iz prihvaćenog zahtjeva.");
+
+            if (await db.Therapies.AnyAsync(x => x.TherapyRequestId == request.TherapyRequestId, ct))
+                throw new MarketConflictException("Iz ovog zahtjeva je terapija već propisana.");
+        }
+
+        var therapy = new TherapyEntity
+        {
+            PatientId = request.PatientId,
+            DoctorId = currentUser.UserId!.Value,
+            TherapyRequestId = request.TherapyRequestId,
+            SpecialistFindingId = request.SpecialistFindingId,
+            DiagnosisCode = request.DiagnosisCode.Trim().ToUpperInvariant(),
+            Diagnosis = request.Diagnosis.Trim(),
+            StartDate = request.StartDate,
+            DurationDays = request.DurationDays,
+            Items = request.Items.Select(l => new TherapyItemEntity
+            {
+                MedicineId = l.MedicineId,
+                Dosage = l.Dosage,
+                Instructions = l.Instructions?.Trim(),
+            }).ToList(),
+        };
+        db.Therapies.Add(therapy);
+        await db.SaveChangesAsync(ct);
+
+        return therapy.Id;
+    }
+}

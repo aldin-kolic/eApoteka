@@ -75,10 +75,11 @@ Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` 
 - **14 nalaza specijalista** (MKB-10 šifre: hipertenzija, dijabetes, astma, KOPB, infekcije) koji odgovaraju seed lijekovima.
 - **190 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
 - **6 zahtjeva za terapiju** za naloge `patient1..3`: na čekanju, prihvaćeni i odbijeni s razlogom. Selma (`patient1`) ima sva tri statusa.
+- **1 terapija** (Selma, Glucophage 1-0-1, 90 dana), propisana iz njenog prihvaćenog zahtjeva. Harisov prihvaćen zahtjev (Amlopin) je bez terapije, pa se na njemu može isprobati propisivanje.
 
-Datumi (nalazi, rokovi serija) su relativni u odnosu na dan pokretanja, pa podaci ne zastarijevaju. Seeder ne radi u Production (nalozi s poznatim lozinkama).
+Datumi (nalazi, rokovi serija, terapije) su relativni u odnosu na dan pokretanja, pa podaci ne zastarijevaju. Seeder ne radi u Production (nalozi s poznatim lozinkama).
 
-Korisnici, pacijenti, nalazi, serije i zahtjevi se seed-aju samo ako je odgovarajuća tabela prazna, a lijekovi se dodaju po nazivu (ručno uneseni lijekovi ostaju). Za potpuno svježe demo podatke obrišite bazu i ponovo pokrenite backend:
+Korisnici, pacijenti, nalazi, serije, zahtjevi i terapije se seed-aju samo ako je odgovarajuća tabela prazna, a lijekovi se dodaju po nazivu (ručno uneseni lijekovi ostaju). Za potpuno svježe demo podatke obrišite bazu i ponovo pokrenite backend:
 
 ```bash
 cd Market.Backend
@@ -99,6 +100,8 @@ dotnet run --project Market.API
 | Serije lijekova (filter po lijeku i roku, paging, nova serija) | `/pharmacist/batches` | `/Stock/batches` | farmaceut |
 | Zahtjevi za terapiju (vlastiti zahtjevi, filter po statusu, paging, novi zahtjev) | `/client/therapy-requests` | `/TherapyRequests/my`, `POST /TherapyRequests` | pacijent |
 | Obrada zahtjeva (lista, filter po statusu, paging, detalji s nalazima, prihvati / odbij) | `/doctor/therapy-requests` | `/TherapyRequests` | doktor |
+| Propisivanje terapije (wizard u 5 koraka) | `/doctor/therapies/new` | `POST /Therapies` | doktor |
+| Terapije pacijenta (kartica u kartonu, paging) | `/doctor/patients/:id` | `/Patients/{patientId}/Therapies` | doktor |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
 ### Upravljanje korisnicima
@@ -184,6 +187,36 @@ dotnet run --project Market.API
 - **Prihvati** (`PUT /TherapyRequests/{id}/approve`) samo mijenja status, uz potvrdu u dijalogu.
 - **Odbij** (`PUT /TherapyRequests/{id}/reject`) traži razlog (obavezan, do 1000 znakova, provjera i na frontendu i na backendu). Pacijent ga vidi u „Moji zahtjevi”.
 - Obraditi se može samo zahtjev na čekanju. Već obrađen vraća 409, a odluka se ne može poništiti.
+- Na prihvaćenom zahtjevu je dugme „Propiši terapiju”. Kad je terapija propisana, umjesto dugmeta stoji oznaka.
+
+### Propisivanje terapije
+
+- **Wizard** (`/doctor/therapies/new`): pacijent → dijagnoza → lijekovi i doziranje → trajanje → pregled i potvrda. Na sljedeći korak se može tek kad je trenutni ispravan.
+- Otvara se iz kartona (`?patientId=`, pacijent je odabran) ili iz prihvaćenog zahtjeva (`?requestId=`, pacijent je zaključan, a lijek iz zahtjeva već odabran).
+- **Dijagnoza** (šifra i opis) je obavezna. Može se preuzeti iz nalaza pacijenta ili upisati ručno.
+- **Lijekovi**: 1 do 10, isti lijek ne može dva puta. Uz svaki ide doziranje i opciona napomena (do 500 znakova).
+- **Doziranje** je „ujutro-podne-naveče”, npr. `1-0-1`: tačno tri cifre 0–9, bar jedna veća od 0. Pravilo je na backendu u klasi `Dosage` (Domain), a na frontendu u `AppValidators.dosage`.
+- **Trajanje** je jedno za cijelu terapiju, 1 do 90 dana, a početak je danas ili kasnije. Zadnji dan se ne snima nego računa (početak + broj dana − 1), pa se ne može razići s trajanjem. Isto važi za „aktivna”: danas je između početka i zadnjeg dana.
+- `POST /Therapies` snima terapiju i sve stavke odjednom. Doktor se uzima iz tokena. Tuđi ili nepostojeći pacijent, nalaz, lijek ili zahtjev → **404**; zahtjev koji nije prihvaćen ili već ima terapiju → **409**.
+- Iz jednog zahtjeva ide najviše jedna terapija, što čuva i jedinstveni indeks u bazi.
+- Terapija se **ne mijenja i ne briše** (medicinski zapis, kao nalaz).
+- Zasad nije podržano doziranje u jedinicama (npr. inzulin) ni pola tablete.
+
+## Dijagrami
+
+Dijagrami prikazuju i dijelove koji su tek u planu (npr. izdavanje i naplata).
+
+### ER dijagram
+
+Izvor: [`dokumenti/er-dijagram.dbml`](dokumenti/er-dijagram.dbml)
+
+![ER dijagram baze](dokumenti/er-dijagram.png)
+
+### Dijagram klasa
+
+Izvor: [`dokumenti/dijagram-klasa.md`](dokumenti/dijagram-klasa.md)
+
+![Dijagram klasa](dokumenti/dijagram-klasa.png)
 
 ## Okruženja (environments)
 
