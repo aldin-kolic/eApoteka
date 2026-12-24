@@ -1,4 +1,5 @@
-﻿using Market.Domain.Entities.Finance;
+﻿using Market.Application.Modules.Therapies;
+using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Patients;
 using Market.Domain.Entities.Therapies;
@@ -506,7 +507,7 @@ public static class DynamicDataSeeder
         if (await context.Therapies.AnyAsync())
             return;
 
-        var request = await context.TherapyRequests.FirstOrDefaultAsync(r =>
+        var request = await context.TherapyRequests.Include(r => r.Medicine).FirstOrDefaultAsync(r =>
             r.Patient.User != null && r.Patient.User.Email == "patient1@eapoteka.local"
             && r.Medicine.Name == "Glucophage 500 mg"
             && r.Status == TherapyRequestStatus.Approved);
@@ -537,6 +538,7 @@ public static class DynamicDataSeeder
                 {
                     MedicineId = request.MedicineId,
                     Dosage = "1-0-1",
+                    BoxesNeeded = BoxCalculator.Calculate("1-0-1", TherapyEntity.Constraints.MaxDurationDays, request.Medicine.PackageSize),
                     Instructions = "Uz obrok",
                     CreatedAtUtc = DateTime.UtcNow
                 }

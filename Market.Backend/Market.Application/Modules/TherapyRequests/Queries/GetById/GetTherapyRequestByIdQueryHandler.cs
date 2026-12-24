@@ -18,6 +18,7 @@ public sealed class GetTherapyRequestByIdQueryHandler(IAppDbContext ctx, IAppCur
                 MedicineId = x.MedicineId,
                 MedicineName = x.Medicine.Name,
                 MedicineForm = x.Medicine.Form,
+                MedicineUnitsPerPiece = x.Medicine.UnitsPerPiece,
                 Note = x.Note,
                 Status = x.Status,
                 DoctorComment = x.DoctorComment,

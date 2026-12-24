@@ -37,6 +37,11 @@ public sealed class UpdateMedicineCommandValidator : AbstractValidator<UpdateMed
             .GreaterThan(0)
             .WithMessage("Broj komada u pakovanju mora biti veći od 0.");
 
+        // null je dozvoljen: lijek se dozira u komadima
+        RuleFor(x => x.UnitsPerPiece)
+            .GreaterThan(0)
+            .WithMessage("Broj jedinica u komadu mora biti veći od 0.");
+
         RuleFor(x => x.Price)
             .GreaterThan(0)
             .WithMessage("Cijena mora biti veća od 0.");

@@ -1,3 +1,4 @@
+using FluentValidation.Results;
 using Market.Domain.Entities.Therapies;
 
 namespace Market.Application.Modules.Therapies.Commands.Create;
@@ -21,10 +22,24 @@ public sealed class CreateTherapyCommandHandler(IAppDbContext db, IAppCurrentUse
         // Jedan upit za sve lijekove; duplikate je već odbio validator
         var medicinesIds = request.Items.Select(l => l.MedicineId).ToList();
 
-        var existingCount = await db.Medicines.CountAsync(p => medicinesIds.Contains(p.Id), ct);
+        var medicines = await db.Medicines
+            .AsNoTracking()
+            .Where(p => medicinesIds.Contains(p.Id))
+            .Select(p => new { p.Id, p.PackageSize, p.UnitsPerPiece })
+            .ToDictionaryAsync(p => p.Id, ct);
 
-        if (existingCount != medicinesIds.Count)
+        if (medicines.Count != medicinesIds.Count)
             throw new MarketNotFoundException("Jedan ili više lijekova ne postoji.");
+
+        // Dvocifrene doze su dozvoljene samo za lijekove u jedinicama (inzulin)
+        var dosageErrors = request.Items
+            .Select((item, index) => (item, index))
+            .Where(x => !Dosage.IsValid(x.item.Dosage, medicines[x.item.MedicineId].UnitsPerPiece.HasValue))
+            .Select(x => new ValidationFailure($"Items[{x.index}].Dosage", "Ovaj lijek se dozira u komadima, najviše 9 po uzimanju (npr. 1-0-1)."))
+            .ToList();
+
+        if (dosageErrors.Count > 0)
+            throw new ValidationException(dosageErrors);
 
         if (request.TherapyRequestId is not null)
         {
@@ -58,6 +73,8 @@ public sealed class CreateTherapyCommandHandler(IAppDbContext db, IAppCurrentUse
             {
                 MedicineId = l.MedicineId,
                 Dosage = l.Dosage,
+                BoxesNeeded = BoxCalculator.Calculate(
+                    l.Dosage, request.DurationDays, medicines[l.MedicineId].PackageSize, medicines[l.MedicineId].UnitsPerPiece),
                 Instructions = l.Instructions?.Trim(),
             }).ToList(),
         };
