@@ -783,7 +783,15 @@
       "INSTRUCTIONS": "Napomena (nije obavezno)",
       "ADD_MEDICINE": "Dodaj lijek",
       "REMOVE_MEDICINE": "Ukloni lijek",
-      "DUPLICATE_MEDICINE": "Isti lijek je odabran više puta"
+      "DUPLICATE_MEDICINE": "Isti lijek je odabran više puta",
+      "START_DATE": "Početak terapije",
+      "START_DATE_IN_PAST": "Početak ne može biti u prošlosti",
+      "DURATION_DAYS": "Trajanje (broj dana)",
+      "DURATION_DAYS_HINT": "Od 1 do 90 dana",
+      "END_DATE": "Zadnji dan terapije",
+      "DAYS": "broj dana: {{days}}",
+      "SUBMIT": "Propiši terapiju",
+      "CREATED": "Terapija je propisana."
     }
   },
   "COMMON": {

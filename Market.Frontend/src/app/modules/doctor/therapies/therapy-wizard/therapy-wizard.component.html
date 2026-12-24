@@ -124,17 +124,72 @@
           <button mat-flat-button type="button" matStepperNext>{{ 'THERAPIES.WIZARD.NEXT' | translate }}</button>
         </div>
       </mat-step>
-      <mat-step [label]="'THERAPIES.WIZARD.STEP_DURATION' | translate">
-        <div class="step-content"></div>
+      <mat-step [stepControl]="form.controls.durationStep" [label]="'THERAPIES.WIZARD.STEP_DURATION' | translate">
+        <div class="step-content" [formGroup]="form.controls.durationStep">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'THERAPIES.WIZARD.START_DATE' | translate }}</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate" [min]="today" />
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+            <mat-error>
+              <app-fit-field-error [control]="form.controls.durationStep.controls.startDate"
+                [messages]="{ matDatepickerMin: 'THERAPIES.WIZARD.START_DATE_IN_PAST' }" />
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'THERAPIES.WIZARD.DURATION_DAYS' | translate }}</mat-label>
+            <input matInput type="number" formControlName="durationDays" />
+            <mat-hint>{{ 'THERAPIES.WIZARD.DURATION_DAYS_HINT' | translate }}</mat-hint>
+            <mat-error>
+              <app-fit-field-error [control]="form.controls.durationStep.controls.durationDays" />
+            </mat-error>
+          </mat-form-field>
+          @if (endDate) {
+          <p>{{ 'THERAPIES.WIZARD.END_DATE' | translate }}: <strong>{{ endDate | date: 'dd.MM.yyyy' }}</strong></p>
+          }
+        </div>
         <div class="step-actions">
           <button mat-button type="button" matStepperPrevious>{{ 'THERAPIES.WIZARD.BACK' | translate }}</button>
           <button mat-flat-button type="button" matStepperNext>{{ 'THERAPIES.WIZARD.NEXT' | translate }}</button>
         </div>
       </mat-step>
       <mat-step [label]="'THERAPIES.WIZARD.STEP_REVIEW' | translate">
-        <div class="step-content"></div>
+        <dl class="step-content review">
+          <div>
+            <dt>{{ 'THERAPIES.WIZARD.PATIENT' | translate }}</dt>
+            <dd>{{ displayPatient(form.controls.patientStep.controls.patient.value) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'THERAPIES.WIZARD.STEP_DIAGNOSIS' | translate }}</dt>
+            <dd>{{ form.controls.diagnosisStep.controls.diagnosisCode.value }} - {{ form.controls.diagnosisStep.controls.diagnosis.value }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'THERAPIES.WIZARD.STEP_MEDICINES' | translate }}</dt>
+            @for (item of form.controls.medicinesStep.controls.items.controls; track item) {
+            <dd>
+              {{ displayMedicine(item.controls.medicine.value) }}: <strong>{{ item.controls.dosage.value }}</strong>
+              @if (item.controls.instructions.value) {
+              <span> ({{ item.controls.instructions.value }})</span>
+              }
+            </dd>
+            }
+          </div>
+          <div>
+            <dt>{{ 'THERAPIES.WIZARD.STEP_DURATION' | translate }}</dt>
+            <dd>
+              {{ form.controls.durationStep.controls.startDate.value | date: 'dd.MM.yyyy' }} - {{ endDate | date: 'dd.MM.yyyy' }}
+              ({{ 'THERAPIES.WIZARD.DAYS' | translate: { days: form.controls.durationStep.controls.durationDays.value } }})
+            </dd>
+          </div>
+        </dl>
+        @if (errorMessage) {
+        <p class="form-error">{{ errorMessage }}</p>
+        }
         <div class="step-actions">
           <button mat-button type="button" matStepperPrevious>{{ 'THERAPIES.WIZARD.BACK' | translate }}</button>
+          <button mat-flat-button type="button" (click)="save()" [disabled]="isSaving || form.invalid">
+            {{ 'THERAPIES.WIZARD.SUBMIT' | translate }}
+          </button>
         </div>
       </mat-step>
     </mat-stepper>

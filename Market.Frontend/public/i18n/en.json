@@ -783,7 +783,15 @@
       "INSTRUCTIONS": "Note (optional)",
       "ADD_MEDICINE": "Add medicine",
       "REMOVE_MEDICINE": "Remove medicine",
-      "DUPLICATE_MEDICINE": "The same medicine is picked more than once"
+      "DUPLICATE_MEDICINE": "The same medicine is picked more than once",
+      "START_DATE": "Therapy start",
+      "START_DATE_IN_PAST": "The start cannot be in the past",
+      "DURATION_DAYS": "Duration (days)",
+      "DURATION_DAYS_HINT": "From 1 to 90 days",
+      "END_DATE": "Last day of therapy",
+      "DAYS": "days: {{days}}",
+      "SUBMIT": "Prescribe therapy",
+      "CREATED": "Therapy has been prescribed."
     }
   },
   "COMMON": {

@@ -29,6 +29,26 @@
   grid-column: 1 / -1;
 }
 
+.review {
+  gap: 16px;
+  margin: 0;
+
+  dt {
+    font-size: 12px;
+    color: admin-page.$text-secondary;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    color: admin-page.$text-primary;
+    overflow-wrap: anywhere;
+  }
+}
+
+.form-error {
+  @include admin-page.error-banner;
+}
+
 .step-actions {
   display: flex;
   justify-content: flex-end;
