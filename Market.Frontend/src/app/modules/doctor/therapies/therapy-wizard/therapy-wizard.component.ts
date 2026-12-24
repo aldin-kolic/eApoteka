@@ -19,6 +19,7 @@ import { AppValidators } from '../../../../core/forms/validators';
 import { applyServerErrors } from '../../../../core/forms/server-errors';
 import { toDateOnlyString } from '../../../../core/forms/utc-date';
 import { CreateTherapyCommand } from '../../../../api-services/therapies/therapies-api.model';
+import { TherapyRequestsApiService } from '../../../../api-services/therapy-requests/therapy-requests-api.service';
 import { TherapiesApiService } from '../../../../api-services/therapies/therapies-api.service';
 
 /** Propisivanje stalne terapije u pet koraka (/doctor/therapies/new). */
@@ -33,6 +34,7 @@ export class TherapyWizardComponent implements OnInit {
   private findingsApi = inject(FindingsApiService);
   private medicinesApi = inject(MedicinesApiService);
   private therapiesApi = inject(TherapiesApiService);
+  private therapyRequestsApi = inject(TherapyRequestsApiService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private translate = inject(TranslateService);
@@ -46,6 +48,8 @@ export class TherapyWizardComponent implements OnInit {
   protected readonly maxItems = THERAPY_CONSTRAINTS.maxItems;
   protected readonly today = new Date();
   protected findings: ListFindingsQueryDto[] = [];
+  /** Prihvacen zahtjev iz kojeg se terapija propisuje (?requestId=3); null = bez zahtjeva. */
+  private therapyRequestId: number | null = null;
   protected isSaving = false;
   protected errorMessage: string | null = null;
 
@@ -74,17 +78,53 @@ export class TherapyWizardComponent implements OnInit {
     }),
   });
 
-  /** Uz ?patientId=5 (dolazak iz kartona) pacijent je unaprijed odabran. */
+  /**
+   * ?patientId=5 (iz kartona): pacijent je unaprijed odabran.
+   * ?requestId=3 (iz prihvacenog zahtjeva): odabrani su pacijent i prvi lijek.
+   */
   ngOnInit(): void {
-    const patientId = Number(this.route.snapshot.queryParamMap.get('patientId'));
-    if (!patientId) {
-      return;
-    }
+    const params = this.route.snapshot.queryParamMap;
+    const requestId = Number(params.get('requestId'));
+    const patientId = Number(params.get('patientId'));
 
+    if (requestId) {
+      this.loadRequest(requestId);
+    } else if (patientId) {
+      this.loadPatient(patientId);
+    }
+  }
+
+  private loadRequest(requestId: number): void {
+    this.therapyRequestsApi.getById(requestId).subscribe({
+      next: (request) => {
+        // npr. stari link: zahtjev nije prihvacen ili je terapija vec propisana
+        if (request.status !== 'Approved' || request.therapyId) {
+          this.toaster.error(this.translate.instant('THERAPIES.WIZARD.REQUEST_NOT_AVAILABLE'));
+          this.router.navigate(['/doctor/therapy-requests', requestId]);
+          return;
+        }
+
+        this.therapyRequestId = request.id;
+        this.form.controls.medicinesStep.controls.items.at(0).controls.medicine.setValue({
+          id: request.medicineId,
+          name: request.medicineName,
+          form: request.medicineForm,
+        });
+        this.loadPatient(request.patientId);
+      },
+      error: (err) => this.toaster.error(getErrorMessage(err)),
+    });
+  }
+
+  private loadPatient(patientId: number): void {
     this.patientsApi.getById(patientId).subscribe({
       next: (patient) => {
         this.form.controls.patientStep.controls.patient.setValue(patient);
         this.onPatientSelected(patient);
+        // terapija iz zahtjeva mora biti za pacijenta koji ga je poslao
+        if (this.therapyRequestId) {
+          this.form.controls.patientStep.controls.patient.disable();
+        }
       },
       error: (err) => this.toaster.error(getErrorMessage(err)),
     });
@@ -145,7 +185,7 @@ export class TherapyWizardComponent implements OnInit {
     const patientId = patientStep.patient!.id;
     const data: CreateTherapyCommand = {
       patientId,
-      therapyRequestId: null,
+      therapyRequestId: this.therapyRequestId,
       specialistFindingId: diagnosisStep.findingId,
       diagnosisCode: diagnosisStep.diagnosisCode.trim(),
       diagnosis: diagnosisStep.diagnosis.trim(),
