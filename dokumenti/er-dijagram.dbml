@@ -82,12 +82,6 @@ Enum TherapyRequestStatus {
   Rejected
 }
 
-Enum TherapyStatus {
-  Active
-  Finished
-  Cancelled
-}
-
 Table TherapyRequest {
   Id int [pk]
   PatientId int [ref: > Patient.Id]
@@ -102,23 +96,22 @@ Table Therapy {
   Id int [pk]
   PatientId int [ref: > Patient.Id]
   DoctorId int [ref: > User.Id]
-  TherapyRequestId int [null, ref: - TherapyRequest.Id]
-  Diagnosis nvarchar
+  TherapyRequestId int [null, unique, ref: - TherapyRequest.Id, note: 'jedan zahtjev -> najviše jedna terapija']
+  SpecialistFindingId int [null, ref: > SpecialistFinding.Id]
+  DiagnosisCode nvarchar(7)
+  Diagnosis nvarchar(200)
   StartDate date
-  EndDate date
-  Status TherapyStatus
-  QrCode nvarchar [unique]
+  DurationDays int [note: '1-90; zadnji dan = StartDate + DurationDays - 1']
+  QrCode nvarchar [unique, note: 'plan: #14']
 }
 
 Table TherapyItem {
   Id int [pk]
-  TherapyId int [ref: > Therapy.Id]
+  TherapyId int [ref: > Therapy.Id, note: 'Cascade']
   MedicineId int [ref: > Medicine.Id]
-  DosePerIntake decimal(5,2)
-  IntakesPerDay int
-  DurationDays int
-  BoxesNeeded int
-  Instructions nvarchar [null]
+  Dosage nvarchar(5) [note: 'ujutro-podne-naveče, npr. 1-0-1']
+  BoxesNeeded int [note: 'plan: #13']
+  Instructions nvarchar(500) [null]
 }
 
 // ===== Izdavanje i naplata =====

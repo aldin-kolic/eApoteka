@@ -93,10 +93,12 @@ classDiagram
         +User Doctor
         +int? TherapyRequestId
         +TherapyRequest? TherapyRequest
+        +int? SpecialistFindingId
+        +SpecialistFinding? SpecialistFinding
+        +string DiagnosisCode
         +string Diagnosis
-        +DateTime StartDate
-        +DateTime EndDate
-        +TherapyStatus Status
+        +DateOnly StartDate
+        +int DurationDays
         +string QrCode
         +List~TherapyItem~ Items
     }
@@ -106,9 +108,7 @@ classDiagram
         +Therapy Therapy
         +int MedicineId
         +Medicine Medicine
-        +decimal DosePerIntake
-        +int IntakesPerDay
-        +int DurationDays
+        +string Dosage
         +int BoxesNeeded
         +string? Instructions
     }
@@ -207,18 +207,20 @@ classDiagram
     }
     note for Jmbg "Pravila JMBG-a (13 cifara, datum, kontrolna cifra) na jednom mjestu"
 
+    class Dosage {
+        <<static>>
+        +IsValid(string? dosage)$ bool
+        +DailyDose(string dosage)$ int
+    }
+    note for Dosage "Doziranje ujutro-podne-naveče, npr. 1-0-1"
+    note for TherapyItem "BoxesNeeded dolazi u #13"
+    note for Therapy "QrCode dolazi u #14"
+
     class TherapyRequestStatus {
         <<enumeration>>
         Pending
         Approved
         Rejected
-    }
-
-    class TherapyStatus {
-        <<enumeration>>
-        Active
-        Finished
-        Cancelled
     }
 
     class DispensingStatus {
@@ -238,7 +240,8 @@ classDiagram
     User "1" -- "*" TherapyRequest : doktor
     User "1" -- "*" Therapy : doktor
     Medicine "1" -- "*" TherapyRequest
-    TherapyRequest "1" -- "0..1" Therapy
+    TherapyRequest "0..1" -- "0..1" Therapy
+    SpecialistFinding "0..1" -- "*" Therapy
     Therapy "1" *-- "*" TherapyItem
     Medicine "1" -- "*" TherapyItem
     Medicine "1" -- "*" StockBatch
@@ -254,7 +257,7 @@ classDiagram
     User "1" -- "*" Refund : obradio
 
     Patient ..> Jmbg : provjera JMBG-a
+    TherapyItem ..> Dosage : provjera doziranja
     TherapyRequest --> TherapyRequestStatus
-    Therapy --> TherapyStatus
     Dispensing --> DispensingStatus
 ```
