@@ -8,6 +8,7 @@ import { SettingsApiService } from '../../../../api-services/settings/settings-a
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { TranslateService } from '@ngx-translate/core';
+import { AppValidators } from '../../../../core/forms/validators';
 import { applyServerErrors } from '../../../../core/forms/server-errors';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
 import { Observable } from 'rxjs';
@@ -19,6 +20,7 @@ interface MedicineForm {
   manufacturer: FormControl<string>;
   isOnList: FormControl<boolean>;
   packageSize: FormControl<number | null>;
+  unitsPerPiece: FormControl<number | null>;
   price: FormControl<number | null>;
   minStockLevel: FormControl<number | null>;
   participationAmount: FormControl<number | null>;
@@ -49,6 +51,8 @@ export class MedicineUpsertComponent
       manufacturer: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }),
       isOnList: new FormControl(false, { nonNullable: true }),
       packageSize: new FormControl<number | null>(null, { nonNullable: true, validators: [Validators.required, Validators.min(1)] }),
+      // prazno = lijek se dozira u komadima
+      unitsPerPiece: new FormControl<number | null>(null, { validators: [Validators.min(1), AppValidators.integer] }),
       price: new FormControl<number | null>(null, { nonNullable: true, validators: [Validators.required, Validators.min(0.01)] }),
       minStockLevel: new FormControl<number | null>(0, { nonNullable: true, validators: [Validators.required, Validators.min(0)] }),
       participationAmount: new FormControl<number | null>(null, { nonNullable: true, validators: [Validators.min(0)] })
@@ -100,6 +104,7 @@ export class MedicineUpsertComponent
           manufacturer: medicine.manufacturer,
           isOnList: medicine.isOnList,
           packageSize: medicine.packageSize,
+          unitsPerPiece: medicine.unitsPerPiece,
           price: medicine.price,
           minStockLevel: medicine.minStockLevel,
           participationAmount: medicine.participationAmount
@@ -119,6 +124,7 @@ export class MedicineUpsertComponent
       manufacturer: value.manufacturer,
       isOnList: value.isOnList,
       packageSize: value.packageSize ?? 0,
+      unitsPerPiece: value.unitsPerPiece,
       price: value.price ?? 0,
       minStockLevel: value.minStockLevel ?? 0,
       participationAmount: value.participationAmount

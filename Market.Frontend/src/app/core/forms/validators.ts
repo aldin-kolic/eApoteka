@@ -158,6 +158,17 @@ export class AppValidators {
     const valid = /^\d-\d-\d$/.test(text) && text !== '0-0-0';
     return valid ? null : { dosage: true };
   }
+
+  /** Doziranje inzulina u jedinicama, npr. "12-0-20" (0-99 po uzimanju, bez vodeće nule). Greška: { dosageInUnits: true } */
+  static dosageInUnits(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+    if (isEmpty(value)) {
+      return null;
+    }
+    const text = String(value);
+    const valid = /^(\d|[1-9]\d)-(\d|[1-9]\d)-(\d|[1-9]\d)$/.test(text) && text !== '0-0-0';
+    return valid ? null : { dosageInUnits: true };
+  }
 }
 
 /**

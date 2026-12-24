@@ -32,6 +32,8 @@ export interface LookupMedicinesQueryDto {
     id: number;
     name: string;
     form: string;
+    /** Broj jedinica u jednom komadu (inzulin); null = dozira se u komadima. */
+    unitsPerPiece: number | null;
 }
 
 export type LookupMedicinesResponse = PageResult<LookupMedicinesQueryDto>;
@@ -44,6 +46,7 @@ export interface GetMedicineByIdQueryDto {
     manufacturer : string;
     isOnList : boolean;
     packageSize : number;
+    unitsPerPiece : number | null;
     price : number;
     participationAmount : number | null;
     minStockLevel : number;
@@ -56,6 +59,7 @@ export interface CreateMedicineCommand {
     manufacturer : string;
     isOnList : boolean;
     packageSize : number;
+    unitsPerPiece : number | null;
     price : number;
     participationAmount : number | null;
     minStockLevel : number; 
@@ -68,6 +72,7 @@ export interface UpdateMedicineCommand {
     manufacturer : string;
     isOnList : boolean;
     packageSize : number;
+    unitsPerPiece : number | null;
     price : number;
     participationAmount : number | null;
     minStockLevel : number; 

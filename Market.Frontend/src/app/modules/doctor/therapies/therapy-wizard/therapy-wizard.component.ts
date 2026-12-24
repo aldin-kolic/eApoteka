@@ -109,6 +109,7 @@ export class TherapyWizardComponent implements OnInit {
           id: request.medicineId,
           name: request.medicineName,
           form: request.medicineForm,
+          unitsPerPiece: request.medicineUnitsPerPiece,
         });
         this.loadPatient(request.patientId);
       },
@@ -216,11 +217,20 @@ export class TherapyWizardComponent implements OnInit {
   }
 
   private createItem() {
-    return new FormGroup({
+    const item = new FormGroup({
       medicine: new FormControl<LookupMedicinesQueryDto | null>(null, { validators: [Validators.required] }),
       dosage: new FormControl('', { nonNullable: true, validators: [Validators.required, AppValidators.dosage] }),
       instructions: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(THERAPY_CONSTRAINTS.instructionsMaxLength)] }),
     });
+
+    // inzulin se dozira u jedinicama (do 99), ostali lijekovi u komadima (do 9)
+    item.controls.medicine.valueChanges.subscribe((medicine) => {
+      const dosage = item.controls.dosage;
+      dosage.setValidators([Validators.required, medicine?.unitsPerPiece ? AppValidators.dosageInUnits : AppValidators.dosage]);
+      dosage.updateValueAndValidity();
+    });
+
+    return item;
   }
 }
 /** Isti lijek ne smije biti u dva reda. Greška je na cijeloj listi: { duplicateMedicine: true } */
