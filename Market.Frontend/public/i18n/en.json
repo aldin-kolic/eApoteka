@@ -776,7 +776,14 @@
       "PATIENT_REQUIRED": "Pick a patient from the list",
       "FINDING": "Finding (optional)",
       "FINDING_NONE": "No finding",
-      "FINDING_HINT": "Picking a finding fills in the diagnosis code and description"
+      "FINDING_HINT": "Picking a finding fills in the diagnosis code and description",
+      "MEDICINE": "Medicine",
+      "DOSAGE": "Dosage",
+      "DOSAGE_HINT": "Morning-noon-evening, e.g. 1-0-1",
+      "INSTRUCTIONS": "Note (optional)",
+      "ADD_MEDICINE": "Add medicine",
+      "REMOVE_MEDICINE": "Remove medicine",
+      "DUPLICATE_MEDICINE": "The same medicine is picked more than once"
     }
   },
   "COMMON": {
@@ -934,6 +941,7 @@
     "DUPLICATE_PRODUCT": "The same product cannot be in two items.",
     "FILE_TYPE": "Allowed formats: {{types}}",
     "JMBG": "JMBG is not valid (13 digits, date of birth and check digit)",
+    "DOSAGE": "Dosage must look like 1-0-1 (three digits 0-9, at least one above 0)",
     "FILE_SIZE": "The file is larger than {{max}} MB"
   },
   "ERRORS": {

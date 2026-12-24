@@ -18,6 +18,17 @@
   padding-top: 16px;
 }
 
+.medicine-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  align-items: start;
+  gap: 16px 8px;
+}
+
+.instructions {
+  grid-column: 1 / -1;
+}
+
 .step-actions {
   display: flex;
   justify-content: flex-end;

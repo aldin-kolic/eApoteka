@@ -144,6 +144,20 @@ export class AppValidators {
     // -1: za ovih 12 cifara ne postoji ispravna kontrolna cifra
     return expected !== -1 && Number(text[12]) === expected ? null : { jmbg: true };
   }
+
+  /**
+   * Doziranje "ujutro-podne-naveče", npr. "1-0-1". Isto pravilo kao Dosage.IsValid na backendu
+   * (Market.Domain/Entities/Therapies/Dosage.cs). Greška: { dosage: true }
+   */
+  static dosage(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+    if (isEmpty(value)) {
+      return null;
+    }
+    const text = String(value);
+    const valid = /^\d-\d-\d$/.test(text) && text !== '0-0-0';
+    return valid ? null : { dosage: true };
+  }
 }
 
 /**

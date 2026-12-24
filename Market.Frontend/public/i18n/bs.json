@@ -776,7 +776,14 @@
       "PATIENT_REQUIRED": "Odaberite pacijenta iz liste",
       "FINDING": "Nalaz (nije obavezno)",
       "FINDING_NONE": "Bez nalaza",
-      "FINDING_HINT": "Izborom nalaza popunjavaju se šifra i opis dijagnoze"
+      "FINDING_HINT": "Izborom nalaza popunjavaju se šifra i opis dijagnoze",
+      "MEDICINE": "Lijek",
+      "DOSAGE": "Doziranje",
+      "DOSAGE_HINT": "Ujutro-podne-naveče, npr. 1-0-1",
+      "INSTRUCTIONS": "Napomena (nije obavezno)",
+      "ADD_MEDICINE": "Dodaj lijek",
+      "REMOVE_MEDICINE": "Ukloni lijek",
+      "DUPLICATE_MEDICINE": "Isti lijek je odabran više puta"
     }
   },
   "COMMON": {
@@ -934,6 +941,7 @@
     "DUPLICATE_PRODUCT": "Isti proizvod ne može biti u dvije stavke.",
     "FILE_TYPE": "Dozvoljeni formati: {{types}}",
     "JMBG": "JMBG nije ispravan (13 cifara, datum rođenja i kontrolna cifra)",
+    "DOSAGE": "Doziranje mora biti u obliku 1-0-1 (tri cifre 0-9, bar jedna veća od 0)",
     "FILE_SIZE": "Fajl je veći od {{max}} MB"
   },
   "ERRORS": {
