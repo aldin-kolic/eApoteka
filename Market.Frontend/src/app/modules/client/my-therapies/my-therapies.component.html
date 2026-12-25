@@ -49,6 +49,14 @@
                 </li>
                 }
             </ul>
+
+            <!-- zavrsena terapija se vise ne moze podici, pa nema ni koda -->
+            @if (status !== 'FINISHED') {
+            <button mat-flat-button color="primary" type="button" (click)="showQr(therapy)">
+                <mat-icon>qr_code_2</mat-icon>
+                {{ 'THERAPIES.MY.SHOW_QR' | translate }}
+            </button>
+            }
         </article>
         } @empty {
         <div class="card state">

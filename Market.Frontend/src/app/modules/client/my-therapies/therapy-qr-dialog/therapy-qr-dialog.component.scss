@@ -1,0 +1,17 @@
+mat-dialog-content {
+  text-align: center;
+
+  p {
+    margin: 8px 0 0;
+  }
+}
+
+.period {
+  font-weight: 600;
+}
+
+// canvas crta biblioteka, pa bez ng-deep stil ne bi dosao do njega; smanjuje se na uskom telefonu
+qrcode ::ng-deep canvas {
+  max-width: 100%;
+  height: auto !important;
+}
