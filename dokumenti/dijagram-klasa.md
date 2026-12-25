@@ -181,8 +181,8 @@ classDiagram
     class Notification {
         +int UserId
         +User User
-        +string Title
-        +string Message
+        +NotificationType Type
+        +string Subject
         +bool IsRead
     }
 
@@ -228,6 +228,13 @@ classDiagram
         Rejected
     }
 
+    class NotificationType {
+        <<enumeration>>
+        TherapyRequestApproved
+        TherapyRequestRejected
+        TherapyPrescribed
+    }
+
     class DispensingStatus {
         <<enumeration>>
         Completed
@@ -266,4 +273,5 @@ classDiagram
     BoxCalculator ..> Dosage : dnevna doza
     TherapyRequest --> TherapyRequestStatus
     Dispensing --> DispensingStatus
+    Notification --> NotificationType
 ```

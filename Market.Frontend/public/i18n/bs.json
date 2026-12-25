@@ -106,6 +106,7 @@
       "PHARMACIST_PANEL": "Farmaceutski panel",
       "MY_THERAPIES": "Moje terapije",
       "MY_THERAPY_REQUESTS": "Moji zahtjevi",
+      "NOTIFICATIONS": "Obavijesti (nepročitanih: {{count}})",
       "LOGOUT": "Odjava"
     }
   },
@@ -823,6 +824,22 @@
       "SUBMIT": "Propiši terapiju",
       "CREATED": "Terapija je propisana.",
       "REQUEST_NOT_AVAILABLE": "Zahtjev nije prihvaćen ili je terapija iz njega već propisana."
+    }
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Obavijesti",
+    "SUBTITLE": "Odgovori doktora i propisane terapije",
+    "FILTER": "Prikaz obavijesti",
+    "ALL": "Sve",
+    "UNREAD": "Nepročitane",
+    "MARK_ALL": "Označi sve kao pročitano",
+    "NEW": "Novo",
+    "NO_DATA": "Nemate obavijesti",
+    "NO_UNREAD": "Nemate nepročitanih obavijesti",
+    "TYPES": {
+      "TherapyRequestApproved": "Doktor je prihvatio Vaš zahtjev za {{subject}}.",
+      "TherapyRequestRejected": "Doktor je odbio Vaš zahtjev za {{subject}}.",
+      "TherapyPrescribed": "Propisana Vam je nova terapija: {{subject}}."
     }
   },
   "COMMON": {

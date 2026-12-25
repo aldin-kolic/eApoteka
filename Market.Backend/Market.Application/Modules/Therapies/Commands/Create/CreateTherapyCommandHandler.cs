@@ -1,4 +1,5 @@
 using FluentValidation.Results;
+using Market.Domain.Entities.Notifications;
 using Market.Domain.Entities.Therapies;
 
 namespace Market.Application.Modules.Therapies.Commands.Create;
@@ -9,7 +10,13 @@ public sealed class CreateTherapyCommandHandler(IAppDbContext db, IAppCurrentUse
     public async Task<int> Handle(CreateTherapyCommand request, CancellationToken ct)
     {
         // Samo svoj pacijent; tuđi i nepostojeći -> 404
-        if (!await db.Patients.AnyAsync(x => x.Id == request.PatientId && currentUser.UserId == x.DoctorId, ct))
+        var patient = await db.Patients
+            .AsNoTracking()
+            .Where(x => x.Id == request.PatientId && x.DoctorId == currentUser.UserId)
+            .Select(x => new { x.UserId })
+            .FirstOrDefaultAsync(ct);
+
+        if (patient is null)
             throw new MarketNotFoundException($"Pacijent sa Id-om {request.PatientId} ne postoji.");
 
         // Nalaz nije obavezan, ali ako je poslan mora pripadati tom pacijentu
@@ -80,6 +87,19 @@ public sealed class CreateTherapyCommandHandler(IAppDbContext db, IAppCurrentUse
             }).ToList(),
         };
         db.Therapies.Add(therapy);
+
+        // Pacijent bez naloga nema kome stići obavijest
+        if (patient.UserId is not null)
+        {
+            db.Notifications.Add(new NotificationEntity
+            {
+                UserId = patient.UserId.Value,
+                Type = NotificationType.TherapyPrescribed,
+                Subject = therapy.Diagnosis
+            });
+        }
+
+        // Terapija i obavijest idu u istoj transakciji: snimi se oboje ili ništa
         await db.SaveChangesAsync(ct);
 
         return therapy.Id;

@@ -1,0 +1,62 @@
+<div class="container">
+    <div class="header-card">
+        <div class="title-section">
+            <div class="title-icon"><mat-icon>notifications</mat-icon></div>
+            <div>
+                <h1>{{ 'NOTIFICATIONS.TITLE' | translate }}</h1>
+                <p class="subtitle">{{ 'NOTIFICATIONS.SUBTITLE' | translate }}</p>
+            </div>
+        </div>
+        <div class="actions">
+            <mat-button-toggle-group hideSingleSelectionIndicator [value]="request.unreadOnly"
+                [attr.aria-label]="'NOTIFICATIONS.FILTER' | translate" (change)="onFilterChange($event.value)">
+                <mat-button-toggle [value]="false">{{ 'NOTIFICATIONS.ALL' | translate }}</mat-button-toggle>
+                <mat-button-toggle [value]="true">{{ 'NOTIFICATIONS.UNREAD' | translate }}</mat-button-toggle>
+            </mat-button-toggle-group>
+            <button mat-stroked-button color="primary" type="button" [disabled]="unreadCount() === 0"
+                (click)="markAllAsRead()">
+                <mat-icon>done_all</mat-icon>
+                {{ 'NOTIFICATIONS.MARK_ALL' | translate }}
+            </button>
+        </div>
+    </div>
+
+    @if (errorMessage) {
+    <div class="card state">
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+            <mat-icon>refresh</mat-icon>
+            {{ 'COMMON.RETRY' | translate }}
+        </button>
+    </div>
+    } @else {
+    <div class="notifications" [class.loading]="isLoading">
+        @for (notification of items; track notification.id) {
+        @let type = types[notification.type];
+        <button type="button" class="card notification" [class.unread]="!notification.isRead"
+            (click)="open(notification)">
+            <mat-icon [class]="type.color">{{ type.icon }}</mat-icon>
+            <span class="content">
+                <span class="text">
+                    {{ 'NOTIFICATIONS.TYPES.' + notification.type | translate: { subject: notification.subject } }}
+                </span>
+                <span class="secondary">{{ notification.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</span>
+            </span>
+            @if (!notification.isRead) {
+            <span class="label warning">{{ 'NOTIFICATIONS.NEW' | translate }}</span>
+            }
+        </button>
+        } @empty {
+        <div class="card state">
+            <p>{{ (isLoading ? 'COMMON.LOADING' : request.unreadOnly ? 'NOTIFICATIONS.NO_UNREAD' : 'NOTIFICATIONS.NO_DATA') | translate }}</p>
+        </div>
+        }
+    </div>
+
+    @if (items.length > 0) {
+    <div class="card paginator">
+        <app-fit-paginator-bar [vm]="this" />
+    </div>
+    }
+    }
+</div>

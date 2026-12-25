@@ -1,6 +1,7 @@
 ﻿using Market.Application.Modules.Therapies;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
+using Market.Domain.Entities.Notifications;
 using Market.Domain.Entities.Patients;
 using Market.Domain.Entities.Therapies;
 
@@ -26,6 +27,7 @@ public static class DynamicDataSeeder
         await SeedStockBatchesAsync(context);
         await SeedTherapyRequestsAsync(context);
         await SeedTherapiesAsync(context);
+        await SeedNotificationsAsync(context);
         await SeedExchangeRatesAsync(context);
     }
 
@@ -548,6 +550,66 @@ public static class DynamicDataSeeder
         await context.SaveChangesAsync();
 
         Console.WriteLine("✅ Dynamic seed: 1 therapy added.");
+    }
+
+    /// <summary>
+    /// Kreira demo obavijesti za Selmu (patient1) iz njenih obrađenih zahtjeva i terapija.
+    /// Prihvaćeni zahtjevi su već pročitani, a odbijeni i terapije nisu, pa se vide oba stanja.
+    /// </summary>
+    private static async Task SeedNotificationsAsync(DatabaseContext context)
+    {
+        if (await context.Notifications.AnyAsync())
+            return;
+
+        var patient = await context.Patients.FirstOrDefaultAsync(p =>
+            p.User != null && p.User.Email == "patient1@eapoteka.local");
+
+        if (patient?.UserId is null)
+            return;
+
+        var requests = await context.TherapyRequests
+            .Include(r => r.Medicine)
+            .Where(r => r.PatientId == patient.Id && r.Status != TherapyRequestStatus.Pending)
+            .OrderBy(r => r.Id)
+            .ToListAsync();
+
+        var therapies = await context.Therapies
+            .Where(t => t.PatientId == patient.Id)
+            .OrderBy(t => t.Id)
+            .ToListAsync();
+
+        var notifications = new List<NotificationEntity>();
+
+        foreach (var request in requests)
+        {
+            var approved = request.Status == TherapyRequestStatus.Approved;
+            Add(approved ? NotificationType.TherapyRequestApproved : NotificationType.TherapyRequestRejected,
+                request.Medicine.Name, isRead: approved);
+        }
+
+        foreach (var therapy in therapies)
+            Add(NotificationType.TherapyPrescribed, therapy.Diagnosis, isRead: false);
+
+        if (notifications.Count == 0)
+            return;
+
+        // Jedna po jedna: CreatedAtUtc se upisuje pri snimanju, a lista se sortira po njemu
+        foreach (var notification in notifications)
+        {
+            context.Notifications.Add(notification);
+            await context.SaveChangesAsync();
+        }
+
+        Console.WriteLine($"✅ Dynamic seed: {notifications.Count} notifications added.");
+
+        void Add(NotificationType type, string subject, bool isRead) => notifications.Add(new NotificationEntity
+        {
+            UserId = patient.UserId.Value,
+            Type = type,
+            Subject = subject,
+            IsRead = isRead,
+            CreatedAtUtc = DateTime.UtcNow
+        });
     }
 
     private static StockBatchEntity CreateBatch(

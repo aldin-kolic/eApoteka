@@ -13,6 +13,14 @@
 
     <app-currency-selector />
 
+    @if (currentUser.isPatient()) {
+      <a mat-icon-button routerLink="/client/notifications" routerLinkActive="active"
+        [attr.aria-label]="'PUBLIC.NAV.NOTIFICATIONS' | translate: { count: unreadCount() }">
+        <mat-icon aria-hidden="false"
+          [matBadge]="unreadCount() > 99 ? '99+' : unreadCount()" [matBadgeHidden]="unreadCount() === 0">notifications</mat-icon>
+      </a>
+    }
+
     @if (currentUser.isAuthenticated()) {
       <button mat-flat-button class="nav-button" type="button" [matMenuTriggerFor]="accountMenu">
         <mat-icon>account_circle</mat-icon>

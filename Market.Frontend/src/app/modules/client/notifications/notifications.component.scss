@@ -1,0 +1,99 @@
+// Isti izgled stranice kao "Moje terapije" (kartice umjesto tabele)
+@use '../../admin/admin-page';
+@use '../../pharmacist/labels';
+
+.container {
+  @include admin-page.container(900px);
+  // pozadinu vec daje ClientLayoutComponent
+  min-height: 0;
+  background: none;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.card {
+  @include admin-page.card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.notifications {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+.notification {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 20px;
+  color: admin-page.$text-primary;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: admin-page.$primary-lighter;
+  }
+
+  &:focus-visible {
+    outline: 2px solid admin-page.$primary-color;
+    outline-offset: 2px;
+  }
+
+  &.unread {
+    // 3px deblji rub od ostalih kartica, pa toliko manji razmak: tekst ostaje poravnat
+    padding-left: 17px;
+    border-left: 4px solid admin-page.$primary-color;
+
+    .text {
+      font-weight: 600;
+    }
+  }
+
+  mat-icon {
+    flex-shrink: 0;
+
+    &.success {
+      color: #2e7d32;
+    }
+
+    &.danger {
+      color: #c62828;
+    }
+
+    &.info {
+      color: admin-page.$primary-color;
+    }
+  }
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  color: admin-page.$text-secondary;
+  font-size: 13px;
+}
+
+.paginator {
+  margin-top: 16px;
+  overflow: hidden;
+}

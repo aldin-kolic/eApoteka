@@ -6,6 +6,7 @@ import { MyProfileComponent } from '../account/my-profile/my-profile.component';
 import { TherapyRequestsListComponent } from './therapy-requests/therapy-requests-list/therapy-requests-list.component';
 import { TherapyRequestCreateComponent } from './therapy-requests/therapy-request-create/therapy-request-create.component';
 import { MyTherapiesComponent } from './my-therapies/my-therapies.component';
+import { NotificationsComponent } from './notifications/notifications.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
 
 // Rute ispod /client (guard u app-routing-module.ts: bilo koji prijavljeni korisnik)
@@ -31,6 +32,12 @@ const routes: Routes = [
       {
         path: 'therapies',
         component: MyTherapiesComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requirePatient: true })
+      },
+      {
+        path: 'notifications',
+        component: NotificationsComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requirePatient: true })
       },

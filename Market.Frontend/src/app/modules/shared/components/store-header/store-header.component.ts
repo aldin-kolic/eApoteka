@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CurrentUserService } from '../../../../core/services/auth/current-user.service';
+import { UnreadNotificationsService } from '../../services/unread-notifications.service';
 
 /**
  * Zaglavlje prodavnice: logo, pretraga, konvertor, korpa (badge), valuta, nalog.
@@ -13,4 +14,5 @@ import { CurrentUserService } from '../../../../core/services/auth/current-user.
 })
 export class StoreHeaderComponent {
   protected currentUser = inject(CurrentUserService);
+  protected unreadCount = inject(UnreadNotificationsService).count;
 }
