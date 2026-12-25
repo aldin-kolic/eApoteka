@@ -1,0 +1,66 @@
+<div class="container">
+    <div class="header-card">
+        <div class="title-section">
+            <div class="title-icon"><mat-icon>medication</mat-icon></div>
+            <div>
+                <h1>{{ 'THERAPIES.MY.TITLE' | translate }}</h1>
+                <p class="subtitle">{{ 'THERAPIES.MY.SUBTITLE' | translate }}</p>
+            </div>
+        </div>
+    </div>
+
+    @if (errorMessage) {
+    <div class="card state">
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+            <mat-icon>refresh</mat-icon>
+            {{ 'COMMON.RETRY' | translate }}
+        </button>
+    </div>
+    } @else {
+    <div class="therapies" [class.loading]="isLoading">
+        @for (therapy of items; track therapy.id) {
+        @let status = statusOf(therapy);
+        <article class="card therapy">
+            <div class="therapy-header">
+                <div>
+                    <h2><span class="code">{{ therapy.diagnosisCode }}</span> {{ therapy.diagnosis }}</h2>
+                    <p class="secondary">
+                        {{ therapy.startDate | date: 'dd.MM.yyyy' }} - {{ therapy.endDate | date: 'dd.MM.yyyy' }}
+                    </p>
+                    <p class="secondary">{{ 'THERAPIES.MY.DOCTOR' | translate: { name: therapy.doctorName } }}</p>
+                </div>
+                <span class="label" [class]="statusClasses[status]">
+                    {{ 'THERAPIES.LIST.STATUSES.' + status | translate }}
+                </span>
+            </div>
+
+            <ul class="medicines">
+                @for (item of therapy.items; track item.medicineId) {
+                <li>
+                    {{ item.medicineName }} ({{ item.medicineForm }}): <strong class="nowrap">{{ item.dosage }}</strong>
+                    @if (item.isDosedInUnits) { {{ 'THERAPIES.UNITS' | translate }} }
+                    <p class="secondary">
+                        {{ 'THERAPIES.MY.BOXES_REMAINING' | translate: { remaining: item.boxesRemaining, total: item.boxesNeeded, size: item.packageSize } }}
+                    </p>
+                    @if (item.instructions) {
+                    <p class="secondary">{{ item.instructions }}</p>
+                    }
+                </li>
+                }
+            </ul>
+        </article>
+        } @empty {
+        <div class="card state">
+            <p>{{ (isLoading ? 'COMMON.LOADING' : 'THERAPIES.MY.NO_DATA') | translate }}</p>
+        </div>
+        }
+    </div>
+
+    @if (items.length > 0) {
+    <div class="card paginator">
+        <app-fit-paginator-bar [vm]="this" />
+    </div>
+    }
+    }
+</div>

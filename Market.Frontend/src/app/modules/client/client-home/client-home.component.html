@@ -14,6 +14,10 @@
 
     <mat-card-actions align="end">
       @if (isPatient()) {
+        <a mat-flat-button color="primary" routerLink="/client/therapies">
+          <mat-icon>medication</mat-icon>
+          {{ 'PUBLIC.NAV.MY_THERAPIES' | translate }}
+        </a>
         <a mat-flat-button color="primary" routerLink="/client/therapy-requests">
           <mat-icon>assignment</mat-icon>
           {{ 'PUBLIC.NAV.MY_THERAPY_REQUESTS' | translate }}

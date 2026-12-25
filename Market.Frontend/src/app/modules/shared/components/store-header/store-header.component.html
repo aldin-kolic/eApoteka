@@ -26,6 +26,10 @@
           <span>{{ 'PUBLIC.NAV.MY_PROFILE' | translate }}</span>
         </a>
         @if (currentUser.isPatient()) {
+          <a mat-menu-item routerLink="/client/therapies">
+            <mat-icon>medication</mat-icon>
+            <span>{{ 'PUBLIC.NAV.MY_THERAPIES' | translate }}</span>
+          </a>
           <a mat-menu-item routerLink="/client/therapy-requests">
             <mat-icon>assignment</mat-icon>
             <span>{{ 'PUBLIC.NAV.MY_THERAPY_REQUESTS' | translate }}</span>

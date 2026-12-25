@@ -6,6 +6,8 @@ import { buildHttpParams } from '../../core/models/build-http-params';
 import { CreatedResponse } from '../../core/models/created-response';
 import {
   CreateTherapyCommand,
+  ListMyTherapiesRequest,
+  ListMyTherapiesResponse,
   ListTherapiesRequest,
   ListTherapiesResponse
 } from './therapies-api.model';
@@ -19,6 +21,11 @@ export class TherapiesApiService {
     list(patientId: number, request?: ListTherapiesRequest): Observable<ListTherapiesResponse> {
         const params = request ? buildHttpParams(request) : undefined;
         return this.http.get<ListTherapiesResponse>(`${environment.apiUrl}/Patients/${patientId}/Therapies`, { params });
+    }
+
+    listMy(request?: ListMyTherapiesRequest): Observable<ListMyTherapiesResponse> {
+        const params = request ? buildHttpParams(request) : undefined;
+        return this.http.get<ListMyTherapiesResponse>(`${environment.apiUrl}/Therapies/my`, { params });
     }
 
     create(payload: CreateTherapyCommand): Observable<CreatedResponse> {

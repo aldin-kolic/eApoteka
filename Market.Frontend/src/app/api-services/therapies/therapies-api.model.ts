@@ -33,6 +33,24 @@ export interface ListTherapiesQueryDto {
 
 export type ListTherapiesResponse = PageResult<ListTherapiesQueryDto>;
 
+/** Terapije prijavljenog pacijenta (uvijek najnovija prva) - samo paging. */
+export class ListMyTherapiesRequest extends BasePagedQuery {
+}
+
+export interface ListMyTherapiesQueryItemDto extends ListTherapiesQueryItemDto {
+    /** Koliko kutija pacijent još može podići. */
+    boxesRemaining: number;
+}
+
+export interface ListMyTherapiesQueryDto extends Omit<ListTherapiesQueryDto, 'items'> {
+    doctorName: string;
+    /** Tekst koji se crta kao QR kod. */
+    qrCode: string;
+    items: ListMyTherapiesQueryItemDto[];
+}
+
+export type ListMyTherapiesResponse = PageResult<ListMyTherapiesQueryDto>;
+
 export interface CreateTherapyItemDto {
     medicineId: number;
     dosage: string;
