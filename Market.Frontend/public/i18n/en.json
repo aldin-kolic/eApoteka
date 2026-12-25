@@ -106,6 +106,7 @@
       "PHARMACIST_PANEL": "Pharmacist panel",
       "MY_THERAPIES": "My therapies",
       "MY_THERAPY_REQUESTS": "My requests",
+      "NOTIFICATIONS": "Notifications (unread: {{count}})",
       "LOGOUT": "Log out"
     }
   },
@@ -823,6 +824,22 @@
       "SUBMIT": "Prescribe therapy",
       "CREATED": "Therapy has been prescribed.",
       "REQUEST_NOT_AVAILABLE": "The request is not approved or its therapy has already been prescribed."
+    }
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "SUBTITLE": "Your doctor's replies and prescribed therapies",
+    "FILTER": "Notification filter",
+    "ALL": "All",
+    "UNREAD": "Unread",
+    "MARK_ALL": "Mark all as read",
+    "NEW": "New",
+    "NO_DATA": "You have no notifications",
+    "NO_UNREAD": "You have no unread notifications",
+    "TYPES": {
+      "TherapyRequestApproved": "Your doctor approved your request for {{subject}}.",
+      "TherapyRequestRejected": "Your doctor rejected your request for {{subject}}.",
+      "TherapyPrescribed": "You have been prescribed a new therapy: {{subject}}."
     }
   },
   "COMMON": {

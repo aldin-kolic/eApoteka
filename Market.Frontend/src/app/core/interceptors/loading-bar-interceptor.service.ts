@@ -57,6 +57,7 @@ function shouldSkipLoadingBar(url: string): boolean {
   const skipPatterns = [
     // Polling endpoints
     '/notifications/poll',
+    '/Notifications/unread-count',
     '/messages/poll',
 
     // Health checks
