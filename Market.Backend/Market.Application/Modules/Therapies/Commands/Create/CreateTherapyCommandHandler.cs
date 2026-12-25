@@ -69,6 +69,7 @@ public sealed class CreateTherapyCommandHandler(IAppDbContext db, IAppCurrentUse
             Diagnosis = request.Diagnosis.Trim(),
             StartDate = request.StartDate,
             DurationDays = request.DurationDays,
+            QrCode = Guid.NewGuid(),
             Items = request.Items.Select(l => new TherapyItemEntity
             {
                 MedicineId = l.MedicineId,

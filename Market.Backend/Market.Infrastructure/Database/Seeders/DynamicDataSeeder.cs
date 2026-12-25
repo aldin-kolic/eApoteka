@@ -531,6 +531,7 @@ public static class DynamicDataSeeder
             Diagnosis = finding.Diagnosis,
             StartDate = DateOnly.FromDateTime(DateTime.UtcNow),
             DurationDays = TherapyEntity.Constraints.MaxDurationDays,
+            QrCode = Guid.NewGuid(),
             CreatedAtUtc = DateTime.UtcNow,
             Items =
             {

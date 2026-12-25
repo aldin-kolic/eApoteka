@@ -30,6 +30,12 @@ public sealed class TherapyEntity : BaseEntity
     public DateOnly StartDate { get; set; }
     public int DurationDays { get; set; }
 
+    /// <summary>
+    /// Slučajan kod koji pacijent pokazuje u apoteci kao QR. Nije Id (može se pogađati)
+    /// ni JMBG ili dijagnoza (QR može pročitati svako ko ga vidi).
+    /// </summary>
+    public Guid QrCode { get; set; }
+
     public ICollection<TherapyItemEntity> Items { get; set; } = new List<TherapyItemEntity>();
 
     public static class Constraints

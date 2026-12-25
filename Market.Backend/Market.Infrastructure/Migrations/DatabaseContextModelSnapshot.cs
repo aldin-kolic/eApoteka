@@ -742,6 +742,9 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("QrCode")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int?>("SpecialistFindingId")
                         .HasColumnType("int");
 
@@ -756,6 +759,9 @@ namespace Market.Infrastructure.Migrations
                     b.HasIndex("DoctorId");
 
                     b.HasIndex("PatientId");
+
+                    b.HasIndex("QrCode")
+                        .IsUnique();
 
                     b.HasIndex("SpecialistFindingId");
 

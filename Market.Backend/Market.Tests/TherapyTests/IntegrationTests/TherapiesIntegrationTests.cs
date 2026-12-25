@@ -305,6 +305,7 @@ public class TherapiesIntegrationTests(CustomWebApplicationFactory<Program> fact
                     Diagnosis = "Hipertenzija",
                     StartDate = Today.AddDays(start),
                     DurationDays = days,
+                    QrCode = Guid.NewGuid(),
                     Items = { new TherapyItemEntity { MedicineId = medicineId, Dosage = "1-0-0" } }
                 });
             }
