@@ -593,8 +593,12 @@ public static class DynamicDataSeeder
         if (notifications.Count == 0)
             return;
 
-        context.Notifications.AddRange(notifications);
-        await context.SaveChangesAsync();
+        // Jedna po jedna: CreatedAtUtc se upisuje pri snimanju, a lista se sortira po njemu
+        foreach (var notification in notifications)
+        {
+            context.Notifications.Add(notification);
+            await context.SaveChangesAsync();
+        }
 
         Console.WriteLine($"✅ Dynamic seed: {notifications.Count} notifications added.");
 
