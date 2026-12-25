@@ -177,11 +177,17 @@ Table Refund {
 }
 
 // ===== Ostalo =====
+Enum NotificationType {
+  TherapyRequestApproved
+  TherapyRequestRejected
+  TherapyPrescribed
+}
+
 Table Notification {
   Id int [pk]
   UserId int [ref: > User.Id]
-  Title nvarchar
-  Message nvarchar
+  Type NotificationType [note: 'u bazi int, u JSON-u tekst; tekst obavijesti sklapa frontend']
+  Subject nvarchar(200) [note: 'naziv lijeka ili dijagnoza']
   IsRead bit
 }
 

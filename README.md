@@ -76,10 +76,11 @@ Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` 
 - **190 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
 - **6 zahtjeva za terapiju** za naloge `patient1..3`: na čekanju, prihvaćeni i odbijeni s razlogom. Selma (`patient1`) ima sva tri statusa.
 - **1 terapija** (Selma, Glucophage 1-0-1, 90 dana), propisana iz njenog prihvaćenog zahtjeva. Harisov prihvaćen zahtjev (Amlopin) je bez terapije, pa se na njemu može isprobati propisivanje.
+- **3 obavijesti** za Selmu: jedna pročitana (prihvaćen zahtjev) i dvije nepročitane (odbijen zahtjev, propisana terapija).
 
 Datumi (nalazi, rokovi serija, terapije) su relativni u odnosu na dan pokretanja, pa podaci ne zastarijevaju. Seeder ne radi u Production (nalozi s poznatim lozinkama).
 
-Korisnici, pacijenti, nalazi, serije, zahtjevi i terapije se seed-aju samo ako je odgovarajuća tabela prazna, a lijekovi se dodaju po nazivu (ručno uneseni lijekovi ostaju). Za potpuno svježe demo podatke obrišite bazu i ponovo pokrenite backend:
+Korisnici, pacijenti, nalazi, serije, zahtjevi, terapije i obavijesti se seed-aju samo ako je odgovarajuća tabela prazna, a lijekovi se dodaju po nazivu (ručno uneseni lijekovi ostaju). Za potpuno svježe demo podatke obrišite bazu i ponovo pokrenite backend:
 
 ```bash
 cd Market.Backend
@@ -103,6 +104,7 @@ dotnet run --project Market.API
 | Propisivanje terapije (wizard u 5 koraka) | `/doctor/therapies/new` | `POST /Therapies` | doktor |
 | Terapije pacijenta (kartica u kartonu, paging) | `/doctor/patients/:id` | `/Patients/{patientId}/Therapies` | doktor |
 | Moje terapije (kartice, paging, QR kod) | `/client/therapies` | `/Therapies/my` | pacijent |
+| Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
 ### Upravljanje korisnicima
@@ -219,6 +221,17 @@ dotnet run --project Market.API
 - U QR kodu je samo **slučajan kod** (`Therapy.QrCode`, GUID), koji server dodijeli pri propisivanju. Nije Id, jer se on može pogađati, a nema ni JMBG-a ni dijagnoze, jer QR može pročitati svako ko ga vidi.
 - Kod je jedinstven i u bazi (indeks). Migracija postojećim terapijama prvo upiše različite kodove, pa tek onda napravi indeks.
 - Backend šalje samo tekst koda, a sliku crta frontend (`angularx-qrcode`; verzija 21 zbog Angulara 21).
+
+### Obavijesti
+
+- Pacijent dobije obavijest kad doktor **prihvati** ili **odbije** njegov zahtjev i kad mu **propiše terapiju**. Pacijent bez naloga je ne dobije, a doktorova akcija svejedno prolazi.
+- Obavijest se snima u istom `SaveChanges` kao i akcija: snimi se oboje ili ništa.
+- U bazi su samo vrsta (`Type`) i naziv lijeka ili dijagnoza (`Subject`). Tekst sklapa frontend iz prevoda, pa i stare obavijesti prate izabrani jezik.
+- Endpointi rade za svakog prijavljenog, ali uvijek **samo za njegove** obavijesti (korisnik iz tokena); tuđa se ponaša kao nepostojeća (404):
+  - `GET /Notifications` (najnovija prva, paging, `UnreadOnly`) i `GET /Notifications/unread-count`
+  - `PUT /Notifications/{id}/read` i `PUT /Notifications/read-all`
+- **Zvonce u zaglavlju** vidi samo pacijent. Broj se osvježava pri učitavanju, poslije označavanja i svakih 60 s (bez SignalR-a), a odjava zaustavlja osvježavanje.
+- Klik na obavijest je označi kao pročitanu i otvori zahtjeve ili terapije.
 
 ## Dijagrami
 
