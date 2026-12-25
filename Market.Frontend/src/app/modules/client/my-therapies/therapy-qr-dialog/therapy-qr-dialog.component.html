@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>{{ 'THERAPIES.MY.QR_TITLE' | translate }}</h2>
+
+<!-- bez dijagnoze i lijekova: ekran vide i drugi ljudi u redu -->
+<mat-dialog-content>
+    <qrcode [qrdata]="therapy.qrCode" [width]="280" [margin]="4" errorCorrectionLevel="M"
+        [ariaLabel]="'THERAPIES.MY.QR_TITLE' | translate" />
+    <p class="period">{{ therapy.startDate | date: 'dd.MM.yyyy' }} - {{ therapy.endDate | date: 'dd.MM.yyyy' }}</p>
+    <p>{{ 'THERAPIES.MY.QR_HINT' | translate }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ 'DIALOGS.BUTTONS.CLOSE' | translate }}</button>
+</mat-dialog-actions>

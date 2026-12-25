@@ -104,6 +104,7 @@
       "ADMIN_PANEL": "Admin panel",
       "DOCTOR_PANEL": "Doktorski panel",
       "PHARMACIST_PANEL": "Farmaceutski panel",
+      "MY_THERAPIES": "Moje terapije",
       "MY_THERAPY_REQUESTS": "Moji zahtjevi",
       "LOGOUT": "Odjava"
     }
@@ -766,6 +767,16 @@
   "THERAPIES": {
     "PRESCRIBE": "Propiši terapiju",
     "UNITS": "j.",
+    "MY": {
+      "TITLE": "Moje terapije",
+      "SUBTITLE": "Terapije koje Vam je propisao doktor",
+      "NO_DATA": "Nemate propisanih terapija",
+      "DOCTOR": "Doktor: {{name}}",
+      "BOXES_REMAINING": "Preostalo kutija: {{remaining}} od {{total}} (u kutiji {{size}} kom.)",
+      "SHOW_QR": "Prikaži QR",
+      "QR_TITLE": "QR kod terapije",
+      "QR_HINT": "Pokažite ovaj kod farmaceutu u apoteci."
+    },
     "LIST": {
       "TITLE": "Terapije",
       "NO_DATA": "Pacijent nema propisanih terapija",

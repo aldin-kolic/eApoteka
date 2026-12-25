@@ -103,7 +103,7 @@ Table Therapy {
   Diagnosis nvarchar(200)
   StartDate date
   DurationDays int [note: '1-90; zadnji dan = StartDate + DurationDays - 1']
-  QrCode nvarchar [unique, note: 'plan: #14']
+  QrCode uniqueidentifier [unique, note: 'slučajan kod koji pacijent pokazuje u apoteci']
 }
 
 Table TherapyItem {

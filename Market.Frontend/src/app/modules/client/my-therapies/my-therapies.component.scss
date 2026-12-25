@@ -1,0 +1,89 @@
+// Isti izgled stranice kao "Moji zahtjevi", ali kartice umjesto tabele (pacijent je cesto na telefonu)
+@use '../../admin/admin-page';
+@use '../../pharmacist/labels';
+
+.container {
+  @include admin-page.container(900px);
+  // pozadinu vec daje ClientLayoutComponent
+  min-height: 0;
+  background: none;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.card {
+  @include admin-page.card;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.therapies {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+.therapy {
+  padding: 20px 24px;
+}
+
+.therapy-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 600;
+    color: admin-page.$text-primary;
+    overflow-wrap: anywhere;
+  }
+}
+
+.code {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: admin-page.$primary-lighter;
+  color: admin-page.$primary-dark;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.secondary {
+  margin: 2px 0 0;
+  color: admin-page.$text-secondary;
+  overflow-wrap: anywhere;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.medicines {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 12px 0;
+    border-top: 1px solid admin-page.$border-color;
+  }
+}
+
+.paginator {
+  margin-top: 16px;
+  overflow: hidden;
+}

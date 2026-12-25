@@ -1,14 +1,22 @@
 using Market.Application.Modules.Therapies.Commands.Create;
 using Market.Application.Modules.Therapies.Queries.List;
+using Market.Application.Modules.Therapies.Queries.ListMy;
 using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
 
 [ApiController]
-[Authorize(Policy = PolicyNames.Doctor)]
 public class TherapiesController(ISender sender) : ControllerBase
 {
+    [HttpGet("Therapies/my")]
+    [Authorize(Policy = PolicyNames.Patient)]
+    public async Task<PageResult<ListMyTherapiesQueryDto>> ListMy([FromQuery] ListMyTherapiesQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
+    }
+
     [HttpGet("Patients/{patientId:int}/Therapies")]
+    [Authorize(Policy = PolicyNames.Doctor)]
     public async Task<PageResult<ListTherapiesQueryDto>> List(int patientId, [FromQuery] ListTherapiesQuery query, CancellationToken ct)
     {
         // PatientId uvijek iz rute (pregazi eventualni ?patientId= iz query stringa)
@@ -17,6 +25,7 @@ public class TherapiesController(ISender sender) : ControllerBase
     }
 
     [HttpPost("Therapies")]
+    [Authorize(Policy = PolicyNames.Doctor)]
     public async Task<ActionResult<int>> Create(CreateTherapyCommand command, CancellationToken ct)
     {
         int id = await sender.Send(command, ct);

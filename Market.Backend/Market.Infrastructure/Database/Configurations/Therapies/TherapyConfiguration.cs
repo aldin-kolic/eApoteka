@@ -24,6 +24,11 @@ public sealed class TherapyConfiguration : IEntityTypeConfiguration<TherapyEntit
             .IsUnique()
             .HasFilter("[TherapyRequestId] IS NOT NULL AND [IsDeleted] = 0");
 
+        // Bez filtera na IsDeleted: ni kod obrisane terapije se ne smije ponoviti
+        builder
+            .HasIndex(x => x.QrCode)
+            .IsUnique();
+
         builder
             .HasOne(x => x.Patient)
             .WithMany()

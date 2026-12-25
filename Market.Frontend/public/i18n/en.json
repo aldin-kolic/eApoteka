@@ -104,6 +104,7 @@
       "ADMIN_PANEL": "Admin panel",
       "DOCTOR_PANEL": "Doctor panel",
       "PHARMACIST_PANEL": "Pharmacist panel",
+      "MY_THERAPIES": "My therapies",
       "MY_THERAPY_REQUESTS": "My requests",
       "LOGOUT": "Log out"
     }
@@ -766,6 +767,16 @@
   "THERAPIES": {
     "PRESCRIBE": "Prescribe therapy",
     "UNITS": "IU",
+    "MY": {
+      "TITLE": "My therapies",
+      "SUBTITLE": "Therapies prescribed by your doctor",
+      "NO_DATA": "You have no prescribed therapies",
+      "DOCTOR": "Doctor: {{name}}",
+      "BOXES_REMAINING": "Boxes remaining: {{remaining}} of {{total}} ({{size}} pcs per box)",
+      "SHOW_QR": "Show QR",
+      "QR_TITLE": "Therapy QR code",
+      "QR_HINT": "Show this code to the pharmacist."
+    },
     "LIST": {
       "TITLE": "Therapies",
       "NO_DATA": "The patient has no prescribed therapies",

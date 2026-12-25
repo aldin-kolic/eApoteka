@@ -100,7 +100,7 @@ classDiagram
         +string Diagnosis
         +DateOnly StartDate
         +int DurationDays
-        +string QrCode
+        +Guid QrCode
         +List~TherapyItem~ Items
     }
 
@@ -219,7 +219,7 @@ classDiagram
         <<static>>
         +Calculate(string dosage, int durationDays, int packageSize, int? unitsPerPiece)$ int
     }
-    note for Therapy "QrCode dolazi u #14"
+    note for Therapy "QrCode je slučajan kod, bez podataka o pacijentu"
 
     class TherapyRequestStatus {
         <<enumeration>>

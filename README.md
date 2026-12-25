@@ -102,6 +102,7 @@ dotnet run --project Market.API
 | Obrada zahtjeva (lista, filter po statusu, paging, detalji s nalazima, prihvati / odbij) | `/doctor/therapy-requests` | `/TherapyRequests` | doktor |
 | Propisivanje terapije (wizard u 5 koraka) | `/doctor/therapies/new` | `POST /Therapies` | doktor |
 | Terapije pacijenta (kartica u kartonu, paging) | `/doctor/patients/:id` | `/Patients/{patientId}/Therapies` | doktor |
+| Moje terapije (kartice, paging, QR kod) | `/client/therapies` | `/Therapies/my` | pacijent |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
 ### Upravljanje korisnicima
@@ -209,6 +210,15 @@ dotnet run --project Market.API
 - Inzulin: prvo se iz jedinica izračuna broj penova, pa iz penova broj kutija, oba puta naviše. Primjer: `10-0-10` × 30 dana = 600 j. = 2 pena, a kutija ima 5 penova → **1 kutija**. Kutija se ne otvara, pa se uvijek izdaje cijela.
 - Računa se na serveru i snima uz stavku (`BoxesNeeded`), pa kasnija izmjena pakovanja u šifarniku ne mijenja već propisanu terapiju.
 - Pojednostavljenje: ne računaju se jedinice za provjeru pena prije uboda ni rok upotrebe otvorenog pena.
+
+### Moje terapije i QR kod
+
+- **Moje terapije** (`/client/therapies`, `GET /Therapies/my`): pacijent vidi **samo svoje** terapije, od najnovije, s pagingom: status, period, doktor, lijekovi, doziranje i preostale kutije. Pacijent se uzima iz tokena, ostale uloge → 403, a nalog bez kartona dobija praznu listu.
+- **Preostale kutije** (`BoxesRemaining`) su zasad jednake propisanim, jer izdavanje lijekova dolazi u #18.
+- **QR kod** pacijent pokazuje u apoteci (dugme „Prikaži QR”). Ima ga aktivna terapija i ona koja još nije počela, a završena ne.
+- U QR kodu je samo **slučajan kod** (`Therapy.QrCode`, GUID), koji server dodijeli pri propisivanju. Nije Id, jer se on može pogađati, a nema ni JMBG-a ni dijagnoze, jer QR može pročitati svako ko ga vidi.
+- Kod je jedinstven i u bazi (indeks). Migracija postojećim terapijama prvo upiše različite kodove, pa tek onda napravi indeks.
+- Backend šalje samo tekst koda, a sliku crta frontend (`angularx-qrcode`; verzija 21 zbog Angulara 21).
 
 ## Dijagrami
 
