@@ -260,6 +260,8 @@
       "WORK": "LAGER",
       "STOCK": "Stanje lagera",
       "BATCHES": "Serije",
+      "PATIENTS": "PACIJENTI",
+      "DISPENSING": "Izdavanje",
       "ACCOUNT": "NALOG",
       "MY_PROFILE": "Moj profil",
       "LOGOUT": "Odjava"
@@ -828,6 +830,17 @@
       "REQUEST_NOT_AVAILABLE": "Zahtjev nije prihvaćen ili je terapija iz njega već propisana."
     }
   },
+  "DISPENSING": {
+    "TITLE": "Izdavanje",
+    "SUBTITLE": "Pronađite pacijenta po JMBG-u ili QR kodu terapije",
+    "CODE": "JMBG ili QR kod",
+    "CODE_HINT": "Upišite JMBG ili skenirajte kod skenerom",
+    "FIND": "Pronađi",
+    "START": "Unesite ili skenirajte kod da vidite propisanu terapiju.",
+    "NOT_FOUND": "Nema pacijenta ni terapije za uneseni kod.",
+    "NO_THERAPIES": "Pacijent nema aktivnih ni budućih terapija.",
+    "DATE_OF_BIRTH": "Datum rođenja: {{date}}"
+  },
   "NOTIFICATIONS": {
     "TITLE": "Obavijesti",
     "SUBTITLE": "Odgovori doktora i propisane terapije",
@@ -999,6 +1012,7 @@
     "DUPLICATE_PRODUCT": "Isti proizvod ne može biti u dvije stavke.",
     "FILE_TYPE": "Dozvoljeni formati: {{types}}",
     "JMBG": "JMBG nije ispravan (13 cifara, datum rođenja i kontrolna cifra)",
+    "THERAPY_CODE": "Unesite ispravan JMBG (13 cifara) ili QR kod terapije",
     "DOSAGE": "Doziranje mora biti u obliku 1-0-1 (tri cifre 0-9, bar jedna veća od 0)",
     "DOSAGE_IN_UNITS": "Doziranje mora biti u obliku 12-0-20 (jedinice 0-99, bar jedna veća od 0)",
     "FILE_SIZE": "Fajl je veći od {{max}} MB"

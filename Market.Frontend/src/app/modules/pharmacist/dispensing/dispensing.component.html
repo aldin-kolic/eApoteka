@@ -1,0 +1,86 @@
+<div class="container">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>medication</mat-icon></div>
+      <div>
+        <h1>{{ 'DISPENSING.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'DISPENSING.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="search-form">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+        <mat-label>{{ 'DISPENSING.CODE' | translate }}</mat-label>
+        <mat-icon matPrefix>qr_code_scanner</mat-icon>
+        <input #codeInput matInput formControlName="code" autocomplete="off" spellcheck="false" />
+        <mat-hint>{{ 'DISPENSING.CODE_HINT' | translate }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.code" /></mat-error>
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" class="find-button">
+        <mat-icon>search</mat-icon>
+        {{ 'DISPENSING.FIND' | translate }}
+      </button>
+    </form>
+  </section>
+
+  @if (result; as found) {
+    <section class="section-card patient">
+      <h2>{{ found.patient.firstName }} {{ found.patient.lastName }}</h2>
+      <p class="secondary">
+        {{ 'DISPENSING.DATE_OF_BIRTH' | translate: { date: (found.patient.dateOfBirth | date: 'dd.MM.yyyy') } }}
+      </p>
+    </section>
+
+    @for (therapy of found.therapies; track therapy.id) {
+      @let status = statusOf(therapy);
+      <article class="section-card therapy">
+        <div class="therapy-header">
+          <div>
+            <h2>{{ therapy.startDate | date: 'dd.MM.yyyy' }} - {{ therapy.endDate | date: 'dd.MM.yyyy' }}</h2>
+            <p class="secondary">{{ 'THERAPIES.MY.DOCTOR' | translate: { name: therapy.doctorName } }}</p>
+          </div>
+          <span class="label" [class]="statusClasses[status]">
+            {{ 'THERAPIES.LIST.STATUSES.' + status | translate }}
+          </span>
+        </div>
+
+        <ul class="medicines">
+          @for (item of therapy.items; track item.medicineId) {
+            <li>
+              {{ item.medicineName }} ({{ item.medicineForm }}): <strong class="nowrap">{{ item.dosage }}</strong>
+              @if (item.isDosedInUnits) { {{ 'THERAPIES.UNITS' | translate }} }
+              <p class="secondary">
+                {{ 'THERAPIES.MY.BOXES_REMAINING' | translate: { remaining: item.boxesRemaining, total: item.boxesNeeded, size: item.packageSize } }}
+              </p>
+              @if (item.instructions) {
+                <p class="secondary">{{ item.instructions }}</p>
+              }
+            </li>
+          }
+        </ul>
+      </article>
+    } @empty {
+      <div class="card state"><p>{{ 'DISPENSING.NO_THERAPIES' | translate }}</p></div>
+    }
+  } @else {
+    <div class="card state" role="status">
+      @if (isLoading) {
+        <p>{{ 'COMMON.LOADING' | translate }}</p>
+      } @else if (notFound) {
+        <mat-icon>person_off</mat-icon>
+        <p>{{ 'DISPENSING.NOT_FOUND' | translate }}</p>
+      } @else if (errorMessage) {
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button color="primary" type="button" (click)="onSubmit()">
+          <mat-icon>refresh</mat-icon>
+          {{ 'COMMON.RETRY' | translate }}
+        </button>
+      } @else {
+        <p>{{ 'DISPENSING.START' | translate }}</p>
+      }
+    </div>
+  }
+</div>

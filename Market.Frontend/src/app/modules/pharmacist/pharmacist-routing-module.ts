@@ -6,6 +6,7 @@ import { MyProfileComponent } from '../account/my-profile/my-profile.component';
 import { StockMedicinesComponent } from './stock/stock-medicines/stock-medicines.component';
 import { BatchesListComponent } from './batches/batches-list/batches-list.component';
 import { BatchCreateComponent } from './batches/batch-create/batch-create.component';
+import { DispensingComponent } from './dispensing/dispensing.component';
 
 const routes: Routes = [
   {
@@ -25,6 +26,11 @@ const routes: Routes = [
       {
         path: 'batches/new',
         component: BatchCreateComponent,
+      },
+      // IZDAVANJE (pronalazak pacijenta po JMBG-u ili QR kodu terapije)
+      {
+        path: 'dispensing',
+        component: DispensingComponent,
       },
       // MOJ PROFIL (ista stranica kao /client/profile, deklarisana u AccountModule)
       {
