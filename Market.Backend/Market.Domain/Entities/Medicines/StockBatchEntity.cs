@@ -11,6 +11,12 @@ public sealed class StockBatchEntity : BaseEntity
     public int QuantityReceived { get; set; }
     public int QuantityAvailable { get; set; }
 
+    /// <summary>
+    /// SQL Server je mijenja pri svakoj izmjeni reda. Ako dva farmaceuta izdaju iz iste serije u isto vrijeme,
+    /// drugi snima preko stare verzije i dobije grešku, umjesto da se ista kutija izda dva puta.
+    /// </summary>
+    public byte[] RowVersion { get; set; } = [];
+
     public static class Constraints
     {
         public const int BatchNumberMaxLength = 50;
