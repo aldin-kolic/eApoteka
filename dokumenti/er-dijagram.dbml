@@ -73,7 +73,8 @@ Table StockBatch {
   BatchNumber nvarchar(50)
   ExpiryDate date
   QuantityReceived int [note: 'primljeno (istorija, ne mijenja se)']
-  QuantityAvailable int [note: 'trenutno stanje; 0 <= Available <= Received']
+  QuantityAvailable int [note: 'trenutno stanje; 0 <= Available <= Received; umanjuje ga izdavanje (FEFO)']
+  RowVersion rowversion [note: 'dva izdavanja iste serije u isto vrijeme: drugo dobije 409']
 }
 
 // ===== Terapija =====
@@ -125,20 +126,18 @@ Table Dispensing {
   Id int [pk]
   PatientId int [ref: > Patient.Id]
   PharmacistId int [ref: > User.Id]
-  TherapyId int [null, ref: > Therapy.Id]
-  TotalFullPrice decimal(10,2)
-  TotalToPay decimal(10,2)
+  TherapyId int [null, ref: > Therapy.Id, note: 'null = izdati su samo lijekovi van liste']
   Status DispensingStatus
 }
 
 Table DispensingItem {
   Id int [pk]
-  DispensingId int [ref: > Dispensing.Id]
-  StockBatchId int [ref: > StockBatch.Id]
+  DispensingId int [ref: > Dispensing.Id, note: 'Cascade']
+  StockBatchId int [ref: > StockBatch.Id, note: 'jedna stavka = jedna serija']
   MedicineId int [ref: > Medicine.Id]
-  Quantity int
-  UnitPrice decimal(10,2)
-  PatientPays decimal(10,2)
+  TherapyItemId int [null, ref: > TherapyItem.Id, note: 'null = lijek van liste, na recept']
+  Quantity int [note: 'broj kutija']
+  PrescriptionConfirmed bit [note: 'farmaceut je vidio recept; obavezno za lijek van liste']
 }
 
 Table Currency {

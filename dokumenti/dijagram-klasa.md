@@ -73,6 +73,7 @@ classDiagram
         +DateOnly ExpiryDate
         +int QuantityReceived
         +int QuantityAvailable
+        +byte[] RowVersion
     }
 
     class TherapyRequest {
@@ -121,8 +122,6 @@ classDiagram
         +User Pharmacist
         +int? TherapyId
         +Therapy? Therapy
-        +decimal TotalFullPrice
-        +decimal TotalToPay
         +DispensingStatus Status
         +List~DispensingItem~ Items
         +List~Payment~ Payments
@@ -135,9 +134,10 @@ classDiagram
         +StockBatch StockBatch
         +int MedicineId
         +Medicine Medicine
+        +int? TherapyItemId
+        +TherapyItem? TherapyItem
         +int Quantity
-        +decimal UnitPrice
-        +decimal PatientPays
+        +bool PrescriptionConfirmed
     }
 
     class Payment {
@@ -219,6 +219,21 @@ classDiagram
         <<static>>
         +Calculate(string dosage, int durationDays, int packageSize, int? unitsPerPiece)$ int
     }
+
+    class PickupSchedule {
+        <<static>>
+        +int PeriodDays$
+        +AllowedBoxes(TherapyItem item, DateOnly startDate, int durationDays, IReadOnlyCollection~Pickup~ pickups, DateOnly today)$ int
+        +Upcoming(TherapyItem item, DateOnly startDate, int durationDays, IReadOnlyCollection~Pickup~ pickups, DateOnly today)$ IReadOnlyList~Pickup~
+    }
+    note for PickupSchedule "Podiže se samo za tekući mjesec (30 dana), propušteni propada"
+
+    class FefoAllocator {
+        <<static>>
+        +Allocate(IEnumerable~StockBatch~ batches, int quantity, DateOnly today)$ IReadOnlyList~FefoAllocation~
+    }
+    note for FefoAllocator "Prvo serija kojoj najprije ističe rok; null = nema dovoljno"
+
     note for Therapy "QrCode je slučajan kod, bez podataka o pacijentu"
 
     class TherapyRequestStatus {
@@ -257,11 +272,12 @@ classDiagram
     Therapy "1" *-- "*" TherapyItem
     Medicine "1" -- "*" TherapyItem
     Medicine "1" -- "*" StockBatch
-    Therapy "1" -- "*" Dispensing
+    Therapy "0..1" -- "*" Dispensing
     User "1" -- "*" Dispensing : farmaceut
     Dispensing "1" *-- "*" DispensingItem
     StockBatch "1" -- "*" DispensingItem
     Medicine "1" -- "*" DispensingItem
+    TherapyItem "0..1" -- "*" DispensingItem
     Dispensing "1" -- "*" Payment
     Currency "1" -- "*" Payment
     Currency "1" *-- "*" ExchangeRate
@@ -271,6 +287,8 @@ classDiagram
     Patient ..> Jmbg : provjera JMBG-a
     TherapyItem ..> Dosage : provjera doziranja
     BoxCalculator ..> Dosage : dnevna doza
+    PickupSchedule ..> Dosage : dnevna doza
+    FefoAllocator ..> StockBatch : bira serije
     TherapyRequest --> TherapyRequestStatus
     Dispensing --> DispensingStatus
     Notification --> NotificationType
