@@ -9,7 +9,9 @@ import {
   ListMyTherapiesRequest,
   ListMyTherapiesResponse,
   ListTherapiesRequest,
-  ListTherapiesResponse
+  ListTherapiesResponse,
+  LookupTherapiesRequest,
+  LookupTherapiesResponse
 } from './therapies-api.model';
 
 @Injectable({
@@ -31,6 +33,11 @@ export class TherapiesApiService {
     /** Odgovor je fajl, a ne JSON - zato responseType 'blob'. */
     downloadPdf(id: number): Observable<Blob> {
         return this.http.get(`${environment.apiUrl}/Therapies/${id}/pdf`, { responseType: 'blob' });
+    }
+
+    /** POST iako samo cita: JMBG ne smije biti u adresi, jer adrese zavrse u logovima. */
+    lookup(request: LookupTherapiesRequest): Observable<LookupTherapiesResponse> {
+        return this.http.post<LookupTherapiesResponse>(`${environment.apiUrl}/Therapies/lookup`, request);
     }
 
     create(payload: CreateTherapyCommand): Observable<CreatedResponse> {

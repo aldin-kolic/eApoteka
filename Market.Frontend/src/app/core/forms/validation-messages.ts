@@ -34,6 +34,7 @@ const DEFAULT_MESSAGES: Record<string, MessageFactory> = {
   password: (e) => ({ key: 'VALIDATION.PASSWORD', params: { min: e.minLength } }),
   passwordMismatch: () => ({ key: 'VALIDATION.PASSWORD_MATCH' }),
   jmbg: () => ({ key: 'VALIDATION.JMBG' }),
+  therapyCode: () => ({ key: 'VALIDATION.THERAPY_CODE' }),
   dosage: () => ({ key: 'VALIDATION.DOSAGE' }),
   dosageInUnits: () => ({ key: 'VALIDATION.DOSAGE_IN_UNITS' }),
   // mat-datepicker: tekst u polju nije datum

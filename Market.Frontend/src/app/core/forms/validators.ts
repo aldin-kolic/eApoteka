@@ -4,6 +4,8 @@ import { ErrorStateMatcher } from '@angular/material/core';
 /** Najmanja dužina lozinke – isto pravilo kao na backendu (registracija, nova lozinka). */
 export const PASSWORD_MIN_LENGTH = 8;
 
+const GUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 /**
  * Validatori koje Angular nema (dopuna za Validators.required, Validators.min, ...).
  *
@@ -133,16 +135,20 @@ export class AppValidators {
     if (isEmpty(value)) {
       return null;
     }
-    const text = String(value);
+    return isValidJmbg(String(value)) ? null : { jmbg: true };
+  }
 
-    // pokriva 13 cifara i datum (kao TryGetDateOfBirth na backendu)
-    if (!jmbgToDateOfBirth(text)) {
-      return { jmbg: true };
+  /**
+   * Kod za pretragu u apoteci: ispravan JMBG ili QR kod terapije (GUID). Razmaci oko koda se
+   * zanemaruju, jer ih neki skeneri dodaju. Greška: { therapyCode: true }
+   */
+  static therapyCode(control: AbstractControl): ValidationErrors | null {
+    if (isEmpty(control.value)) {
+      return null;
     }
-
-    const expected = jmbgControlDigit(text.slice(0, 12));
-    // -1: za ovih 12 cifara ne postoji ispravna kontrolna cifra
-    return expected !== -1 && Number(text[12]) === expected ? null : { jmbg: true };
+    const text = String(control.value).trim();
+    const valid = GUID_PATTERN.test(text) || isValidJmbg(text);
+    return valid ? null : { therapyCode: true };
   }
 
   /**
@@ -222,6 +228,17 @@ export function jmbgToDateOfBirth(jmbg: string | null | undefined): Date | null 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return date.getTime() > today.getTime() ? null : date;
+}
+
+function isValidJmbg(text: string): boolean {
+  // pokriva 13 cifara i datum (kao TryGetDateOfBirth na backendu)
+  if (!jmbgToDateOfBirth(text)) {
+    return false;
+  }
+
+  const expected = jmbgControlDigit(text.slice(0, 12));
+  // -1: za ovih 12 cifara ne postoji ispravna kontrolna cifra
+  return expected !== -1 && Number(text[12]) === expected;
 }
 
 /**

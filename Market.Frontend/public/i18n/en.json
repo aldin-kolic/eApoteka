@@ -260,6 +260,8 @@
       "WORK": "STOCK",
       "STOCK": "Stock levels",
       "BATCHES": "Batches",
+      "PATIENTS": "PATIENTS",
+      "DISPENSING": "Dispensing",
       "ACCOUNT": "ACCOUNT",
       "MY_PROFILE": "My profile",
       "LOGOUT": "Logout"
@@ -828,6 +830,17 @@
       "REQUEST_NOT_AVAILABLE": "The request is not approved or its therapy has already been prescribed."
     }
   },
+  "DISPENSING": {
+    "TITLE": "Dispensing",
+    "SUBTITLE": "Find a patient by JMBG or therapy QR code",
+    "CODE": "JMBG or QR code",
+    "CODE_HINT": "Type the JMBG or scan the code with a scanner",
+    "FIND": "Find",
+    "START": "Enter or scan a code to see the prescribed therapy.",
+    "NOT_FOUND": "No patient or therapy matches the entered code.",
+    "NO_THERAPIES": "The patient has no active or upcoming therapies.",
+    "DATE_OF_BIRTH": "Date of birth: {{date}}"
+  },
   "NOTIFICATIONS": {
     "TITLE": "Notifications",
     "SUBTITLE": "Your doctor's replies and prescribed therapies",
@@ -999,6 +1012,7 @@
     "DUPLICATE_PRODUCT": "The same product cannot be in two items.",
     "FILE_TYPE": "Allowed formats: {{types}}",
     "JMBG": "JMBG is not valid (13 digits, date of birth and check digit)",
+    "THERAPY_CODE": "Enter a valid JMBG (13 digits) or a therapy QR code",
     "DOSAGE": "Dosage must look like 1-0-1 (three digits 0-9, at least one above 0)",
     "DOSAGE_IN_UNITS": "Dosage must look like 12-0-20 (units 0-99, at least one above 0)",
     "FILE_SIZE": "The file is larger than {{max}} MB"

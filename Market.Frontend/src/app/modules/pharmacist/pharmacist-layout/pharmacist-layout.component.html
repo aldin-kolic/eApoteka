@@ -60,6 +60,15 @@
       </a>
 
       <div class="nav-section-title">
+        {{ 'PHARMACIST_PANEL.MENU.PATIENTS' | translate }}
+      </div>
+
+      <a mat-list-item routerLink="/pharmacist/dispensing" routerLinkActive="active">
+        <mat-icon matListItemIcon>medication</mat-icon>
+        <span matListItemTitle>{{ 'PHARMACIST_PANEL.MENU.DISPENSING' | translate }}</span>
+      </a>
+
+      <div class="nav-section-title">
         {{ 'PHARMACIST_PANEL.MENU.ACCOUNT' | translate }}
       </div>
 

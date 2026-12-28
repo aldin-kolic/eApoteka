@@ -51,6 +51,26 @@ export interface ListMyTherapiesQueryDto extends Omit<ListTherapiesQueryDto, 'it
 
 export type ListMyTherapiesResponse = PageResult<ListMyTherapiesQueryDto>;
 
+/** Kod je JMBG pacijenta ili QR kod terapije. */
+export interface LookupTherapiesRequest {
+    code: string;
+}
+
+export interface LookupTherapiesPatientDto {
+    id: number;
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+}
+
+/** Bez dijagnoze i QR koda: farmaceutu za izdavanje ne trebaju. */
+export type LookupTherapiesTherapyDto = Omit<ListMyTherapiesQueryDto, 'diagnosisCode' | 'diagnosis' | 'qrCode'>;
+
+export interface LookupTherapiesResponse {
+    patient: LookupTherapiesPatientDto;
+    therapies: LookupTherapiesTherapyDto[];
+}
+
 export interface CreateTherapyItemDto {
     medicineId: number;
     dosage: string;

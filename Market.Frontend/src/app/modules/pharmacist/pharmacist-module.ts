@@ -5,6 +5,7 @@ import { PharmacistLayoutComponent } from './pharmacist-layout/pharmacist-layout
 import { StockMedicinesComponent } from './stock/stock-medicines/stock-medicines.component';
 import { BatchesListComponent } from './batches/batches-list/batches-list.component';
 import { BatchCreateComponent } from './batches/batch-create/batch-create.component';
+import { DispensingComponent } from './dispensing/dispensing.component';
 
 import { SharedModule } from '../shared/shared-module';
 import { AccountModule } from '../account/account-module';
@@ -16,6 +17,7 @@ import { AccountModule } from '../account/account-module';
     StockMedicinesComponent,
     BatchesListComponent,
     BatchCreateComponent,
+    DispensingComponent,
   ],
   imports: [
     PharmacistRoutingModule,
