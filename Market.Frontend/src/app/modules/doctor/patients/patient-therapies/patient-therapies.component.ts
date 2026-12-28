@@ -4,6 +4,7 @@ import { ListTherapiesQueryDto, ListTherapiesRequest } from '../../../../api-ser
 import { TherapiesApiService } from '../../../../api-services/therapies/therapies-api.service';
 import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
+import { TherapyPdfService } from '../../../shared/services/therapy-pdf.service';
 import { THERAPY_STATUS_CLASSES, therapyStatusOf } from '../../../shared/therapy-status';
 
 /** Kartica s terapijama jednog pacijenta u kartonu (najnovija prva, paging). */
@@ -22,7 +23,8 @@ export class PatientTherapiesComponent
 
   @Input({ required: true }) patientId!: number;
 
-  readonly displayedColumns = ['period', 'diagnosis', 'medicines', 'status'];
+  readonly displayedColumns = ['period', 'diagnosis', 'medicines', 'status', 'actions'];
+  readonly pdf = inject(TherapyPdfService);
   readonly statusClasses = THERAPY_STATUS_CLASSES;
   readonly statusOf = therapyStatusOf;
 

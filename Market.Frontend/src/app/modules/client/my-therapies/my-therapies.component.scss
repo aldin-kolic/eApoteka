@@ -83,6 +83,12 @@
   }
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .paginator {
   margin-top: 16px;
   overflow: hidden;

@@ -28,6 +28,11 @@ export class TherapiesApiService {
         return this.http.get<ListMyTherapiesResponse>(`${environment.apiUrl}/Therapies/my`, { params });
     }
 
+    /** Odgovor je fajl, a ne JSON - zato responseType 'blob'. */
+    downloadPdf(id: number): Observable<Blob> {
+        return this.http.get(`${environment.apiUrl}/Therapies/${id}/pdf`, { responseType: 'blob' });
+    }
+
     create(payload: CreateTherapyCommand): Observable<CreatedResponse> {
         return this.http.post<CreatedResponse>(`${environment.apiUrl}/Therapies`, payload);
     }

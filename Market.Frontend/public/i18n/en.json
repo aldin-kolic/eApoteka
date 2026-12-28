@@ -768,6 +768,8 @@
   "THERAPIES": {
     "PRESCRIBE": "Prescribe therapy",
     "UNITS": "IU",
+    "DOWNLOAD_PDF": "Download PDF",
+    "DOWNLOAD_PDF_FAILED": "The PDF could not be downloaded. Please try again.",
     "MY": {
       "TITLE": "My therapies",
       "SUBTITLE": "Therapies prescribed by your doctor",

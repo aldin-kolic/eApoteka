@@ -768,6 +768,8 @@
   "THERAPIES": {
     "PRESCRIBE": "Propiši terapiju",
     "UNITS": "j.",
+    "DOWNLOAD_PDF": "Preuzmi PDF",
+    "DOWNLOAD_PDF_FAILED": "Preuzimanje PDF-a nije uspjelo. Pokušajte ponovo.",
     "MY": {
       "TITLE": "Moje terapije",
       "SUBTITLE": "Terapije koje Vam je propisao doktor",
