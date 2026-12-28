@@ -4,12 +4,14 @@ using Market.Infrastructure.Caching;
 using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
 using Market.Infrastructure.Email;
+using Market.Infrastructure.Pdf;
 using Market.Shared.Constants;
 using Market.Shared.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using QuestPDF.Infrastructure;
 
 namespace Market.Infrastructure;
 
@@ -65,8 +67,19 @@ public static class DependencyInjection
         AddCaching(services, configuration);
         AddExchangeRateProvider(services, configuration);
         AddEmail(services, configuration, env);
+        AddPdf(services);
 
         return services;
+    }
+
+    /// <summary>
+    /// PDF documents (QuestPDF). The library throws on the first document if the license type is not set.
+    /// </summary>
+    private static void AddPdf(IServiceCollection services)
+    {
+        QuestPDF.Settings.License = LicenseType.Community;
+
+        services.AddSingleton<ITherapyPdfGenerator, TherapyPdfGenerator>();
     }
 
     /// <summary>
