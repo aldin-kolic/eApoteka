@@ -29,20 +29,30 @@ public sealed class ListMyTherapiesQueryHandler(IAppDbContext ctx, IAppCurrentUs
                     .OrderBy(i => i.Id)
                     .Select(i => new ListMyTherapiesQueryItemDto
                     {
+                        Id = i.Id,
                         MedicineId = i.MedicineId,
                         MedicineName = i.Medicine.Name,
                         MedicineForm = i.Medicine.Form,
                         Dosage = i.Dosage,
                         IsDosedInUnits = i.Medicine.UnitsPerPiece != null,
                         BoxesNeeded = i.BoxesNeeded,
-                        // Izdavanje dolazi u #18; do tada nijedna kutija nije izdata
-                        BoxesRemaining = i.BoxesNeeded,
                         PackageSize = i.Medicine.PackageSize,
                         Instructions = i.Instructions
                     })
                     .ToList()
             });
 
-        return await PageResult<ListMyTherapiesQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, cancellationToken);
+        var page = await PageResult<ListMyTherapiesQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, cancellationToken);
+
+        var statuses = await ctx.GetPickupStatusesAsync(page.Items.Select(x => x.Id).ToList(), timeProvider, cancellationToken);
+        foreach (var item in page.Items.SelectMany(x => x.Items))
+        {
+            var status = statuses[item.Id];
+            item.BoxesRemaining = status.Remaining;
+            item.BoxesAllowedNow = status.AllowedNow;
+            item.NextPickupDate = status.NextDate;
+        }
+
+        return page;
     }
 }

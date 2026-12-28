@@ -22,6 +22,7 @@ public sealed class ListMyTherapiesQueryDto
 
 public sealed class ListMyTherapiesQueryItemDto
 {
+    public required int Id { get; init; }
     public required int MedicineId { get; init; }
     public required string MedicineName { get; init; }
     public required string MedicineForm { get; init; }
@@ -31,8 +32,16 @@ public sealed class ListMyTherapiesQueryItemDto
     public required bool IsDosedInUnits { get; init; }
     public required int BoxesNeeded { get; init; }
 
-    /// <summary>Koliko kutija pacijent još može podići.</summary>
-    public required int BoxesRemaining { get; init; }
+    // Sljedeća tri polja se ne mogu izračunati u SQL-u, pa ih handler upisuje poslije upita (PickupStatusReader)
+
+    /// <summary>Koliko kutija pacijent još može podići do kraja terapije (propušteni mjeseci propadaju).</summary>
+    public int BoxesRemaining { get; set; }
+
+    /// <summary>Koliko kutija može podići danas.</summary>
+    public int BoxesAllowedNow { get; set; }
+
+    /// <summary>Od kojeg dana može podići sljedeće kutije; null = nema više podizanja.</summary>
+    public DateOnly? NextPickupDate { get; set; }
     public required int PackageSize { get; init; }
     public required string? Instructions { get; init; }
 }

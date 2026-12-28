@@ -60,20 +60,32 @@ public sealed class LookupTherapiesQueryHandler(IAppDbContext ctx, TimeProvider 
                     .OrderBy(i => i.Id)
                     .Select(i => new LookupTherapiesQueryItemDto
                     {
+                        Id = i.Id,
                         MedicineId = i.MedicineId,
                         MedicineName = i.Medicine.Name,
                         MedicineForm = i.Medicine.Form,
                         Dosage = i.Dosage,
                         IsDosedInUnits = i.Medicine.UnitsPerPiece != null,
                         BoxesNeeded = i.BoxesNeeded,
-                        // Izdavanje dolazi u #18; do tada nijedna kutija nije izdata
-                        BoxesRemaining = i.BoxesNeeded,
+                        // Lijek obrisan iz šifarnika se ne može izdati, pa mu je stanje 0
+                        AvailableQuantity = i.Medicine.StockBatches
+                            .Where(b => !b.IsDeleted && !i.Medicine.IsDeleted && b.ExpiryDate >= today)
+                            .Sum(b => b.QuantityAvailable),
                         PackageSize = i.Medicine.PackageSize,
                         Instructions = i.Instructions
                     })
                     .ToList()
             })
             .ToListAsync(cancellationToken);
+
+        var statuses = await ctx.GetPickupStatusesAsync(therapies.Select(x => x.Id).ToList(), timeProvider, cancellationToken);
+        foreach (var item in therapies.SelectMany(x => x.Items))
+        {
+            var status = statuses[item.Id];
+            item.BoxesRemaining = status.Remaining;
+            item.BoxesAllowedNow = status.AllowedNow;
+            item.NextPickupDate = status.NextDate;
+        }
 
         return new LookupTherapiesQueryDto { Patient = patient, Therapies = therapies };
     }
