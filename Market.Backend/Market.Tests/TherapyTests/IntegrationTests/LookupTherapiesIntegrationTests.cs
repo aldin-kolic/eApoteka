@@ -90,7 +90,10 @@ public class LookupTherapiesIntegrationTests(CustomWebApplicationFactory<Program
         Assert.Equal(Today, result.Therapies[0].EndDate);
         var item = Assert.Single(result.Therapies[0].Items);
         Assert.Equal("1-0-0", item.Dosage);
-        Assert.Equal(2, item.BoxesRemaining);
+        Assert.Equal(1, item.BoxesAllowedNow);
+        Assert.Equal(1, item.BoxesRemaining);
+        Assert.Null(item.NextPickupDate);
+        Assert.Equal(upcoming.StartDate, Assert.Single(result.Therapies[1].Items).NextPickupDate);
     }
 
     [Fact]
@@ -241,7 +244,7 @@ public class LookupTherapiesIntegrationTests(CustomWebApplicationFactory<Program
                 {
                     MedicineId = medicineId ?? await db.Medicines.OrderBy(x => x.Id).Select(x => x.Id).FirstAsync(),
                     Dosage = "1-0-0",
-                    BoxesNeeded = 2
+                    BoxesNeeded = 1
                 }
             }
         };

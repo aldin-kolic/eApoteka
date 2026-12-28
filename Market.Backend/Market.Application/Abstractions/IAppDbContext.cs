@@ -1,4 +1,5 @@
-﻿using Market.Domain.Entities.Finance;
+﻿using Market.Domain.Entities.Dispensings;
+using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Notifications;
 using Market.Domain.Entities.Patients;
@@ -25,6 +26,8 @@ public interface IAppDbContext
     DbSet<TherapyRequestEntity> TherapyRequests { get; }
     DbSet<TherapyEntity> Therapies { get; }
     DbSet<TherapyItemEntity> TherapyItems { get; }
+    DbSet<DispensingEntity> Dispensings { get; }
+    DbSet<DispensingItemEntity> DispensingItems { get; }
     DbSet<NotificationEntity> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);

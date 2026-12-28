@@ -68,6 +68,12 @@
   overflow-wrap: anywhere;
 }
 
+.pickup {
+  margin: 2px 0 0;
+  font-weight: 500;
+  color: admin-page.$primary-dark;
+}
+
 .nowrap {
   white-space: nowrap;
 }

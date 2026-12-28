@@ -73,7 +73,6 @@ public static class MedicineSeedData
         OnList("Plavix 75 mg", "B01AC04", "film tableta", "Sanofi-Aventis Groupe", 28, 17.64m, 10),
         OnList("Zyllt 75 mg", "B01AC04", "film tableta", "Krka d.d.", 28, 17.64m, 15),
         OnList("Acenokumarol Replek Farm 4 mg", "B01AA07", "tableta", "Replek Farm DOOEL Skopje", 20, 3.20m, 15),
-        NotOnList("Aspirin Protect 100 mg", "B01AC06", "gastrorezistentna tableta", "Bayer", 30, 5.00m, 30),
 
         // ---------------------------------------------------------------
         // Antidijabetici - oralni

@@ -70,10 +70,10 @@ Administrator nakon prijave ide na `/admin`, doktor na `/doctor`, farmaceut na `
 
 Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` (`Market.Infrastructure/Database/Seeders`) ubacuje i:
 
-- **98 lijekova** u 4 grupe (kardiovaskularni, antidijabetici, astma/KOPB, antibiotici), podaci u `MedicineSeedData.cs`. 85 ih je s Pozitivne A liste lijekova Kantona Sarajevo (ATC, proizvođač, pakovanje, cijena koju priznaje Zavod, participacija 0 KM), a 13 nije na listi (stvarni preparati, približne cijene).
+- **97 lijekova** u 4 grupe (kardiovaskularni, antidijabetici, astma/KOPB, antibiotici), podaci u `MedicineSeedData.cs`. 85 ih je s Pozitivne A liste lijekova Kantona Sarajevo (ATC, proizvođač, pakovanje, cijena koju priznaje Zavod, participacija 0 KM), a 12 nije na listi (stvarni preparati, približne cijene).
 - **10 pacijenata** s ispravnim JMBG-om, raspoređenih na dva doktora; Selma, Haris i Merima su povezani s nalozima `patient1..3`.
 - **14 nalaza specijalista** (MKB-10 šifre: hipertenzija, dijabetes, astma, KOPB, infekcije) koji odgovaraju seed lijekovima.
-- **190 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
+- **188 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
 - **6 zahtjeva za terapiju** za naloge `patient1..3`: na čekanju, prihvaćeni i odbijeni s razlogom. Selma (`patient1`) ima sva tri statusa.
 - **1 terapija** (Selma, Glucophage 1-0-1, 90 dana), propisana iz njenog prihvaćenog zahtjeva. Harisov prihvaćen zahtjev (Amlopin) je bez terapije, pa se na njemu može isprobati propisivanje.
 - **3 obavijesti** za Selmu: jedna pročitana (prihvaćen zahtjev) i dvije nepročitane (odbijen zahtjev, propisana terapija).
@@ -106,6 +106,7 @@ dotnet run --project Market.API
 | Moje terapije (kartice, paging, QR kod) | `/client/therapies` | `/Therapies/my` | pacijent |
 | PDF terapije (preuzimanje) | `/client/therapies`, `/doctor/patients/:id` | `/Therapies/{id}/pdf` | pacijent, doktor |
 | Pronalazak pacijenta u apoteci (JMBG, skener ili QR kod) | `/pharmacist/dispensing` | `POST /Therapies/lookup` | farmaceut |
+| Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
@@ -169,7 +170,7 @@ dotnet run --project Market.API
 - **Serije** (`/pharmacist/batches`): filter po lijeku, po roku (svi / ističe uskoro / isteklo) i „Samo dostupne”. Najraniji rok je prvi (FEFO). Lijek je u adresi (`?medicineId=`), pa filter ostaje poslije osvježavanja stranice, a ikona u stanju lagera otvara serije tog lijeka.
 - **Nova serija** (`/pharmacist/batches/new`): lijek se bira iz liste prijedloga (autocomplete, pretraga na serveru), rok mora biti u budućnosti, a količina 1..100000. Broj serije se čuva bez razmaka na krajevima i velikim slovima.
 - Broj serije je **jedinstven po lijeku**: ista serija istog lijeka → 409, a ista oznaka za drugi lijek je dozvoljena.
-- Serija se zasad ne mijenja i ne briše.
+- Serija se zasad ne mijenja ručno i ne briše. Dostupnu količinu umanjuje samo izdavanje.
 
 ### Zahtjev za terapiju
 
@@ -218,7 +219,7 @@ dotnet run --project Market.API
 ### Moje terapije i QR kod
 
 - **Moje terapije** (`/client/therapies`, `GET /Therapies/my`): pacijent vidi **samo svoje** terapije, od najnovije, s pagingom: status, period, doktor, lijekovi, doziranje i preostale kutije. Pacijent se uzima iz tokena, ostale uloge → 403, a nalog bez kartona dobija praznu listu.
-- **Preostale kutije** (`BoxesRemaining`) su zasad jednake propisanim, jer izdavanje lijekova dolazi u #18.
+- **Preostale kutije** (`BoxesRemaining`) su one koje pacijent još može podići do kraja terapije. Uz njih piše koliko može podići danas (`BoxesAllowedNow`) ili od kojeg datuma (`NextPickupDate`). Pravila su u [Izdavanje i FEFO](#izdavanje-i-fefo).
 - **QR kod** pacijent pokazuje u apoteci (dugme „Prikaži QR”). Ima ga aktivna terapija i ona koja još nije počela, a završena ne.
 - U QR kodu je samo **slučajan kod** (`Therapy.QrCode`, GUID), koji server dodijeli pri propisivanju. Nije Id, jer se on može pogađati, a nema ni JMBG-a ni dijagnoze, jer QR može pročitati svako ko ga vidi.
 - Kod je jedinstven i u bazi (indeks). Migracija postojećim terapijama prvo upiše različite kodove, pa tek onda napravi indeks.
@@ -236,7 +237,7 @@ dotnet run --project Market.API
 
 ### Pronalazak pacijenta u apoteci
 
-- Stranica **„Izdavanje”** (`/pharmacist/dispensing`): farmaceut upiše ili skenira kod i vidi pacijenta, njegove terapije, doziranje i preostale kutije. Samo izdavanje dolazi u #18.
+- Stranica **„Izdavanje”** (`/pharmacist/dispensing`): farmaceut upiše ili skenira kod i vidi pacijenta, njegove terapije, doziranje i preostale kutije. Na istoj stranici se lijekovi i izdaju ([Izdavanje i FEFO](#izdavanje-i-fefo)).
 - **Jedno polje prima dvije vrste koda**: JMBG ili QR kod terapije (GUID).
   - *JMBG* → aktivne terapije i one koje još nisu počele, bez završenih. Pacijent bez takvih terapija → 200 i prazna lista.
   - *QR kod* → samo ta terapija. Prikaže se i završena, sa statusom „Završena”, da farmaceut vidi razlog.
@@ -246,6 +247,32 @@ dotnet run --project Market.API
 - Neispravan kod → **400**, nepoznat → **404**, ostale uloge → **403**.
 - Farmaceut **ne vidi dijagnozu**, a u odgovoru nema ni JMBG-a ni QR koda.
 - Lijek koji je u međuvremenu obrisan iz šifarnika ostaje u terapiji.
+
+### Izdavanje i FEFO
+
+- Farmaceut na stranici „Izdavanje” upiše broj kutija uz lijek i potvrdi (`POST /Dispensings`). Ostale uloge → **403**. Farmaceut se uzima iz tokena.
+- **Lijek s liste** se izdaje samo po **aktivnoj terapiji**. **Lijek van liste** se izdaje bez terapije, ali samo uz potvrdu „Recept je priložen”, koju provjerava i server. Lijekovi bez recepta nisu podržani.
+- Jedno izdavanje ima lijekove iz najviše jedne terapije, a uz njih mogu ići i lijekovi van liste.
+- **Skener ne može pokrenuti izdavanje**: Enter u formi ne radi ništa, a u prozoru za potvrdu je fokus na „Otkaži”.
+- Storno (vraćanje izdatog) zasad ne postoji.
+
+**Koliko kutija se smije podići** (`PickupSchedule`, Application sloj)
+
+- Terapija se dijeli na mjesece od po 30 dana, računajući od početka terapije. Podiže se samo za **tekući mjesec**, ne ranije.
+- **Svaki propušteni mjesec propada**, čim počne sljedeći. Primjer za terapiju od 90 dana, kad pacijent dođe prvi put:
+  - *1–30. dan*: dobija kutije za prvi mjesec.
+  - *31–60. dan*: prvi mjesec je propao, dobija samo za drugi.
+  - *61–90. dan*: propala su prva dva, dobija samo za treći.
+- Od potrebne količine se oduzima ono što je ostalo iz ranijih kutija. Primjer: `1-0-0` × 90 dana, kutija od 28 tableta → 2, pa 1, pa 1 kutija.
+- Ukupno se nikad ne izda više od propisanog (`BoxesNeeded`).
+
+**Iz koje serije** (`FefoAllocator`, Application sloj)
+
+- **FEFO** (First Expired, First Out): prvo ide serija kojoj najprije ističe rok, a ako nije dovoljna, ostatak ide iz sljedeće. Serija kojoj rok ističe danas se još izdaje, istekla ne.
+- Svaka serija je posebna stavka (`DispensingItem`), pa se uvijek zna iz koje serije je šta izdato.
+- **Sve ili ništa**: ako jednog lijeka nema dovoljno, ne izdaje se ništa (**409** s nazivom lijeka). Djelimično izdavanje bira farmaceut tako što upiše manji broj, a lager nikad ne ide u minus.
+- Izdavanje i umanjenje lagera su u jednom `SaveChanges`, dakle u jednoj transakciji.
+- **Dva farmaceuta u isto vrijeme**: serija ima `RowVersion`. Ko drugi snimi istu seriju dobija **409** i osvježi podatke, pa se ista kutija ne može izdati dvaput.
 
 ### Obavijesti
 
@@ -260,7 +287,7 @@ dotnet run --project Market.API
 
 ## Dijagrami
 
-Dijagrami prikazuju i dijelove koji su tek u planu (npr. izdavanje i naplata).
+Dijagrami prikazuju i dijelove koji su tek u planu (npr. naplata i valute).
 
 ### ER dijagram
 

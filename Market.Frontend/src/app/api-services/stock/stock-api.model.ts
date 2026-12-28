@@ -31,6 +31,8 @@ export type ListStockBatchesResponse = PageResult<ListStockBatchesQueryDto>;
 export class ListStockMedicinesRequest extends BasePagedQuery {
     medicineId?: number | null;
     search?: string | null;
+    /** false = samo lijekovi van liste; bez vrijednosti = svi. */
+    isOnList?: boolean;
     onlyBelowMinimum?: boolean;
     sortBy?: string | null;
     sortDescending?: boolean;

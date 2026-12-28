@@ -8,7 +8,7 @@ export function displayMedicine(medicine: ListStockMedicinesQueryDto | null): st
 }
 
 /**
- * Prijedlozi za mat-autocomplete "Lijek" (lista serija i forma za novu seriju).
+ * Prijedlozi za mat-autocomplete "Lijek" (serije i izdavanje van liste).
  * Template na svako slovo zove search(tekst), a options$ daje do 10 lijekova sa servera.
  */
 export class MedicineSearch {
@@ -21,6 +21,7 @@ export class MedicineSearch {
     switchMap((text) => {       // novi zahtjev otkazuje prethodni
       const request = new ListStockMedicinesRequest();
       request.search = text;
+      request.isOnList = this.isOnList;
       return this.api.listMedicines(request).pipe(
         map((page) => page.items),
         catchError(() => of([]))  // greska -> nema prijedloga, ali pretraga radi dalje
@@ -28,7 +29,8 @@ export class MedicineSearch {
     })
   );
 
-  constructor(private readonly api: StockApiService) { }
+  /** isOnList: false = nudi samo lijekove van liste; bez vrijednosti = sve. */
+  constructor(private readonly api: StockApiService, private readonly isOnList?: boolean) { }
 
   search(text: string): void {
     this.text$.next(text);

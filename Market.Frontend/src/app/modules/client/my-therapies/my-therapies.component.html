@@ -40,9 +40,18 @@
                 <li>
                     {{ item.medicineName }} ({{ item.medicineForm }}): <strong class="nowrap">{{ item.dosage }}</strong>
                     @if (item.isDosedInUnits) { {{ 'THERAPIES.UNITS' | translate }} }
+                    @if (status !== 'FINISHED') {
                     <p class="secondary">
                         {{ 'THERAPIES.MY.BOXES_REMAINING' | translate: { remaining: item.boxesRemaining, total: item.boxesNeeded, size: item.packageSize } }}
                     </p>
+                    @if (item.boxesAllowedNow > 0) {
+                    <p class="pickup">{{ 'THERAPIES.MY.PICKUP_NOW' | translate: { boxes: item.boxesAllowedNow } }}</p>
+                    } @else if (item.nextPickupDate) {
+                    <p class="pickup">
+                        {{ 'THERAPIES.MY.NEXT_PICKUP' | translate: { date: (item.nextPickupDate | date: 'dd.MM.yyyy') } }}
+                    </p>
+                    }
+                    }
                     @if (item.instructions) {
                     <p class="secondary">{{ item.instructions }}</p>
                     }

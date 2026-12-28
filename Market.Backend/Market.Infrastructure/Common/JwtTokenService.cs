@@ -33,7 +33,7 @@ public sealed class JwtTokenService : IJwtTokenService
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(ClaimTypes.NameIdentifier,   user.Id.ToString()),
-            new(ClaimTypes.Email,            user.Email),
+            new(JwtRegisteredClaimNames.Email, user.Email), // "email": tako ga čita frontend (ClaimTypes.Email je dugi URI)
             new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
             new("is_doctor",   user.IsDoctor.ToString().ToLowerInvariant()),
             new("is_pharmacist", user.IsPharmacist.ToString().ToLowerInvariant()),

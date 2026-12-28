@@ -22,6 +22,94 @@ namespace Market.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Market.Domain.Entities.Dispensings.DispensingEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PharmacistId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TherapyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("PharmacistId");
+
+                    b.HasIndex("TherapyId");
+
+                    b.ToTable("Dispensings", (string)null);
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensings.DispensingItemEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DispensingId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MedicineId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("PrescriptionConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TherapyItemId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DispensingId");
+
+                    b.HasIndex("MedicineId");
+
+                    b.HasIndex("StockBatchId");
+
+                    b.HasIndex("TherapyItemId");
+
+                    b.ToTable("DispensingItems", (string)null);
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Finance.CurrencyEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -472,6 +560,12 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("QuantityReceived")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MedicineId");
@@ -903,6 +997,66 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("TherapyRequests", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Dispensings.DispensingEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Patients.PatientEntity", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "Pharmacist")
+                        .WithMany()
+                        .HasForeignKey("PharmacistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Therapies.TherapyEntity", "Therapy")
+                        .WithMany()
+                        .HasForeignKey("TherapyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Pharmacist");
+
+                    b.Navigation("Therapy");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensings.DispensingItemEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Dispensings.DispensingEntity", "Dispensing")
+                        .WithMany("Items")
+                        .HasForeignKey("DispensingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Medicines.MedicineEntity", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Medicines.StockBatchEntity", "StockBatch")
+                        .WithMany()
+                        .HasForeignKey("StockBatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Therapies.TherapyItemEntity", "TherapyItem")
+                        .WithMany()
+                        .HasForeignKey("TherapyItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Dispensing");
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("StockBatch");
+
+                    b.Navigation("TherapyItem");
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Finance.ExchangeRateEntity", b =>
                 {
                     b.HasOne("Market.Domain.Entities.Finance.CurrencyEntity", "Currency")
@@ -1064,6 +1218,11 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Medicine");
 
                     b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensings.DispensingEntity", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Finance.CurrencyEntity", b =>

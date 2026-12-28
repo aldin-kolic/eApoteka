@@ -1,4 +1,5 @@
 ﻿using Market.Application.Abstractions;
+using Market.Domain.Entities.Dispensings;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Notifications;
@@ -25,6 +26,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<TherapyRequestEntity> TherapyRequests => Set<TherapyRequestEntity>();
     public DbSet<TherapyEntity> Therapies => Set<TherapyEntity>();
     public DbSet<TherapyItemEntity> TherapyItems => Set<TherapyItemEntity>();
+    public DbSet<DispensingEntity> Dispensings => Set<DispensingEntity>();
+    public DbSet<DispensingItemEntity> DispensingItems => Set<DispensingItemEntity>();
     public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
 
     private readonly TimeProvider _clock;

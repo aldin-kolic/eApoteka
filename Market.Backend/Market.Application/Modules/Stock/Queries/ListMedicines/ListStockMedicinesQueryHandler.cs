@@ -22,6 +22,9 @@ public sealed class ListStockMedicinesQueryHandler(IAppDbContext ctx, TimeProvid
         if (request.MedicineId.HasValue)
             medicines = medicines.Where(x => x.Id == request.MedicineId.Value);
 
+        if (request.IsOnList.HasValue)
+            medicines = medicines.Where(x => x.IsOnList == request.IsOnList.Value);
+
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             var s = request.Search.Trim().ToLower();

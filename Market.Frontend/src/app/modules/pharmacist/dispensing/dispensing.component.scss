@@ -1,5 +1,4 @@
 @use '../../admin/admin-page';
-@use '../labels';
 
 .container {
   @include admin-page.container(900px);
@@ -38,40 +37,12 @@
   height: 56px;
 }
 
-.patient h2,
-.therapy-header h2 {
+.patient h2 {
   margin: 0 0 4px;
   overflow-wrap: anywhere;
-}
-
-.therapy-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
 }
 
 .secondary {
   margin: 2px 0 0;
   color: admin-page.$text-secondary;
-  overflow-wrap: anywhere;
-}
-
-.nowrap {
-  white-space: nowrap;
-}
-
-.medicines {
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    padding: 12px 0;
-    border-top: 1px solid admin-page.$border-color;
-
-    &:last-child {
-      padding-bottom: 0;
-    }
-  }
 }

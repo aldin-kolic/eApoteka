@@ -34,37 +34,7 @@
       </p>
     </section>
 
-    @for (therapy of found.therapies; track therapy.id) {
-      @let status = statusOf(therapy);
-      <article class="section-card therapy">
-        <div class="therapy-header">
-          <div>
-            <h2>{{ therapy.startDate | date: 'dd.MM.yyyy' }} - {{ therapy.endDate | date: 'dd.MM.yyyy' }}</h2>
-            <p class="secondary">{{ 'THERAPIES.MY.DOCTOR' | translate: { name: therapy.doctorName } }}</p>
-          </div>
-          <span class="label" [class]="statusClasses[status]">
-            {{ 'THERAPIES.LIST.STATUSES.' + status | translate }}
-          </span>
-        </div>
-
-        <ul class="medicines">
-          @for (item of therapy.items; track item.medicineId) {
-            <li>
-              {{ item.medicineName }} ({{ item.medicineForm }}): <strong class="nowrap">{{ item.dosage }}</strong>
-              @if (item.isDosedInUnits) { {{ 'THERAPIES.UNITS' | translate }} }
-              <p class="secondary">
-                {{ 'THERAPIES.MY.BOXES_REMAINING' | translate: { remaining: item.boxesRemaining, total: item.boxesNeeded, size: item.packageSize } }}
-              </p>
-              @if (item.instructions) {
-                <p class="secondary">{{ item.instructions }}</p>
-              }
-            </li>
-          }
-        </ul>
-      </article>
-    } @empty {
-      <div class="card state"><p>{{ 'DISPENSING.NO_THERAPIES' | translate }}</p></div>
-    }
+    <app-dispensing-form [found]="found" (refresh)="search(lastCode)" />
   } @else {
     <div class="card state" role="status">
       @if (isLoading) {
@@ -74,7 +44,7 @@
         <p>{{ 'DISPENSING.NOT_FOUND' | translate }}</p>
       } @else if (errorMessage) {
         <p>{{ errorMessage }}</p>
-        <button mat-stroked-button color="primary" type="button" (click)="onSubmit()">
+        <button mat-stroked-button color="primary" type="button" (click)="search(lastCode)">
           <mat-icon>refresh</mat-icon>
           {{ 'COMMON.RETRY' | translate }}
         </button>

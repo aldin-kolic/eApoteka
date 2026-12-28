@@ -14,6 +14,10 @@ public sealed class StockBatchConfiguration : IEntityTypeConfiguration<StockBatc
             .HasMaxLength(StockBatchEntity.Constraints.BatchNumberMaxLength);
 
         builder
+            .Property(x => x.RowVersion)
+            .IsRowVersion();
+
+        builder
             .HasOne(x => x.Medicine)
             .WithMany(x => x.StockBatches)
             .HasForeignKey(x => x.MedicineId)

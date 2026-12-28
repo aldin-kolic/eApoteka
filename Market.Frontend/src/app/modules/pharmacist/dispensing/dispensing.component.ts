@@ -8,10 +8,10 @@ import { TherapiesApiService } from '../../../api-services/therapies/therapies-a
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { AppValidators } from '../../../core/forms/validators';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
-import { THERAPY_STATUS_CLASSES, therapyStatusOf } from '../../shared/therapy-status';
 
 /**
- * Pronalazak pacijenta u apoteci (/pharmacist/dispensing) po JMBG-u ili QR kodu terapije.
+ * Izdavanje u apoteci (/pharmacist/dispensing): pronalazak pacijenta po JMBG-u ili QR kodu terapije.
+ * Terapije i samo izdavanje su u DispensingFormComponent.
  * Rucni skener radi kao tastatura: upise kod u polje i pritisne Enter, pa mu ne treba poseban kod.
  */
 @Component({
@@ -25,10 +25,7 @@ export class DispensingComponent extends BaseComponent implements AfterViewInit 
   private destroyRef = inject(DestroyRef);
   private codeInput = viewChild.required<ElementRef<HTMLInputElement>>('codeInput');
   private formDirective = viewChild.required(FormGroupDirective);
-  private search?: Subscription;
-
-  readonly statusClasses = THERAPY_STATUS_CLASSES;
-  readonly statusOf = therapyStatusOf;
+  private lookup?: Subscription;
 
   readonly form = new FormGroup({
     code: new FormControl('', {
@@ -39,19 +36,15 @@ export class DispensingComponent extends BaseComponent implements AfterViewInit 
 
   result: LookupTherapiesResponse | null = null;
   notFound = false;
+  /** Kod prikazanog pacijenta; tekst u polju se u medjuvremenu mogao promijeniti. */
+  protected lastCode = '';
 
   ngAfterViewInit(): void {
     this.focusCode();
   }
 
   onSubmit(): void {
-    // Prethodni pacijent se sklanja odmah, i kad je novi kod neispravan: ne smije ostati uz tudji kod.
-    // Prekida se i pretraga u toku, da njen odgovor ne stigne poslije novog.
-    this.search?.unsubscribe();
-    this.stopLoading();
-    this.errorMessage = null;
-    this.result = null;
-    this.notFound = false;
+    this.clear();
 
     if (this.form.invalid) {
       this.focusCode();
@@ -61,10 +54,17 @@ export class DispensingComponent extends BaseComponent implements AfterViewInit 
     const code = this.form.controls.code.value.trim();
     // Forma opet nije "poslana", pa se greska ne pokazuje dok se kuca sljedeci kod
     this.formDirective().resetForm({ code });
+    this.search(code);
+  }
+
+  /** Trazi pacijenta; poziva se i poslije izdavanja, da se vide nove preostale kutije i lager. */
+  protected search(code: string): void {
+    this.clear();
+    this.lastCode = code;
     this.focusCode();
 
     this.startLoading();
-    this.search = this.api
+    this.lookup = this.api
       .lookup({ code })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -77,6 +77,18 @@ export class DispensingComponent extends BaseComponent implements AfterViewInit 
           this.stopLoading(this.notFound ? undefined : getErrorMessage(err));
         },
       });
+  }
+
+  /**
+   * Prethodni pacijent se sklanja odmah, i kad je novi kod neispravan: ne smije ostati uz tudji kod.
+   * Prekida se i pretraga u toku, da njen odgovor ne stigne poslije novog.
+   */
+  private clear(): void {
+    this.lookup?.unsubscribe();
+    this.stopLoading();
+    this.errorMessage = null;
+    this.result = null;
+    this.notFound = false;
   }
 
   /** Fokus i oznacen tekst: sljedece skeniranje zamijeni stari kod umjesto da se doda na njega. */

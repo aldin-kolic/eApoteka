@@ -1,0 +1,21 @@
+ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+
+  strong {
+    white-space: nowrap;
+  }
+}
+
+.off-list {
+  font-style: italic;
+}

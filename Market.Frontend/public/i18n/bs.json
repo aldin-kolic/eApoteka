@@ -778,6 +778,8 @@
       "NO_DATA": "Nemate propisanih terapija",
       "DOCTOR": "Doktor: {{name}}",
       "BOXES_REMAINING": "Preostalo kutija: {{remaining}} od {{total}} (u kutiji {{size}} kom.)",
+      "PICKUP_NOW": "Danas možete podići kutija: {{boxes}}",
+      "NEXT_PICKUP": "Sljedeće podizanje od {{date}}",
       "SHOW_QR": "Prikaži QR",
       "QR_TITLE": "QR kod terapije",
       "QR_HINT": "Pokažite ovaj kod farmaceutu u apoteci."
@@ -832,14 +834,35 @@
   },
   "DISPENSING": {
     "TITLE": "Izdavanje",
-    "SUBTITLE": "Pronađite pacijenta po JMBG-u ili QR kodu terapije",
+    "SUBTITLE": "Pronađite pacijenta i izdajte lijekove",
     "CODE": "JMBG ili QR kod",
     "CODE_HINT": "Upišite JMBG ili skenirajte kod skenerom",
     "FIND": "Pronađi",
     "START": "Unesite ili skenirajte kod da vidite propisanu terapiju.",
     "NOT_FOUND": "Nema pacijenta ni terapije za uneseni kod.",
     "NO_THERAPIES": "Pacijent nema aktivnih ni budućih terapija.",
-    "DATE_OF_BIRTH": "Datum rođenja: {{date}}"
+    "DATE_OF_BIRTH": "Datum rođenja: {{date}}",
+    "FORM": {
+      "QUANTITY": "Broj kutija",
+      "LIMITS": "Danas najviše: {{allowed}}, na lageru: {{available}}",
+      "IN_STOCK": "na lageru: {{available}}",
+      "OUT_OF_STOCK": "Nema na lageru",
+      "OFF_LIST_TITLE": "Lijekovi van liste",
+      "OFF_LIST_HINT": "Izdaju se na recept, a pacijent plaća punu cijenu.",
+      "ADD": "Dodaj lijek van liste",
+      "REMOVE": "Ukloni lijek",
+      "PRESCRIPTION": "Recept je priložen",
+      "PRESCRIPTION_REQUIRED": "Lijek van liste se izdaje samo uz recept",
+      "ONE_THERAPY": "Jedno izdavanje može imati lijekove iz samo jedne terapije. Ostale izdajte posebno.",
+      "DISPENSE": "Izdaj",
+      "SAVED": "Lijekovi su izdati."
+    },
+    "CONFIRM": {
+      "TITLE": "Potvrda izdavanja",
+      "PATIENT": "Pacijent:",
+      "BOXES": "Kutija: {{quantity}}",
+      "OFF_LIST": "(van liste, na recept)"
+    }
   },
   "NOTIFICATIONS": {
     "TITLE": "Obavijesti",
