@@ -70,10 +70,10 @@ Administrator nakon prijave ide na `/admin`, doktor na `/doctor`, farmaceut na `
 
 Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` (`Market.Infrastructure/Database/Seeders`) ubacuje i:
 
-- **98 lijekova** u 4 grupe (kardiovaskularni, antidijabetici, astma/KOPB, antibiotici), podaci u `MedicineSeedData.cs`. 85 ih je s Pozitivne A liste lijekova Kantona Sarajevo (ATC, proizvođač, pakovanje, cijena koju priznaje Zavod, participacija 0 KM), a 13 nije na listi (stvarni preparati, približne cijene).
+- **97 lijekova** u 4 grupe (kardiovaskularni, antidijabetici, astma/KOPB, antibiotici), podaci u `MedicineSeedData.cs`. 85 ih je s Pozitivne A liste lijekova Kantona Sarajevo (ATC, proizvođač, pakovanje, cijena koju priznaje Zavod, participacija 0 KM), a 12 nije na listi (stvarni preparati, približne cijene).
 - **10 pacijenata** s ispravnim JMBG-om, raspoređenih na dva doktora; Selma, Haris i Merima su povezani s nalozima `patient1..3`.
 - **14 nalaza specijalista** (MKB-10 šifre: hipertenzija, dijabetes, astma, KOPB, infekcije) koji odgovaraju seed lijekovima.
-- **190 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
+- **188 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
 - **6 zahtjeva za terapiju** za naloge `patient1..3`: na čekanju, prihvaćeni i odbijeni s razlogom. Selma (`patient1`) ima sva tri statusa.
 - **1 terapija** (Selma, Glucophage 1-0-1, 90 dana), propisana iz njenog prihvaćenog zahtjeva. Harisov prihvaćen zahtjev (Amlopin) je bez terapije, pa se na njemu može isprobati propisivanje.
 - **3 obavijesti** za Selmu: jedna pročitana (prihvaćen zahtjev) i dvije nepročitane (odbijen zahtjev, propisana terapija).
