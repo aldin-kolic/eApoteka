@@ -38,8 +38,14 @@ export class ListMyTherapiesRequest extends BasePagedQuery {
 }
 
 export interface ListMyTherapiesQueryItemDto extends ListTherapiesQueryItemDto {
-    /** Koliko kutija pacijent još može podići. */
+    /** Id stavke terapije. */
+    id: number;
+    /** Koliko kutija pacijent još može podići do kraja terapije (propušteni mjeseci propadaju). */
     boxesRemaining: number;
+    /** Koliko kutija može podići danas. */
+    boxesAllowedNow: number;
+    /** Od kojeg dana može podići sljedeće kutije ("yyyy-MM-dd"); null = nema više podizanja. */
+    nextPickupDate: string | null;
 }
 
 export interface ListMyTherapiesQueryDto extends Omit<ListTherapiesQueryDto, 'items'> {
@@ -63,8 +69,16 @@ export interface LookupTherapiesPatientDto {
     dateOfBirth: string;
 }
 
+export interface LookupTherapiesItemDto extends ListMyTherapiesQueryItemDto {
+    /** Koliko kutija ima na lageru (bez isteklih serija). */
+    availableQuantity: number;
+}
+
 /** Bez dijagnoze i QR koda: farmaceutu za izdavanje ne trebaju. */
-export type LookupTherapiesTherapyDto = Omit<ListMyTherapiesQueryDto, 'diagnosisCode' | 'diagnosis' | 'qrCode'>;
+export interface LookupTherapiesTherapyDto
+    extends Omit<ListMyTherapiesQueryDto, 'diagnosisCode' | 'diagnosis' | 'qrCode' | 'items'> {
+    items: LookupTherapiesItemDto[];
+}
 
 export interface LookupTherapiesResponse {
     patient: LookupTherapiesPatientDto;

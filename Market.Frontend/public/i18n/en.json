@@ -778,6 +778,8 @@
       "NO_DATA": "You have no prescribed therapies",
       "DOCTOR": "Doctor: {{name}}",
       "BOXES_REMAINING": "Boxes remaining: {{remaining}} of {{total}} ({{size}} pcs per box)",
+      "PICKUP_NOW": "Boxes you can pick up today: {{boxes}}",
+      "NEXT_PICKUP": "Next pickup from {{date}}",
       "SHOW_QR": "Show QR",
       "QR_TITLE": "Therapy QR code",
       "QR_HINT": "Show this code to the pharmacist."
@@ -832,14 +834,35 @@
   },
   "DISPENSING": {
     "TITLE": "Dispensing",
-    "SUBTITLE": "Find a patient by JMBG or therapy QR code",
+    "SUBTITLE": "Find a patient and dispense medicines",
     "CODE": "JMBG or QR code",
     "CODE_HINT": "Type the JMBG or scan the code with a scanner",
     "FIND": "Find",
     "START": "Enter or scan a code to see the prescribed therapy.",
     "NOT_FOUND": "No patient or therapy matches the entered code.",
     "NO_THERAPIES": "The patient has no active or upcoming therapies.",
-    "DATE_OF_BIRTH": "Date of birth: {{date}}"
+    "DATE_OF_BIRTH": "Date of birth: {{date}}",
+    "FORM": {
+      "QUANTITY": "Boxes",
+      "LIMITS": "Max today: {{allowed}}, in stock: {{available}}",
+      "IN_STOCK": "in stock: {{available}}",
+      "OUT_OF_STOCK": "Out of stock",
+      "OFF_LIST_TITLE": "Off-list medicines",
+      "OFF_LIST_HINT": "Dispensed on prescription, the patient pays the full price.",
+      "ADD": "Add off-list medicine",
+      "REMOVE": "Remove medicine",
+      "PRESCRIPTION": "Prescription provided",
+      "PRESCRIPTION_REQUIRED": "An off-list medicine requires a prescription",
+      "ONE_THERAPY": "One dispensing can only include medicines from one therapy. Dispense the others separately.",
+      "DISPENSE": "Dispense",
+      "SAVED": "Medicines have been dispensed."
+    },
+    "CONFIRM": {
+      "TITLE": "Confirm dispensing",
+      "PATIENT": "Patient:",
+      "BOXES": "Boxes: {{quantity}}",
+      "OFF_LIST": "(off-list, on prescription)"
+    }
   },
   "NOTIFICATIONS": {
     "TITLE": "Notifications",

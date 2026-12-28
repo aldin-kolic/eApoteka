@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>{{ 'DISPENSING.CONFIRM.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <p>{{ 'DISPENSING.CONFIRM.PATIENT' | translate }} <strong>{{ data.patientName }}</strong></p>
+  <ul>
+    @for (line of data.lines; track $index) {
+      <li>
+        <span>
+          {{ line.name }}
+          @if (line.offList) { <span class="off-list">{{ 'DISPENSING.CONFIRM.OFF_LIST' | translate }}</span> }
+        </span>
+        <strong>{{ 'DISPENSING.CONFIRM.BOXES' | translate: { quantity: line.quantity } }}</strong>
+      </li>
+    }
+  </ul>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <!-- fokus je na "Otkazi": Enter sa skenera tako ne moze potvrditi izdavanje -->
+  <button mat-button type="button" cdkFocusInitial [mat-dialog-close]="false">{{ 'DIALOGS.BUTTONS.CANCEL' | translate }}</button>
+  <button mat-flat-button type="button" color="primary" [mat-dialog-close]="true">{{ 'DISPENSING.FORM.DISPENSE' | translate }}</button>
+</mat-dialog-actions>
