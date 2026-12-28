@@ -21,3 +21,4 @@ ASP.NET Core Web API (.NET 10). Pokretanje, korisnici i okruženja su opisani u 
 - Datumi se u bazi čuvaju u UTC i u JSON-u idu sa oznakom `Z`.
 - Tijela zahtjeva i odgovora se ne loguju (lozinke, tokeni).
 - MediatR ostaje na verziji 12.x: od verzije 13 traži komercijalnu licencu.
+- QuestPDF (PDF dokumenti) koristi licencu Community, podešenu u `DependencyInjection.AddPdf`.
