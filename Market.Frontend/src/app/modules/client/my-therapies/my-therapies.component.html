@@ -50,13 +50,21 @@
                 }
             </ul>
 
-            <!-- zavrsena terapija se vise ne moze podici, pa nema ni koda -->
-            @if (status !== 'FINISHED') {
-            <button mat-flat-button color="primary" type="button" (click)="showQr(therapy)">
-                <mat-icon>qr_code_2</mat-icon>
-                {{ 'THERAPIES.MY.SHOW_QR' | translate }}
-            </button>
-            }
+            <div class="actions">
+                <!-- zavrsena terapija se vise ne moze podici, pa nema ni koda -->
+                @if (status !== 'FINISHED') {
+                <button mat-flat-button color="primary" type="button" (click)="showQr(therapy)">
+                    <mat-icon>qr_code_2</mat-icon>
+                    {{ 'THERAPIES.MY.SHOW_QR' | translate }}
+                </button>
+                }
+                <button mat-stroked-button color="primary" type="button"
+                    [disabled]="pdf.isDownloading()"
+                    (click)="pdf.download(therapy.id)">
+                    <mat-icon>download</mat-icon>
+                    {{ 'THERAPIES.DOWNLOAD_PDF' | translate }}
+                </button>
+            </div>
         </article>
         } @empty {
         <div class="card state">

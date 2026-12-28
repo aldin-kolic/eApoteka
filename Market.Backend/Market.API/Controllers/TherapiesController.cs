@@ -1,4 +1,5 @@
 using Market.Application.Modules.Therapies.Commands.Create;
+using Market.Application.Modules.Therapies.Queries.GetPdf;
 using Market.Application.Modules.Therapies.Queries.List;
 using Market.Application.Modules.Therapies.Queries.ListMy;
 using Market.Shared.Constants;
@@ -13,6 +14,15 @@ public class TherapiesController(ISender sender) : ControllerBase
     public async Task<PageResult<ListMyTherapiesQueryDto>> ListMy([FromQuery] ListMyTherapiesQuery query, CancellationToken ct)
     {
         return await sender.Send(query, ct);
+    }
+
+    // Bez policy-ja, jer PDF preuzimaju i doktor i pacijent; ko smije koju terapiju provjerava handler (ostali -> 404)
+    [HttpGet("Therapies/{id:int}/pdf")]
+    [Authorize]
+    public async Task<IActionResult> GetPdf(int id, CancellationToken ct)
+    {
+        var pdf = await sender.Send(new GetTherapyPdfQuery { Id = id }, ct);
+        return File(pdf, "application/pdf", $"terapija-{id}.pdf");
     }
 
     [HttpGet("Patients/{patientId:int}/Therapies")]

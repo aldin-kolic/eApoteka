@@ -104,6 +104,7 @@ dotnet run --project Market.API
 | Propisivanje terapije (wizard u 5 koraka) | `/doctor/therapies/new` | `POST /Therapies` | doktor |
 | Terapije pacijenta (kartica u kartonu, paging) | `/doctor/patients/:id` | `/Patients/{patientId}/Therapies` | doktor |
 | Moje terapije (kartice, paging, QR kod) | `/client/therapies` | `/Therapies/my` | pacijent |
+| PDF terapije (preuzimanje) | `/client/therapies`, `/doctor/patients/:id` | `/Therapies/{id}/pdf` | pacijent, doktor |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
@@ -221,6 +222,16 @@ dotnet run --project Market.API
 - U QR kodu je samo **slučajan kod** (`Therapy.QrCode`, GUID), koji server dodijeli pri propisivanju. Nije Id, jer se on može pogađati, a nema ni JMBG-a ni dijagnoze, jer QR može pročitati svako ko ga vidi.
 - Kod je jedinstven i u bazi (indeks). Migracija postojećim terapijama prvo upiše različite kodove, pa tek onda napravi indeks.
 - Backend šalje samo tekst koda, a sliku crta frontend (`angularx-qrcode`; verzija 21 zbog Angulara 21).
+
+### PDF terapije
+
+- Dugme **„Preuzmi PDF”** je na svakoj terapiji, i završenoj: pacijentu na „Moje terapije”, doktoru u kartonu pacijenta.
+- U PDF-u su podaci apoteke, pacijent, doktor, dijagnoza, trajanje i lijekovi (oblik, doziranje, broj kutija, upute). **JMBG-a nema**, jer se PDF lako proslijedi dalje. Dokument je uvijek na bosanskom.
+- `GET /Therapies/{id}/pdf` traži samo prijavu, a pristup provjerava handler: terapiju dobiju **pacijentov doktor i sam pacijent**, a svi ostali **404**, kao da ne postoji.
+- Lijek koji je u međuvremenu obrisan iz šifarnika ostaje u PDF-u.
+- PDF se pravi pri svakom pozivu i nigdje se ne snima. Handler skupi podatke, a crta ih `TherapyPdfGenerator` (`Market.Infrastructure/Pdf`) iza interfejsa `ITherapyPdfGenerator`.
+- Biblioteka je **QuestPDF** s licencom Community: besplatna je za učenje i za prihod ispod 1M USD godišnje ([uslovi](https://www.questpdf.com/license/guide.html)). Za komercijalnu upotrebu provjerite uslove.
+- Frontend fajl traži kroz `HttpClient` (`responseType: 'blob'`), jer običan link ne šalje token.
 
 ### Obavijesti
 

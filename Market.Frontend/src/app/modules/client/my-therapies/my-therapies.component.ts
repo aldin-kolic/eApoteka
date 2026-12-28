@@ -5,6 +5,7 @@ import { ListMyTherapiesQueryDto, ListMyTherapiesRequest } from '../../../api-se
 import { TherapiesApiService } from '../../../api-services/therapies/therapies-api.service';
 import { BaseListPagedComponent } from '../../../core/components/base-classes/base-list-paged-component';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
+import { TherapyPdfService } from '../../shared/services/therapy-pdf.service';
 import { THERAPY_STATUS_CLASSES, therapyStatusOf } from '../../shared/therapy-status';
 import { TherapyQrDialogComponent } from './therapy-qr-dialog/therapy-qr-dialog.component';
 
@@ -23,6 +24,7 @@ export class MyTherapiesComponent
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
 
+  readonly pdf = inject(TherapyPdfService);
   readonly statusClasses = THERAPY_STATUS_CLASSES;
   readonly statusOf = therapyStatusOf;
 
