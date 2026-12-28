@@ -105,6 +105,7 @@ dotnet run --project Market.API
 | Terapije pacijenta (kartica u kartonu, paging) | `/doctor/patients/:id` | `/Patients/{patientId}/Therapies` | doktor |
 | Moje terapije (kartice, paging, QR kod) | `/client/therapies` | `/Therapies/my` | pacijent |
 | PDF terapije (preuzimanje) | `/client/therapies`, `/doctor/patients/:id` | `/Therapies/{id}/pdf` | pacijent, doktor |
+| Pronalazak pacijenta u apoteci (JMBG, skener ili QR kod) | `/pharmacist/dispensing` | `POST /Therapies/lookup` | farmaceut |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
@@ -232,6 +233,19 @@ dotnet run --project Market.API
 - PDF se pravi pri svakom pozivu i nigdje se ne snima. Handler skupi podatke, a crta ih `TherapyPdfGenerator` (`Market.Infrastructure/Pdf`) iza interfejsa `ITherapyPdfGenerator`.
 - Biblioteka je **QuestPDF** s licencom Community: besplatna je za učenje i za prihod ispod 1M USD godišnje ([uslovi](https://www.questpdf.com/license/guide.html)). Za komercijalnu upotrebu provjerite uslove.
 - Frontend fajl traži kroz `HttpClient` (`responseType: 'blob'`), jer običan link ne šalje token.
+
+### Pronalazak pacijenta u apoteci
+
+- Stranica **„Izdavanje”** (`/pharmacist/dispensing`): farmaceut upiše ili skenira kod i vidi pacijenta, njegove terapije, doziranje i preostale kutije. Samo izdavanje dolazi u #18.
+- **Jedno polje prima dvije vrste koda**: JMBG ili QR kod terapije (GUID).
+  - *JMBG* → aktivne terapije i one koje još nisu počele, bez završenih. Pacijent bez takvih terapija → 200 i prazna lista.
+  - *QR kod* → samo ta terapija. Prikaže se i završena, sa statusom „Završena”, da farmaceut vidi razlog.
+- **Ručni skener** radi kao tastatura: upiše kod u polje i pošalje Enter, pa ne treba poseban kod. Barkod mora sadržavati JMBG. Poslije pretrage polje opet ima fokus i označen tekst, pa sljedeće skeniranje zamijeni stari kod.
+- Skeniranje kamerom nije podržano.
+- `POST /Therapies/lookup` je POST iako samo čita: JMBG bi u adresi završio u logovima, a tijelo zahtjeva se ne loguje. Zato ga nema ni u poruci greške.
+- Neispravan kod → **400**, nepoznat → **404**, ostale uloge → **403**.
+- Farmaceut **ne vidi dijagnozu**, a u odgovoru nema ni JMBG-a ni QR koda.
+- Lijek koji je u međuvremenu obrisan iz šifarnika ostaje u terapiji.
 
 ### Obavijesti
 
