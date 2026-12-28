@@ -2,6 +2,7 @@ using Market.Application.Modules.Therapies.Commands.Create;
 using Market.Application.Modules.Therapies.Queries.GetPdf;
 using Market.Application.Modules.Therapies.Queries.List;
 using Market.Application.Modules.Therapies.Queries.ListMy;
+using Market.Application.Modules.Therapies.Queries.Lookup;
 using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
@@ -23,6 +24,14 @@ public class TherapiesController(ISender sender) : ControllerBase
     {
         var pdf = await sender.Send(new GetTherapyPdfQuery { Id = id }, ct);
         return File(pdf, "application/pdf", $"terapija-{id}.pdf");
+    }
+
+    // POST iako samo čita: kod može biti JMBG, a adresa zahtjeva (za razliku od tijela) završi u logovima
+    [HttpPost("Therapies/lookup")]
+    [Authorize(Policy = PolicyNames.Pharmacist)]
+    public async Task<LookupTherapiesQueryDto> Lookup(LookupTherapiesQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
     }
 
     [HttpGet("Patients/{patientId:int}/Therapies")]
