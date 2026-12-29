@@ -88,6 +88,16 @@ export class DispensingFormComponent implements OnInit {
     return this.selectedTherapies.length > 0 || this.form.controls.offList.length > 0;
   }
 
+  /** Koliko pacijent placa za sve sto je trenutno upisano; neispravna polja se ne racunaju. */
+  protected get total(): number {
+    const therapyItems = this.found().therapies.flatMap((therapy) => therapy.items);
+    const amounts = [
+      ...therapyItems.map((item) => amountOf(item, this.quantityOf(item))),
+      ...this.form.controls.offList.controls.map((row) => amountOf(row.controls.medicine.value, row.controls.quantity)),
+    ];
+    return roundMoney(amounts.reduce((sum, amount) => sum + amount, 0));
+  }
+
   protected addOffListItem(): void {
     this.form.controls.offList.push(this.createOffListItem());
     this.medicineSearches.push(new MedicineSearch(this.stockApi, false));
@@ -117,9 +127,16 @@ export class DispensingFormComponent implements OnInit {
           name: `${item.medicineName} (${item.medicineForm})`,
           quantity: this.quantityOf(item)!.value!,
           offList: false,
+          amount: amountOf(item, this.quantityOf(item)),
         })),
-        ...offList.map((row) => ({ name: displayMedicine(row.medicine), quantity: row.quantity!, offList: true })),
+        ...this.form.controls.offList.controls.map(({ controls: { medicine, quantity } }) => ({
+          name: displayMedicine(medicine.value),
+          quantity: quantity.value!,
+          offList: true,
+          amount: amountOf(medicine.value, quantity),
+        })),
       ],
+      total: this.total,
     };
     const command: CreateDispensingCommand = {
       patientId: patient.id,
@@ -130,6 +147,7 @@ export class DispensingFormComponent implements OnInit {
         quantity: row.quantity!,
         prescriptionConfirmed: row.prescriptionConfirmed,
       })),
+      expectedToPay: data.total,
     };
 
     this.dialog
@@ -180,6 +198,16 @@ export class DispensingFormComponent implements OnInit {
     });
     return item;
   }
+}
+
+/** Iznos za jedan lijek: 0 dok nije izabran ili dok broj kutija nije ispravan. */
+function amountOf(medicine: { patientPaysPerBox: number } | null, quantity?: FormControl<number | null>): number {
+  return medicine && quantity?.valid ? roundMoney(medicine.patientPaysPerBox * (quantity.value ?? 0)) : 0;
+}
+
+/** JavaScript racuna u double (0.1 + 0.2 = 0.30000000000000004), a server poredi tacan iznos. */
+function roundMoney(amount: number): number {
+  return Math.round(amount * 100) / 100;
 }
 
 function quantityValidators(max?: number) {

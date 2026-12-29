@@ -1,3 +1,4 @@
+using Market.Application.Modules.Stock.Queries.ListMedicines;
 using Market.Application.Modules.Therapies.Queries.Lookup;
 using Market.Domain.Entities.Dispensings;
 using Market.Domain.Entities.Medicines;
@@ -42,12 +43,14 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
     {
         object[] invalid =
         [
-            new { PatientId = 1 }, // nijedan lijek
-            new { PatientId = 1, TherapyId = 1, TherapyItems = new[] { Item(1, 0) } },
-            new { PatientId = 1, TherapyId = 1, TherapyItems = new[] { Item(1, 1), Item(1, 1) } },
-            new { PatientId = 1, TherapyItems = new[] { Item(1, 1) } }, // bez terapije
-            new { PatientId = 1, TherapyId = 1, OffListItems = new[] { OffList(1, 1) } }, // terapija bez stavki
-            new { PatientId = 1, OffListItems = new[] { OffList(1, 1, prescription: false) } }
+            new { ExpectedToPay = 0, PatientId = 1 }, // nijedan lijek
+            new { ExpectedToPay = 0, PatientId = 1, TherapyId = 1, TherapyItems = new[] { Item(1, 0) } },
+            new { ExpectedToPay = 0, PatientId = 1, TherapyId = 1, TherapyItems = new[] { Item(1, 1), Item(1, 1) } },
+            new { ExpectedToPay = 0, PatientId = 1, TherapyItems = new[] { Item(1, 1) } }, // bez terapije
+            new { ExpectedToPay = 0, PatientId = 1, TherapyId = 1, OffListItems = new[] { OffList(1, 1) } }, // terapija bez stavki
+            new { ExpectedToPay = 0, PatientId = 1, OffListItems = new[] { OffList(1, 1, prescription: false) } },
+            new { PatientId = 1, OffListItems = new[] { OffList(1, 1) } }, // bez iznosa
+            new { ExpectedToPay = -1, PatientId = 1, OffListItems = new[] { OffList(1, 1) } }
         ];
 
         foreach (var body in invalid)
@@ -189,9 +192,9 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
 
         object[] bodies =
         [
-            new { PatientId = int.MaxValue, TherapyId = therapy.Id, TherapyItems = new[] { Item(itemId, 1) } },
-            new { other.PatientId, TherapyId = therapy.Id, TherapyItems = new[] { Item(itemId, 1) } },
-            new { other.PatientId, TherapyId = other.Id, TherapyItems = new[] { Item(itemId, 1) } }
+            new { ExpectedToPay = 0, PatientId = int.MaxValue, TherapyId = therapy.Id, TherapyItems = new[] { Item(itemId, 1) } },
+            new { ExpectedToPay = 0, other.PatientId, TherapyId = therapy.Id, TherapyItems = new[] { Item(itemId, 1) } },
+            new { ExpectedToPay = 0, other.PatientId, TherapyId = other.Id, TherapyItems = new[] { Item(itemId, 1) } }
         ];
 
         foreach (var body in bodies)
@@ -221,7 +224,7 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
         var medicine = await AddMedicineAsync(isOnList: false, (300, 10));
         var patientId = await AddPatientAsync();
 
-        var response = await PostAsync(new { PatientId = patientId, OffListItems = new[] { OffList(medicine.Id, 3) } });
+        var response = await PostAsync(new { ExpectedToPay = 0, PatientId = patientId, OffListItems = new[] { OffList(medicine.Id, 3) } });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         await AssertStockAsync(medicine, 7);
@@ -236,7 +239,7 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
     {
         var medicine = await AddMedicineAsync(isOnList: true, (300, 10));
 
-        var response = await PostAsync(new { PatientId = await AddPatientAsync(), OffListItems = new[] { OffList(medicine.Id, 1) } });
+        var response = await PostAsync(new { ExpectedToPay = 0, PatientId = await AddPatientAsync(), OffListItems = new[] { OffList(medicine.Id, 1) } });
 
         await AssertConflictAsync(response, "samo po terapiji");
     }
@@ -263,6 +266,88 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
         Assert.DoesNotContain(onList.Name, await client.GetStringAsync($"/Stock/medicines?IsOnList=false&Search={onList.Name}"));
     }
 
+    // ---------------------------------------------------------------- Cijena
+
+    [Fact]
+    public async Task Create_SavesPrices_ParticipationForOnList_FullPriceForOffList()
+    {
+        // Lijek s liste se uzima iz dvije serije, pa su to dvije stavke
+        var onList = await AddMedicineAsync(isOnList: true, (300, 10), (60, 1));
+        var offList = await AddMedicineAsync(isOnList: false, (300, 10));
+        await SetPriceAsync(onList, 11.40m, 2.85m);
+        await SetPriceAsync(offList, 16.10m, null);
+        var therapy = await AddTherapyAsync(onList, startOffset: 0, dosage: "1-0-1");
+
+        var response = await DispenseAsync(therapy, 2, expectedToPay: 54.00m, OffList(offList.Id, 3));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var saved = await GetDispensingAsync(therapy);
+        Assert.Equal(71.10m, saved.TotalFullPrice);
+        Assert.Equal(54.00m, saved.TotalToPay);
+        Assert.Equal([2.85m, 2.85m], saved.Items.Where(x => x.MedicineId == onList.Id).Select(x => x.PatientPays));
+        Assert.All(saved.Items.Where(x => x.MedicineId == onList.Id), x => Assert.Equal(11.40m, x.UnitPrice));
+        var offListItem = saved.Items.Single(x => x.MedicineId == offList.Id);
+        Assert.Equal((16.10m, 48.30m), (offListItem.UnitPrice, offListItem.PatientPays));
+    }
+
+    [Fact]
+    public async Task Create_OffListMedicineInTherapy_PatientPaysFullPrice()
+    {
+        var medicine = await AddMedicineAsync(isOnList: false, (300, 10));
+        await SetPriceAsync(medicine, 12.00m, null);
+        var therapy = await AddTherapyAsync(medicine, startOffset: 0);
+
+        Assert.Equal(HttpStatusCode.Created, (await DispenseAsync(therapy, 1, expectedToPay: 12.00m)).StatusCode);
+        Assert.Equal(12.00m, (await GetDispensingAsync(therapy)).TotalToPay);
+    }
+
+    [Fact]
+    public async Task Create_PriceChangedLater_OldDispensingKeepsItsPrice()
+    {
+        var medicine = await AddMedicineAsync(isOnList: true, (300, 10));
+        await SetPriceAsync(medicine, 4.20m, 1.00m);
+        var therapy = await AddTherapyAsync(medicine, startOffset: 0);
+        await DispenseAsync(therapy, 1, expectedToPay: 1.00m);
+
+        await SetPriceAsync(medicine, 9.00m, 5.00m);
+
+        var saved = await GetDispensingAsync(therapy);
+        Assert.Equal((4.20m, 1.00m), (saved.TotalFullPrice, saved.TotalToPay));
+        Assert.Equal((4.20m, 1.00m), (saved.Items.Single().UnitPrice, saved.Items.Single().PatientPays));
+    }
+
+    [Fact]
+    public async Task Create_PriceChangedSinceShown_Returns409_AndStockIsUntouched()
+    {
+        var medicine = await AddMedicineAsync(isOnList: true, (300, 10));
+        await SetPriceAsync(medicine, 4.20m, 1.00m);
+        var therapy = await AddTherapyAsync(medicine, startOffset: 0);
+        var shown = (await LookupItemAsync(therapy)).PatientPaysPerBox;
+        await SetPriceAsync(medicine, 4.20m, 1.50m);
+
+        await AssertConflictAsync(await DispenseAsync(therapy, 1, expectedToPay: shown), "Cijena se u međuvremenu promijenila");
+
+        await AssertStockAsync(medicine, 10);
+        Assert.False(await QueryAsync(db => db.Dispensings.AnyAsync(x => x.TherapyId == therapy.Id)));
+    }
+
+    [Fact]
+    public async Task LookupAndStock_ReturnPricePerBox()
+    {
+        var onList = await AddMedicineAsync(isOnList: true, (300, 10));
+        var offList = await AddMedicineAsync(isOnList: false, (300, 10));
+        await SetPriceAsync(onList, 4.20m, 1.00m);
+        await SetPriceAsync(offList, 16.00m, null);
+
+        var item = await LookupItemAsync(await AddTherapyAsync(onList, startOffset: 0));
+        Assert.Equal((true, 4.20m, 1.00m), (item.IsOnList, item.UnitPrice, item.PatientPaysPerBox));
+
+        var page = await (await PharmacistAsync())
+            .GetFromJsonAsync<StockPageDto>($"/Stock/medicines?IsOnList=false&Search={offList.Name}");
+        var stock = Assert.Single(page!.Items);
+        Assert.Equal((false, 16.00m, 16.00m), (stock.IsOnList, stock.UnitPrice, stock.PatientPaysPerBox));
+    }
+
     // ---------------------------------------------------------------- Pomoćne metode
 
     private static object Item(int therapyItemId, int quantity) => new { TherapyItemId = therapyItemId, Quantity = quantity };
@@ -275,8 +360,13 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
 
     private async Task<HttpResponseMessage> PostAsync(object body) => await (await PharmacistAsync()).PostAsJsonAsync(Url, body);
 
-    private Task<HttpResponseMessage> DispenseAsync(TherapyEntity therapy, int quantity, params object[] offList) => PostAsync(new
+    private Task<HttpResponseMessage> DispenseAsync(TherapyEntity therapy, int quantity, params object[] offList) =>
+        DispenseAsync(therapy, quantity, expectedToPay: 0m, offList);
+
+    private Task<HttpResponseMessage> DispenseAsync(
+        TherapyEntity therapy, int quantity, decimal expectedToPay, params object[] offList) => PostAsync(new
     {
+        ExpectedToPay = expectedToPay,
         therapy.PatientId,
         TherapyId = therapy.Id,
         TherapyItems = new[] { Item(therapy.Items.Single().Id, quantity) },
@@ -319,6 +409,8 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
                 Form = "tableta",
                 PackageSize = 30,
                 IsOnList = isOnList,
+                // Cijena je 0 (iznos za platiti je 0); testovi cijene je postave sa SetPriceAsync
+                ParticipationAmount = isOnList ? 0m : null,
                 StockBatches = batches.Select((x, i) => new StockBatchEntity
                 {
                     BatchNumber = $"S{i}",
@@ -331,6 +423,17 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
             await db.SaveChangesAsync();
             return medicine;
         });
+
+    private Task SetPriceAsync(MedicineEntity medicine, decimal price, decimal? participation) => QueryAsync(async db =>
+    {
+        var saved = await db.Medicines.SingleAsync(x => x.Id == medicine.Id);
+        saved.Price = price;
+        saved.ParticipationAmount = participation;
+        return await db.SaveChangesAsync();
+    });
+
+    private Task<DispensingEntity> GetDispensingAsync(TherapyEntity therapy) =>
+        QueryAsync(db => db.Dispensings.AsNoTracking().Include(x => x.Items).SingleAsync(x => x.TherapyId == therapy.Id));
 
     private Task<int> AddPatientAsync() => QueryAsync(async db =>
     {
@@ -374,6 +477,8 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
     }
 
     private sealed record CreatedIdDto(int Id);
+
+    private sealed record StockPageDto(List<ListStockMedicinesQueryDto> Items);
 
     private sealed record ErrorMessageDto(string Message);
 }

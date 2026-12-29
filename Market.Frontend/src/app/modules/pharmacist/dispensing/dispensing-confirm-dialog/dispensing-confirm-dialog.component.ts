@@ -3,7 +3,9 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 export interface DispensingConfirmData {
   patientName: string;
-  lines: { name: string; quantity: number; offList: boolean }[];
+  lines: { name: string; quantity: number; offList: boolean; amount: number }[];
+  /** Koliko pacijent placa, u KM. */
+  total: number;
 }
 
 /** Potvrda prije izdavanja: kome i sta se izdaje. Zatvara se sa true samo na "Izdaj". */

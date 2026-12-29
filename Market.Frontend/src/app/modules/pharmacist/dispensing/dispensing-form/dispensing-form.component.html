@@ -27,6 +27,12 @@
                   {{ 'THERAPIES.MY.BOXES_REMAINING' | translate: { remaining: item.boxesRemaining, total: item.boxesNeeded, size: item.packageSize } }}
                 </p>
               }
+              @if (status !== 'FINISHED') {
+                <p class="secondary">
+                  {{ (item.isOnList ? 'DISPENSING.FORM.PRICE_ON_LIST' : 'DISPENSING.FORM.PRICE_OFF_LIST')
+                    | translate: { pays: (item.patientPaysPerBox | number: '1.2-2'), price: (item.unitPrice | number: '1.2-2') } }}
+                </p>
+              }
               @if (status === 'ACTIVE') {
                 <p class="secondary">
                   {{ 'DISPENSING.FORM.LIMITS' | translate: { allowed: item.boxesAllowedNow, available: item.availableQuantity } }}
@@ -89,6 +95,13 @@
           <mat-icon>delete</mat-icon>
         </button>
 
+        @if (row.controls.medicine.value; as medicine) {
+          <p class="secondary row-price">
+            {{ (medicine.isOnList ? 'DISPENSING.FORM.PRICE_ON_LIST' : 'DISPENSING.FORM.PRICE_OFF_LIST')
+            | translate: { pays: (medicine.patientPaysPerBox | number: '1.2-2'), price: (medicine.unitPrice | number: '1.2-2') } }}
+          </p>
+        }
+
         <div class="prescription">
           <mat-checkbox formControlName="prescriptionConfirmed">
             {{ 'DISPENSING.FORM.PRESCRIPTION' | translate }}
@@ -121,6 +134,11 @@
     <mat-error class="one-therapy">{{ 'DISPENSING.FORM.ONE_THERAPY' | translate }}</mat-error>
   }
   <div class="actions">
+    @if (hasSelection) {
+      <p class="total" aria-live="polite">
+        {{ 'DISPENSING.TOTAL' | translate }} <strong class="nowrap">{{ total | number: '1.2-2' }} KM</strong>
+      </p>
+    }
     <button mat-flat-button type="button" color="primary"
       [disabled]="!hasSelection || isSaving || selectedTherapies.length > 1" (click)="dispense()">
       <mat-icon>medication</mat-icon>

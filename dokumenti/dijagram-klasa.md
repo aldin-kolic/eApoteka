@@ -123,6 +123,8 @@ classDiagram
         +int? TherapyId
         +Therapy? Therapy
         +DispensingStatus Status
+        +decimal TotalFullPrice
+        +decimal TotalToPay
         +List~DispensingItem~ Items
         +List~Payment~ Payments
     }
@@ -137,6 +139,8 @@ classDiagram
         +int? TherapyItemId
         +TherapyItem? TherapyItem
         +int Quantity
+        +decimal UnitPrice
+        +decimal PatientPays
         +bool PrescriptionConfirmed
     }
 
@@ -234,6 +238,12 @@ classDiagram
     }
     note for FefoAllocator "Prvo serija kojoj najprije ističe rok; null = nema dovoljno"
 
+    class PriceCalculator {
+        <<static>>
+        +Calculate(bool isOnList, decimal price, decimal? participation, int quantity)$ PriceResult
+    }
+    note for PriceCalculator "S liste: participacija, van liste: puna cijena"
+
     note for Therapy "QrCode je slučajan kod, bez podataka o pacijentu"
 
     class TherapyRequestStatus {
@@ -289,6 +299,7 @@ classDiagram
     BoxCalculator ..> Dosage : dnevna doza
     PickupSchedule ..> Dosage : dnevna doza
     FefoAllocator ..> StockBatch : bira serije
+    DispensingItem ..> PriceCalculator : obračun cijene
     TherapyRequest --> TherapyRequestStatus
     Dispensing --> DispensingStatus
     Notification --> NotificationType

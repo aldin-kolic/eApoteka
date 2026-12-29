@@ -1,3 +1,5 @@
+using Market.Application.Modules.Dispensings;
+
 namespace Market.Application.Modules.Therapies.Queries.Lookup;
 
 public sealed class LookupTherapiesQueryHandler(IAppDbContext ctx, TimeProvider timeProvider)
@@ -71,6 +73,10 @@ public sealed class LookupTherapiesQueryHandler(IAppDbContext ctx, TimeProvider 
                         AvailableQuantity = i.Medicine.StockBatches
                             .Where(b => !b.IsDeleted && !i.Medicine.IsDeleted && b.ExpiryDate >= today)
                             .Sum(b => b.QuantityAvailable),
+                        IsOnList = i.Medicine.IsOnList,
+                        UnitPrice = i.Medicine.Price,
+                        PatientPaysPerBox = PriceCalculator.Calculate(
+                            i.Medicine.IsOnList, i.Medicine.Price, i.Medicine.ParticipationAmount, 1).PatientPays,
                         PackageSize = i.Medicine.PackageSize,
                         Instructions = i.Instructions
                     })

@@ -26,6 +26,14 @@ public sealed class DispensingItemEntity : BaseEntity
     /// <summary>Broj kutija.</summary>
     public int Quantity { get; set; }
 
+    // Cijene su prepisane iz šifarnika u trenutku izdavanja: kasnija promjena cijene ne smije promijeniti staro izdavanje
+
+    /// <summary>Puna cijena jedne kutije, u KM.</summary>
+    public decimal UnitPrice { get; set; }
+
+    /// <summary>Koliko pacijent plaća za sve kutije ove stavke, u KM.</summary>
+    public decimal PatientPays { get; set; }
+
     /// <summary>Farmaceut je potvrdio da je vidio recept. Obavezno za lijek mimo terapije.</summary>
     public bool PrescriptionConfirmed { get; set; }
 }

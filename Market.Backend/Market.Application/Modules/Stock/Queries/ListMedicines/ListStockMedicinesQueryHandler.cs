@@ -1,3 +1,5 @@
+using Market.Application.Modules.Dispensings;
+
 namespace Market.Application.Modules.Stock.Queries.ListMedicines;
 
 public sealed class ListStockMedicinesQueryHandler(IAppDbContext ctx, TimeProvider timeProvider)
@@ -39,6 +41,9 @@ public sealed class ListStockMedicinesQueryHandler(IAppDbContext ctx, TimeProvid
             x.Form,
             x.AtcCode,
             x.MinStockLevel,
+            x.IsOnList,
+            x.Price,
+            x.ParticipationAmount,
 
             // Zbir kolicina neisteklih serija (samo ovo se smije izdati)
             TotalAvailable = x.StockBatches
@@ -82,7 +87,10 @@ public sealed class ListStockMedicinesQueryHandler(IAppDbContext ctx, TimeProvid
                 ExpiredQuantity = x.ExpiredQuantity,
                 BelowMinimum = x.TotalAvailable < x.MinStockLevel,
                 NearestExpiry = x.NearestExpiry,
-                IsExpiringSoon = x.NearestExpiry != null && x.NearestExpiry <= expiringUntil
+                IsExpiringSoon = x.NearestExpiry != null && x.NearestExpiry <= expiringUntil,
+                IsOnList = x.IsOnList,
+                UnitPrice = x.Price,
+                PatientPaysPerBox = PriceCalculator.Calculate(x.IsOnList, x.Price, x.ParticipationAmount, 1).PatientPays
             });
 
         return await PageResult<ListStockMedicinesQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, cancellationToken);

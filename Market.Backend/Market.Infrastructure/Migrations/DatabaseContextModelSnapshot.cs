@@ -51,6 +51,14 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int?>("TherapyId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("TotalFullPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalToPay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PatientId");
@@ -85,6 +93,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<DateTime?>("ModifiedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("PatientPays")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<bool>("PrescriptionConfirmed")
                         .HasColumnType("bit");
 
@@ -96,6 +108,10 @@ namespace Market.Infrastructure.Migrations
 
                     b.Property<int?>("TherapyItemId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
