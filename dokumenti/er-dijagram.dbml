@@ -130,6 +130,9 @@ Table Dispensing {
   Status DispensingStatus
   TotalFullPrice decimal(18,2) [note: 'zbir punih cijena, u KM']
   TotalToPay decimal(18,2) [note: 'koliko placa pacijent, u KM']
+  CancelledAtUtc datetime2 [null, note: 'null = nije stornirano']
+  CancelledById int [null, ref: > User.Id, note: 'farmaceut koji je stornirao; Restrict']
+  CancellationReason nvarchar(500) [null, note: 'obavezan kod storna']
 }
 
 Table DispensingItem {
@@ -177,10 +180,15 @@ Table Payment {
 
 Table Refund {
   Id int [pk]
-  PaymentId int [ref: > Payment.Id]
-  ProcessedById int [ref: > User.Id]
-  Amount decimal(10,2)
-  Reason nvarchar
+  PaymentId int [ref: - Payment.Id, note: 'najviše jedan povrat po uplati (1:1), unique; Restrict']
+  CurrencyId int [ref: > Currency.Id, note: 'valuta uplate; Restrict']
+  Amount decimal(18,2) [note: 'isti iznos kao uplata']
+  AmountInBam decimal(18,2)
+  ExchangeRate decimal(18,6) [note: 'kurs uplate, ne kurs na dan storna']
+
+  Indexes {
+    PaymentId [unique]
+  }
 }
 
 // ===== Ostalo =====

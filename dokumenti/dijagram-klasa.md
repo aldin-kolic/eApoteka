@@ -125,6 +125,10 @@ classDiagram
         +DispensingStatus Status
         +decimal TotalFullPrice
         +decimal TotalToPay
+        +DateTime? CancelledAtUtc
+        +int? CancelledById
+        +User? CancelledBy
+        +string? CancellationReason
         +List~DispensingItem~ Items
         +Payment? Payment
     }
@@ -152,7 +156,7 @@ classDiagram
         +decimal Amount
         +decimal AmountInBam
         +decimal ExchangeRate
-        +List~Refund~ Refunds
+        +Refund? Refund
     }
 
     note for Payment "Najviše jedna po izdavanju; kurs se čuva iz trenutka uplate"
@@ -160,11 +164,14 @@ classDiagram
     class Refund {
         +int PaymentId
         +Payment Payment
-        +int ProcessedById
-        +User ProcessedBy
+        +int CurrencyId
+        +Currency Currency
         +decimal Amount
-        +string Reason
+        +decimal AmountInBam
+        +decimal ExchangeRate
     }
+
+    note for Refund "Prepisuje valutu, iznos i kurs uplate"
 
     class Currency {
         +string Code
@@ -286,6 +293,7 @@ classDiagram
     Medicine "1" -- "*" StockBatch
     Therapy "0..1" -- "*" Dispensing
     User "1" -- "*" Dispensing : farmaceut
+    User "0..1" -- "*" Dispensing : stornirao
     Dispensing "1" *-- "*" DispensingItem
     StockBatch "1" -- "*" DispensingItem
     Medicine "1" -- "*" DispensingItem
@@ -293,8 +301,8 @@ classDiagram
     Dispensing "1" -- "0..1" Payment
     Currency "1" -- "*" Payment
     Currency "1" *-- "*" ExchangeRate
-    Payment "1" -- "*" Refund
-    User "1" -- "*" Refund : obradio
+    Payment "1" -- "0..1" Refund
+    Currency "1" -- "*" Refund
 
     Patient ..> Jmbg : provjera JMBG-a
     TherapyItem ..> Dosage : provjera doziranja
