@@ -868,6 +868,31 @@
       "CURRENCY": "Payment currency:",
       "IN_EUR": "To pay in euros:",
       "RATE": "Rate: 1 KM = {{rate}} EUR"
+    },
+    "HISTORY": {
+      "TITLE": "Previous dispensings",
+      "PHARMACIST": "Pharmacist: {{name}}",
+      "BATCH": "batch {{batch}}",
+      "QUANTITY": "{{quantity}} boxes (batch {{batch}})",
+      "PAID": "Paid:",
+      "NOT_PAID": "No payment (0 KM)",
+      "CANCELLED": "Cancelled {{date}}, {{name}}. Reason: {{reason}}",
+      "NO_DATA": "Nothing has been dispensed to this patient yet.",
+      "STATUSES": {
+        "Completed": "Dispensed",
+        "Cancelled": "Cancelled"
+      }
+    },
+    "CANCEL": {
+      "TITLE": "Cancel dispensing",
+      "RETURN_BOXES": "Returned to stock, to the same batches:",
+      "REFUND": "Refund to patient:",
+      "RATE": "At the payment rate: 1 {{currency}} = {{rate}} KM",
+      "NO_REFUND": "Nothing was paid, so there is no refund.",
+      "REASON": "Reason for cancellation",
+      "REASON_REQUIRED": "Reason for cancellation is required",
+      "SUBMIT": "Cancel dispensing",
+      "SAVED": "The dispensing has been cancelled."
     }
   },
   "NOTIFICATIONS": {

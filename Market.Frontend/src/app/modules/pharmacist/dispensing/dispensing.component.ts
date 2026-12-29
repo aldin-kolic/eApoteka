@@ -57,7 +57,7 @@ export class DispensingComponent extends BaseComponent implements AfterViewInit 
     this.search(code);
   }
 
-  /** Trazi pacijenta; poziva se i poslije izdavanja, da se vide nove preostale kutije i lager. */
+  /** Trazi pacijenta; poziva se i poslije izdavanja ili storna, da se vide nove preostale kutije i lager. */
   protected search(code: string): void {
     this.clear();
     this.lastCode = code;

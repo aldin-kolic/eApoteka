@@ -6,8 +6,10 @@ import { StockMedicinesComponent } from './stock/stock-medicines/stock-medicines
 import { BatchesListComponent } from './batches/batches-list/batches-list.component';
 import { BatchCreateComponent } from './batches/batch-create/batch-create.component';
 import { DispensingComponent } from './dispensing/dispensing.component';
+import { DispensingCancelDialogComponent } from './dispensing/dispensing-cancel-dialog/dispensing-cancel-dialog.component';
 import { DispensingConfirmDialogComponent } from './dispensing/dispensing-confirm-dialog/dispensing-confirm-dialog.component';
 import { DispensingFormComponent } from './dispensing/dispensing-form/dispensing-form.component';
+import { PatientDispensingsComponent } from './dispensing/patient-dispensings/patient-dispensings.component';
 
 import { SharedModule } from '../shared/shared-module';
 import { AccountModule } from '../account/account-module';
@@ -20,8 +22,10 @@ import { AccountModule } from '../account/account-module';
     BatchesListComponent,
     BatchCreateComponent,
     DispensingComponent,
+    DispensingCancelDialogComponent,
     DispensingConfirmDialogComponent,
     DispensingFormComponent,
+    PatientDispensingsComponent,
   ],
   imports: [
     PharmacistRoutingModule,

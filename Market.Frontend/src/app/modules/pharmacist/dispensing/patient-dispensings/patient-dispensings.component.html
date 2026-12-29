@@ -1,0 +1,74 @@
+<section class="section-card">
+  <h2>{{ 'DISPENSING.HISTORY.TITLE' | translate }}</h2>
+
+  @if (cancelError) {
+    <div class="error-banner" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ cancelError }}</span>
+      <button mat-button type="button" (click)="refresh.emit()">{{ 'COMMON.REFRESH' | translate }}</button>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-banner" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage }}</span>
+      <button mat-button type="button" (click)="loadPagedData()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else {
+    <ul [class.loading]="isLoading">
+      @for (dispensing of items; track dispensing.id) {
+        <li>
+          <div class="dispensing-header">
+            <div>
+              <strong>{{ dispensing.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</strong>
+              <p class="secondary">{{ 'DISPENSING.HISTORY.PHARMACIST' | translate: { name: dispensing.pharmacistName } }}</p>
+            </div>
+            <span class="label" [class]="dispensing.status === 'Cancelled' ? 'danger' : 'success'">
+              {{ 'DISPENSING.HISTORY.STATUSES.' + dispensing.status | translate }}
+            </span>
+          </div>
+
+          @for (item of dispensing.items; track item.id) {
+            <p>
+              {{ item.medicineName }} ({{ item.medicineForm }}):
+              {{ 'DISPENSING.HISTORY.QUANTITY' | translate: { quantity: item.quantity, batch: item.batchNumber } }}
+            </p>
+          }
+
+          <div class="dispensing-footer">
+            @if (dispensing.payment; as payment) {
+              <span>
+                {{ 'DISPENSING.HISTORY.PAID' | translate }}
+                <strong class="nowrap">{{ payment.amount | number: '1.2-2' }} {{ payment.currencyCode === 'BAM' ? 'KM' : payment.currencyCode }}</strong>
+              </span>
+            } @else {
+              <span>{{ 'DISPENSING.HISTORY.NOT_PAID' | translate }}</span>
+            }
+            @if (dispensing.status === 'Completed') {
+              <button mat-stroked-button type="button" color="warn" [disabled]="isCancelling || isLoading" (click)="openCancel(dispensing)">
+                <mat-icon>undo</mat-icon>
+                {{ 'DISPENSING.CANCEL.SUBMIT' | translate }}
+              </button>
+            }
+          </div>
+
+          @if (dispensing.cancellation; as cancellation) {
+            <p class="secondary">
+              {{ 'DISPENSING.HISTORY.CANCELLED' | translate: {
+                date: (cancellation.cancelledAtUtc | date: 'dd.MM.yyyy HH:mm'), name: cancellation.cancelledByName, reason: cancellation.reason
+              } }}
+            </p>
+          }
+        </li>
+      } @empty {
+        <li class="secondary">{{ (isLoading ? 'COMMON.LOADING' : 'DISPENSING.HISTORY.NO_DATA') | translate }}</li>
+      }
+    </ul>
+
+    <!-- kod vecine pacijenata sve stane na jednu stranicu -->
+    @if (totalItems > 5) {
+      <app-fit-paginator-bar [vm]="this" />
+    }
+  }
+</section>

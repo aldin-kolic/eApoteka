@@ -35,6 +35,8 @@
     </section>
 
     <app-dispensing-form [found]="found" (refresh)="search(lastCode)" />
+
+    <app-patient-dispensings [patientId]="found.patient.id" (refresh)="search(lastCode)" />
   } @else {
     <div class="card state" role="status">
       @if (isLoading) {

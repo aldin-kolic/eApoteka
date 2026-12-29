@@ -1,0 +1,58 @@
+@use '../../../admin/admin-page';
+@use '../../labels';
+
+.section-card {
+  @include admin-page.section-card;
+  margin-top: 24px;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  span {
+    flex: 1;
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+li {
+  padding: 12px 0;
+  border-top: 1px solid admin-page.$border-color;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 4px 0 0;
+}
+
+.dispensing-header,
+.dispensing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.dispensing-footer {
+  align-items: center;
+  margin-top: 8px;
+}
+
+.secondary {
+  color: admin-page.$text-secondary;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
