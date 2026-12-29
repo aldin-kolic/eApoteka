@@ -22,5 +22,11 @@ public sealed class DispensingEntity : BaseEntity
 
     public DispensingStatus Status { get; set; } = DispensingStatus.Completed;
 
+    /// <summary>Zbir punih cijena svih stavki, u KM.</summary>
+    public decimal TotalFullPrice { get; set; }
+
+    /// <summary>Koliko pacijent plaća za cijelo izdavanje, u KM.</summary>
+    public decimal TotalToPay { get; set; }
+
     public ICollection<DispensingItemEntity> Items { get; set; } = new List<DispensingItemEntity>();
 }

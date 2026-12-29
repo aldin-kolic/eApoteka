@@ -7,7 +7,9 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
     : IRequestHandler<CreateDispensingCommand, int>
 {
     /// <summary>Jedan lijek koji treba izdati, bez obzira da li je iz terapije ili van liste.</summary>
-    private sealed record Line(int MedicineId, string MedicineName, int Quantity, int? TherapyItemId);
+    private sealed record Line(MedicineInfo Medicine, int Quantity, int? TherapyItemId);
+
+    private sealed record MedicineInfo(int Id, string Name, bool IsOnList, decimal Price, decimal? Participation);
 
     public async Task<int> Handle(CreateDispensingCommand request, CancellationToken ct)
     {
@@ -23,7 +25,7 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
         // Serije se čitaju PRIJE nego što se provjeri koliko je već izdato. Ako u međuvremenu drugi farmaceut izda
         // isti lijek, ove serije su zastarjele, pa ga RowVersion otkrije pri snimanju. Obrnutim redoslijedom
         // serije bi bile svježe, a stari broj izdatih kutija bi prošao neopaženo.
-        var medicineIds = lines.Select(x => x.MedicineId).Distinct().ToList();
+        var medicineIds = lines.Select(x => x.Medicine.Id).Distinct().ToList();
         var batches = await db.StockBatches
             .Where(x => medicineIds.Contains(x.MedicineId) && !x.Medicine.IsDeleted)
             .ToListAsync(ct);
@@ -42,10 +44,10 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
         var notEnough = new List<string>();
         foreach (var line in lines)
         {
-            var allocations = FefoAllocator.Allocate(batches.Where(x => x.MedicineId == line.MedicineId), line.Quantity, today);
+            var allocations = FefoAllocator.Allocate(batches.Where(x => x.MedicineId == line.Medicine.Id), line.Quantity, today);
             if (allocations is null)
             {
-                notEnough.Add(line.MedicineName);
+                notEnough.Add(line.Medicine.Name);
                 continue;
             }
 
@@ -53,12 +55,20 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
             {
                 // Umanjuje se odmah, da isti lijek u sljedećoj liniji (terapija + van liste) ne dobije iste kutije
                 batch.QuantityAvailable -= quantity;
+
+                var medicine = line.Medicine;
+                var price = PriceCalculator.Calculate(medicine.IsOnList, medicine.Price, medicine.Participation, quantity);
+                dispensing.TotalFullPrice += price.FullPrice;
+                dispensing.TotalToPay += price.PatientPays;
+
                 dispensing.Items.Add(new DispensingItemEntity
                 {
-                    MedicineId = line.MedicineId,
+                    MedicineId = medicine.Id,
                     StockBatchId = batch.Id,
                     TherapyItemId = line.TherapyItemId,
                     Quantity = quantity,
+                    UnitPrice = medicine.Price,
+                    PatientPays = price.PatientPays,
                     // Validator ne propušta lijek van liste bez potvrde
                     PrescriptionConfirmed = line.TherapyItemId is null
                 });
@@ -68,6 +78,10 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
         // Sve ili ništa: izmjene serija su dosad samo u memoriji, pa se izuzetkom odbacuju
         if (notEnough.Count > 0)
             throw new MarketConflictException($"Nema dovoljno na lageru: {string.Join(", ", notEnough)}.");
+
+        // Pacijentu je već rečen iznos, pa se drugi ne smije naplatiti bez znanja farmaceuta
+        if (dispensing.TotalToPay != request.ExpectedToPay)
+            throw new MarketConflictException("Cijena se u međuvremenu promijenila. Osvježite podatke i provjerite iznos.");
 
         db.Dispensings.Add(dispensing);
 
@@ -109,14 +123,19 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
             .IgnoreQueryFilters()
             .AsNoTracking()
             .Where(x => x.TherapyId == request.TherapyId && !x.IsDeleted)
-            .Select(x => new { x.Id, x.MedicineId, x.Medicine.Name })
+            .Select(x => new
+            {
+                x.Id,
+                Medicine = new MedicineInfo(
+                    x.MedicineId, x.Medicine.Name, x.Medicine.IsOnList, x.Medicine.Price, x.Medicine.ParticipationAmount)
+            })
             .ToDictionaryAsync(x => x.Id, ct);
 
         if (request.TherapyItems.Any(x => !items.ContainsKey(x.TherapyItemId)))
             throw new MarketNotFoundException("Jedan ili više lijekova nije u ovoj terapiji.");
 
         return request.TherapyItems
-            .Select(x => new Line(items[x.TherapyItemId].MedicineId, items[x.TherapyItemId].Name, x.Quantity, x.TherapyItemId))
+            .Select(x => new Line(items[x.TherapyItemId].Medicine, x.Quantity, x.TherapyItemId))
             .ToList();
     }
 
@@ -129,7 +148,7 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
         var medicines = await db.Medicines
             .AsNoTracking()
             .Where(x => ids.Contains(x.Id))
-            .Select(x => new { x.Id, x.Name, x.IsOnList })
+            .Select(x => new MedicineInfo(x.Id, x.Name, x.IsOnList, x.Price, x.ParticipationAmount))
             .ToDictionaryAsync(x => x.Id, ct);
 
         if (medicines.Count != ids.Count)
@@ -140,7 +159,7 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
             throw new MarketConflictException($"Lijek s liste se izdaje samo po terapiji: {string.Join(", ", onList)}.");
 
         return request.OffListItems
-            .Select(x => new Line(x.MedicineId, medicines[x.MedicineId].Name, x.Quantity, TherapyItemId: null))
+            .Select(x => new Line(medicines[x.MedicineId], x.Quantity, TherapyItemId: null))
             .ToList();
     }
 
@@ -156,7 +175,7 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
 
             var next = status.NextDate is null ? "" : $" Sljedeće podizanje je od {status.NextDate:dd.MM.yyyy}.";
             throw new MarketConflictException(
-                $"{line.MedicineName}: najveći broj kutija za danas je {status.AllowedNow}.{next}");
+                $"{line.Medicine.Name}: najveći broj kutija za danas je {status.AllowedNow}.{next}");
         }
     }
 }

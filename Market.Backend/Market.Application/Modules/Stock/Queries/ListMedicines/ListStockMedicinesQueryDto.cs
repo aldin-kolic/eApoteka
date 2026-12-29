@@ -12,4 +12,13 @@ public sealed class ListStockMedicinesQueryDto
     public required bool BelowMinimum { get; init; }
     public required DateOnly? NearestExpiry { get; init; }
     public required bool IsExpiringSoon { get; init; }
+
+    /// <summary>Lijek s liste: plaća se participacija. Van liste: puna cijena.</summary>
+    public required bool IsOnList { get; init; }
+
+    /// <summary>Puna cijena jedne kutije, u KM.</summary>
+    public required decimal UnitPrice { get; init; }
+
+    /// <summary>Koliko pacijent plaća po kutiji, u KM.</summary>
+    public required decimal PatientPaysPerBox { get; init; }
 }

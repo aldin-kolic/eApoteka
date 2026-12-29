@@ -35,6 +35,12 @@ public sealed class CreateDispensingCommandValidator : AbstractValidator<CreateD
             .Must((command, therapyId) => therapyId.HasValue == command.TherapyItems is { Count: > 0 })
             .WithMessage("Terapija se šalje samo uz lijekove iz terapije.");
 
+        RuleFor(x => x.ExpectedToPay)
+            .NotNull()
+            .WithMessage("Iznos za plaćanje je obavezan.")
+            .GreaterThanOrEqualTo(0)
+            .WithMessage("Iznos za plaćanje ne može biti negativan.");
+
         RuleForEach(x => x.TherapyItems)
             .Where(x => x is not null)
             .ChildRules(item =>

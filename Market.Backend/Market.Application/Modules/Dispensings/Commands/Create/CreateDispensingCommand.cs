@@ -9,6 +9,12 @@ public sealed class CreateDispensingCommand : IRequest<int>
     public int? TherapyId { get; set; }
     public List<CreateDispensingTherapyItemDto> TherapyItems { get; set; } = [];
     public List<CreateDispensingOffListItemDto> OffListItems { get; set; } = [];
+
+    /// <summary>
+    /// Iznos u KM koji je farmaceut vidio i rekao pacijentu. Ne koristi se za obračun, samo se poredi s njim:
+    /// ako se cijena u međuvremenu promijenila, izdavanje se odbija (409).
+    /// </summary>
+    public decimal? ExpectedToPay { get; set; }
 }
 
 /// <summary>Lijek po terapiji.</summary>

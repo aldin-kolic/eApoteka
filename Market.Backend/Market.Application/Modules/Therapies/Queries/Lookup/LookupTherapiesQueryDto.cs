@@ -48,6 +48,15 @@ public sealed class LookupTherapiesQueryItemDto
     /// <summary>Koliko kutija ima na lageru (bez isteklih serija).</summary>
     public required int AvailableQuantity { get; init; }
 
+    /// <summary>Lijek s liste: plaća se participacija. Van liste: puna cijena.</summary>
+    public required bool IsOnList { get; init; }
+
+    /// <summary>Puna cijena jedne kutije, u KM.</summary>
+    public required decimal UnitPrice { get; init; }
+
+    /// <summary>Koliko pacijent plaća po kutiji, u KM.</summary>
+    public required decimal PatientPaysPerBox { get; init; }
+
     // Sljedeća tri polja se ne mogu izračunati u SQL-u, pa ih handler upisuje poslije upita (PickupStatusReader)
 
     /// <summary>Koliko kutija pacijent još može podići do kraja terapije (propušteni mjeseci propadaju).</summary>
