@@ -28,6 +28,7 @@ public interface IAppDbContext
     DbSet<TherapyItemEntity> TherapyItems { get; }
     DbSet<DispensingEntity> Dispensings { get; }
     DbSet<DispensingItemEntity> DispensingItems { get; }
+    DbSet<PaymentEntity> Payments { get; }
     DbSet<NotificationEntity> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
