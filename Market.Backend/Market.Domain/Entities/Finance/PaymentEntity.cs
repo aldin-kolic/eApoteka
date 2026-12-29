@@ -26,4 +26,7 @@ public sealed class PaymentEntity : BaseEntity
     /// Čuva se da povrat ide po kursu originalne uplate, a ne po današnjem.
     /// </summary>
     public decimal ExchangeRate { get; set; }
+
+    // null = izdavanje nije stornirano
+    public RefundEntity? Refund { get; set; }
 }
