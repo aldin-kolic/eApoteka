@@ -106,7 +106,7 @@ dotnet run --project Market.API
 | Moje terapije (kartice, paging, QR kod) | `/client/therapies` | `/Therapies/my` | pacijent |
 | PDF terapije (preuzimanje) | `/client/therapies`, `/doctor/patients/:id` | `/Therapies/{id}/pdf` | pacijent, doktor |
 | Pronalazak pacijenta u apoteci (JMBG, skener ili QR kod) | `/pharmacist/dispensing` | `POST /Therapies/lookup` | farmaceut |
-| Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO, obračun cijene) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
+| Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO, obračun cijene, naplata u KM ili EUR) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
@@ -280,7 +280,22 @@ dotnet run --project Market.API
 - Cijena i participacija su **po kutiji**, a iznos je u **KM**. Primjer: 2 × Glucophage (participacija 0,50) + 3 × Nebilet (puna cijena 16,00) = 49,00 KM.
 - **Cijena se čuva uz izdavanje**: stavka pamti punu cijenu kutije (`UnitPrice`) i koliko pacijent plaća (`PatientPays`), a izdavanje ukupne iznose (`TotalFullPrice`, `TotalToPay`). Kasnija promjena cijene u šifarniku ne mijenja stara izdavanja.
 - Iznos računa **server**. Frontend ga prikaže prije potvrde i pošalje kao `ExpectedToPay`. Ako se cijena u međuvremenu promijenila → **409** i ništa se ne izdaje, pa se pacijentu ne naplati drugi iznos od rečenog.
-- Naplata i plaćanje u EUR zasad ne postoje, a pacijenti oslobođeni participacije nisu podržani.
+- Pacijenti oslobođeni participacije nisu podržani.
+
+**Naplata u KM ili EUR** (`Payment`)
+
+- Farmaceut u prozoru za potvrdu bira valutu: **KM** (početna) ili **EUR**. Iznos u eurima i kurs dolaze sa servera (`GET /Currencies/convert`), a dugme „Izdaj” je isključeno dok iznos ne stigne. Druge valute s kursne liste → **400**.
+- Uplata je dio izdavanja: isti `POST /Dispensings` i isti `SaveChanges`. Izdavanje ima **najviše jednu uplatu**, cijeli iznos u jednoj valuti. Ako je iznos 0 KM, uplate nema i valuta se ne bira.
+- Uz uplatu se čuvaju iznos u izabranoj valuti (`Amount`), isti iznos u KM (`AmountInBam`) i **primijenjeni kurs** (`ExchangeRate`: 1,95583 za EUR, 1 za KM). Kasnija promjena kursne liste ne mijenja stare uplate.
+- Frontend šalje valutu (`PaymentCurrency`) i iznos koji je farmaceut vidio (`ExpectedPaymentAmount`). Ako se kurs u međuvremenu promijenio → **409** i ništa se ne izdaje. Ako EUR nema važeći kurs, naplata u EUR nije moguća (**409**), a u KM jeste.
+- Vrsta plaćanja (gotovina ili kartica) i kusur se ne evidentiraju.
+
+**Zaokruživanje**
+
+- Zaokružuje se **jednom, na kraju, samo ukupan iznos**, na 2 decimale. Primjer: 49,00 KM / 1,95583 = 25,0533 → **25,05 EUR**.
+- *Zašto ne po stavci:* greške bi se sabirale. Primjer: tri lijeka po 0,50 KM su po stavci 3 × 0,26 = 0,78 EUR, a tačno je 1,50 / 1,95583 = 0,7669 → 0,77 EUR.
+- Polovina ide **naviše** (`MidpointRounding.AwayFromZero`), npr. 2,125 → 2,13. C# bez te oznake zaokružuje polovinu na paran broj (2,12), što pacijent ne očekuje.
+- Računa se u tipu `decimal`, s kursom na 6 decimala, pa nema grešaka kao kod `double`.
 
 ### Obavijesti
 
@@ -295,7 +310,7 @@ dotnet run --project Market.API
 
 ## Dijagrami
 
-Dijagrami prikazuju i dijelove koji su tek u planu (npr. naplata i valute).
+Dijagrami prikazuju i dijelove koji su tek u planu (npr. povrat novca, `Refund`).
 
 ### ER dijagram
 

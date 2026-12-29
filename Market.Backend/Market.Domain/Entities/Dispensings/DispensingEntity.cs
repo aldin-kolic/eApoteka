@@ -1,4 +1,5 @@
 using Market.Domain.Common;
+using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Identity;
 using Market.Domain.Entities.Patients;
 using Market.Domain.Entities.Therapies;
@@ -29,4 +30,7 @@ public sealed class DispensingEntity : BaseEntity
     public decimal TotalToPay { get; set; }
 
     public ICollection<DispensingItemEntity> Items { get; set; } = new List<DispensingItemEntity>();
+
+    // null = izdavanje od 0 KM, bez uplate
+    public PaymentEntity? Payment { get; set; }
 }

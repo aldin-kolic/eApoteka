@@ -15,6 +15,15 @@ public sealed class CreateDispensingCommand : IRequest<int>
     /// ako se cijena u međuvremenu promijenila, izdavanje se odbija (409).
     /// </summary>
     public decimal? ExpectedToPay { get; set; }
+
+    /// <summary>Valuta u kojoj pacijent plaća: BAM ili EUR. Kad je iznos 0 KM, uplate nema i valuta se ne koristi.</summary>
+    public string PaymentCurrency { get; set; } = PaymentCurrencies.Bam;
+
+    /// <summary>
+    /// Iznos u izabranoj valuti koji je farmaceut vidio (obavezan za EUR). Ako se kurs u međuvremenu promijenio,
+    /// izdavanje se odbija (409), kao kod <see cref="ExpectedToPay"/>.
+    /// </summary>
+    public decimal? ExpectedPaymentAmount { get; set; }
 }
 
 /// <summary>Lijek po terapiji.</summary>

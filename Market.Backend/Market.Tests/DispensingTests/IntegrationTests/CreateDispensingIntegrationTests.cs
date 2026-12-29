@@ -1,6 +1,7 @@
 using Market.Application.Modules.Stock.Queries.ListMedicines;
 using Market.Application.Modules.Therapies.Queries.Lookup;
 using Market.Domain.Entities.Dispensings;
+using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Patients;
 using Market.Domain.Entities.Therapies;
@@ -50,7 +51,11 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
             new { ExpectedToPay = 0, PatientId = 1, TherapyId = 1, OffListItems = new[] { OffList(1, 1) } }, // terapija bez stavki
             new { ExpectedToPay = 0, PatientId = 1, OffListItems = new[] { OffList(1, 1, prescription: false) } },
             new { PatientId = 1, OffListItems = new[] { OffList(1, 1) } }, // bez iznosa
-            new { ExpectedToPay = -1, PatientId = 1, OffListItems = new[] { OffList(1, 1) } }
+            new { ExpectedToPay = -1, PatientId = 1, OffListItems = new[] { OffList(1, 1) } },
+            new { ExpectedToPay = 0, PatientId = 1, OffListItems = new[] { OffList(1, 1) }, PaymentCurrency = "USD", ExpectedPaymentAmount = 0 },
+            new { ExpectedToPay = 0, PatientId = 1, OffListItems = new[] { OffList(1, 1) }, PaymentCurrency = "" },
+            new { ExpectedToPay = 0, PatientId = 1, OffListItems = new[] { OffList(1, 1) }, PaymentCurrency = "EUR" }, // bez iznosa u EUR
+            new { ExpectedToPay = 0, PatientId = 1, OffListItems = new[] { OffList(1, 1) }, ExpectedPaymentAmount = -1 }
         ];
 
         foreach (var body in invalid)
@@ -348,6 +353,119 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
         Assert.Equal((false, 16.00m, 16.00m), (stock.IsOnList, stock.UnitPrice, stock.PatientPaysPerBox));
     }
 
+    // ---------------------------------------------------------------- Naplata
+
+    [Fact]
+    public async Task Create_WithoutCurrency_PaysInBam_WithRate1()
+    {
+        var (patientId, medicine) = await AddOffListAsync(16.00m);
+
+        var response = await PayAsync(patientId, medicine, boxes: 3, expectedToPay: 48.00m);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var payment = await GetPaymentAsync(patientId);
+        Assert.Equal(("BAM", 48.00m, 48.00m, 1m), (payment!.Currency.Code, payment.Amount, payment.AmountInBam, payment.ExchangeRate));
+    }
+
+    [Fact]
+    public async Task Create_InEur_SavesAmountInEur_AndRateToBam()
+    {
+        var (patientId, medicine) = await AddOffListAsync(16.00m);
+
+        // 48,00 / 1,95583 = 24,5420... -> 24,54
+        var response = await PayAsync(patientId, medicine, boxes: 3, expectedToPay: 48.00m, "eur", 24.54m);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var payment = await GetPaymentAsync(patientId);
+        Assert.Equal(("EUR", 24.54m, 48.00m, 1.95583m), (payment!.Currency.Code, payment.Amount, payment.AmountInBam, payment.ExchangeRate));
+    }
+
+    [Fact]
+    public async Task Create_InEur_HalfCentIsRoundedUp()
+    {
+        var (patientId, medicine) = await AddOffListAsync(4.25m);
+
+        // 4,25 / 2 = 2,125 -> 2,13. Math.Round bez AwayFromZero bi dao 2,12 (polovina na paran broj).
+        await WithEurRateAsync(2m, async () =>
+            Assert.Equal(HttpStatusCode.Created, (await PayAsync(patientId, medicine, 1, 4.25m, "EUR", 2.13m)).StatusCode));
+
+        Assert.Equal(2.13m, (await GetPaymentAsync(patientId))!.Amount);
+    }
+
+    [Fact]
+    public async Task Create_InEur_OnlyTotalIsRounded_NotEachItem()
+    {
+        var patientId = await AddPatientAsync();
+        var first = await AddMedicineAsync(isOnList: false, (300, 10));
+        var second = await AddMedicineAsync(isOnList: false, (300, 10));
+        await SetPriceAsync(first, 0.05m, null);
+        await SetPriceAsync(second, 0.05m, null);
+
+        // Po stavci: 0,025 -> 0,03 dva puta = 0,06 EUR. Ukupno: 0,10 / 2 = 0,05 EUR.
+        await WithEurRateAsync(2m, async () =>
+        {
+            var response = await PostAsync(new
+            {
+                ExpectedToPay = 0.10m,
+                PatientId = patientId,
+                OffListItems = new[] { OffList(first.Id, 1), OffList(second.Id, 1) },
+                PaymentCurrency = "EUR",
+                ExpectedPaymentAmount = 0.05m
+            });
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        });
+
+        Assert.Equal(0.05m, (await GetPaymentAsync(patientId))!.Amount);
+    }
+
+    [Fact]
+    public async Task Create_RateChangedSinceShown_Returns409_AndStockIsUntouched()
+    {
+        var (patientId, medicine) = await AddOffListAsync(16.00m);
+        var shown = await (await PharmacistAsync())
+            .GetFromJsonAsync<ConvertedDto>("/Currencies/convert?amount=48&from=BAM&to=EUR");
+
+        await WithEurRateAsync(2m, async () =>
+            await AssertConflictAsync(
+                await PayAsync(patientId, medicine, 3, 48.00m, "EUR", shown!.ConvertedAmount), "Kurs se u međuvremenu promijenio"));
+
+        await AssertStockAsync(medicine, 10);
+        Assert.False(await QueryAsync(db => db.Dispensings.AnyAsync(x => x.PatientId == patientId)));
+    }
+
+    [Fact]
+    public async Task Create_RateChangedLater_PaymentKeepsItsAmountAndRate()
+    {
+        var (patientId, medicine) = await AddOffListAsync(16.00m);
+        await PayAsync(patientId, medicine, 3, 48.00m, "EUR", 24.54m);
+
+        await WithEurRateAsync(2m, async () =>
+        {
+            var payment = await GetPaymentAsync(patientId);
+            Assert.Equal((24.54m, 1.95583m), (payment!.Amount, payment.ExchangeRate));
+        });
+    }
+
+    [Fact]
+    public async Task Create_NothingToPay_HasNoPayment_EvenInEur()
+    {
+        var medicine = await AddMedicineAsync(isOnList: true, (300, 10));
+        var therapy = await AddTherapyAsync(medicine, startOffset: 0);
+
+        var response = await PostAsync(new
+        {
+            ExpectedToPay = 0m,
+            therapy.PatientId,
+            TherapyId = therapy.Id,
+            TherapyItems = new[] { Item(therapy.Items.Single().Id, 1) },
+            PaymentCurrency = "EUR",
+            ExpectedPaymentAmount = 0m
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Null(await GetPaymentAsync(therapy.PatientId));
+    }
+
     // ---------------------------------------------------------------- Pomoćne metode
 
     private static object Item(int therapyItemId, int quantity) => new { TherapyItemId = therapyItemId, Quantity = quantity };
@@ -372,6 +490,64 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
         TherapyItems = new[] { Item(therapy.Items.Single().Id, quantity) },
         OffListItems = offList
     });
+
+    private Task<HttpResponseMessage> PayAsync(
+        int patientId, MedicineEntity medicine, int boxes, decimal expectedToPay, string? currency = null, decimal? expectedAmount = null) =>
+        PostAsync(new
+        {
+            ExpectedToPay = expectedToPay,
+            PatientId = patientId,
+            OffListItems = new[] { OffList(medicine.Id, boxes) },
+            PaymentCurrency = currency ?? "BAM",
+            ExpectedPaymentAmount = expectedAmount
+        });
+
+    /// <summary>Novi pacijent i lijek van liste s 10 kutija, po zadanoj cijeni.</summary>
+    private async Task<(int PatientId, MedicineEntity Medicine)> AddOffListAsync(decimal price)
+    {
+        var medicine = await AddMedicineAsync(isOnList: false, (300, 10));
+        await SetPriceAsync(medicine, price, null);
+        return (await AddPatientAsync(), medicine);
+    }
+
+    private Task<PaymentEntity?> GetPaymentAsync(int patientId) => QueryAsync(db => db.Payments
+        .AsNoTracking()
+        .Include(x => x.Currency)
+        .SingleOrDefaultAsync(x => x.Dispensing.PatientId == patientId));
+
+    /// <summary>
+    /// Novi kurs EUR samo za vrijeme testa. Baza je zajednička svim testovima (koji se izvršavaju jedan po jedan),
+    /// pa se kurs na kraju briše, da ostali testovi i dalje imaju 1,95583.
+    /// </summary>
+    private async Task WithEurRateAsync(decimal rateToBam, Func<Task> action)
+    {
+        var rateId = await QueryAsync(async db =>
+        {
+            var rate = new ExchangeRateEntity
+            {
+                CurrencyId = await db.Currencies.Where(x => x.Code == "EUR").Select(x => x.Id).SingleAsync(),
+                RateToBase = rateToBam,
+                ValidFromUtc = DateTime.UtcNow.AddSeconds(-1),
+                Source = "Test"
+            };
+            db.ExchangeRates.Add(rate);
+            await db.SaveChangesAsync();
+            return rate.Id;
+        });
+
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            await QueryAsync(async db =>
+            {
+                db.ExchangeRates.Remove(await db.ExchangeRates.SingleAsync(x => x.Id == rateId));
+                return await db.SaveChangesAsync();
+            });
+        }
+    }
 
     private static async Task AssertConflictAsync(HttpResponseMessage response, string messagePart)
     {
@@ -481,4 +657,6 @@ public class CreateDispensingIntegrationTests(CustomWebApplicationFactory<Progra
     private sealed record StockPageDto(List<ListStockMedicinesQueryDto> Items);
 
     private sealed record ErrorMessageDto(string Message);
+
+    private sealed record ConvertedDto(decimal ConvertedAmount);
 }

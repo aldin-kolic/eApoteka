@@ -126,7 +126,7 @@ classDiagram
         +decimal TotalFullPrice
         +decimal TotalToPay
         +List~DispensingItem~ Items
-        +List~Payment~ Payments
+        +Payment? Payment
     }
 
     class DispensingItem {
@@ -154,6 +154,8 @@ classDiagram
         +decimal ExchangeRate
         +List~Refund~ Refunds
     }
+
+    note for Payment "Najviše jedna po izdavanju; kurs se čuva iz trenutka uplate"
 
     class Refund {
         +int PaymentId
@@ -288,7 +290,7 @@ classDiagram
     StockBatch "1" -- "*" DispensingItem
     Medicine "1" -- "*" DispensingItem
     TherapyItem "0..1" -- "*" DispensingItem
-    Dispensing "1" -- "*" Payment
+    Dispensing "1" -- "0..1" Payment
     Currency "1" -- "*" Payment
     Currency "1" *-- "*" ExchangeRate
     Payment "1" -- "*" Refund

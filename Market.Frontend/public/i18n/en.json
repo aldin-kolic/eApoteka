@@ -864,7 +864,10 @@
       "TITLE": "Confirm dispensing",
       "PATIENT": "Patient:",
       "BOXES": "Boxes: {{quantity}}",
-      "OFF_LIST": "(off-list, on prescription)"
+      "OFF_LIST": "(off-list, on prescription)",
+      "CURRENCY": "Payment currency:",
+      "IN_EUR": "To pay in euros:",
+      "RATE": "Rate: 1 KM = {{rate}} EUR"
     }
   },
   "NOTIFICATIONS": {

@@ -41,6 +41,17 @@ public sealed class CreateDispensingCommandValidator : AbstractValidator<CreateD
             .GreaterThanOrEqualTo(0)
             .WithMessage("Iznos za plaćanje ne može biti negativan.");
 
+        RuleFor(x => x.PaymentCurrency)
+            .Must(PaymentCurrencies.IsAllowed)
+            .WithMessage("Plaća se samo u KM ili EUR.");
+
+        RuleFor(x => x.ExpectedPaymentAmount)
+            .NotNull()
+            .When(x => PaymentCurrencies.Normalize(x.PaymentCurrency) != PaymentCurrencies.Bam)
+            .WithMessage("Iznos u izabranoj valuti je obavezan.")
+            .GreaterThanOrEqualTo(0)
+            .WithMessage("Iznos u izabranoj valuti ne može biti negativan.");
+
         RuleForEach(x => x.TherapyItems)
             .Where(x => x is not null)
             .ChildRules(item =>

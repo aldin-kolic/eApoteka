@@ -13,7 +13,7 @@ import { getErrorMessage } from '../../../../core/interceptors/error-logging-int
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { THERAPY_STATUS_CLASSES, therapyStatusOf } from '../../../shared/therapy-status';
 import { displayMedicine, MedicineSearch } from '../../medicine-search';
-import { DispensingConfirmData, DispensingConfirmDialogComponent } from '../dispensing-confirm-dialog/dispensing-confirm-dialog.component';
+import { DispensingConfirmData, DispensingConfirmDialogComponent, DispensingConfirmResult } from '../dispensing-confirm-dialog/dispensing-confirm-dialog.component';
 
 /**
  * Terapije pronadjenog pacijenta i izdavanje: broj kutija po lijeku i lijekovi van liste.
@@ -138,7 +138,7 @@ export class DispensingFormComponent implements OnInit {
       ],
       total: this.total,
     };
-    const command: CreateDispensingCommand = {
+    const command: Omit<CreateDispensingCommand, 'paymentCurrency' | 'expectedPaymentAmount'> = {
       patientId: patient.id,
       therapyId: therapy?.id ?? null,
       therapyItems: therapyItems.map((item) => ({ therapyItemId: item.id, quantity: this.quantityOf(item)!.value! })),
@@ -151,11 +151,14 @@ export class DispensingFormComponent implements OnInit {
     };
 
     this.dialog
-      .open(DispensingConfirmDialogComponent, { data, width: '480px' })
+      .open<DispensingConfirmDialogComponent, DispensingConfirmData, DispensingConfirmResult>(DispensingConfirmDialogComponent, {
+        data,
+        width: '480px',
+      })
       .afterClosed()
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          this.save(command);
+      .subscribe((payment) => {
+        if (payment) {
+          this.save({ ...command, paymentCurrency: payment.currency, expectedPaymentAmount: payment.amount });
         }
       });
   }
