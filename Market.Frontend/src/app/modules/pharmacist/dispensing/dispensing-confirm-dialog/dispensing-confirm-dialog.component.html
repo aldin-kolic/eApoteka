@@ -20,10 +20,39 @@
     <span>{{ 'DISPENSING.TOTAL' | translate }}</span>
     <strong>{{ data.total | number: '1.2-2' }} KM</strong>
   </p>
+
+  @if (data.total > 0) {
+    <div class="currency">
+      <span id="payment-currency">{{ 'DISPENSING.CONFIRM.CURRENCY' | translate }}</span>
+      <mat-button-toggle-group hideSingleSelectionIndicator aria-labelledby="payment-currency"
+        [value]="payment().currency" (change)="selectCurrency($event.value)">
+        <mat-button-toggle value="BAM">KM</mat-button-toggle>
+        <mat-button-toggle value="EUR">EUR</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    <div aria-live="polite">
+      @if (payment().error; as error) {
+        <mat-error>{{ error }}</mat-error>
+      } @else if (payment().currency === 'EUR') {
+        <p class="converted">
+          <span>{{ 'DISPENSING.CONFIRM.IN_EUR' | translate }}</span>
+          @if (payment().amount !== null) {
+            <strong>{{ payment().amount | number: '1.2-2' }} EUR</strong>
+          } @else {
+            <span>{{ 'COMMON.LOADING' | translate }}</span>
+          }
+        </p>
+        @if (payment().rate; as rate) {
+          <p class="rate">{{ 'DISPENSING.CONFIRM.RATE' | translate: { rate: (rate | number: '1.2-6') } }}</p>
+        }
+      }
+    </div>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
   <!-- fokus je na "Otkazi": Enter sa skenera tako ne moze potvrditi izdavanje -->
-  <button mat-button type="button" cdkFocusInitial [mat-dialog-close]="false">{{ 'DIALOGS.BUTTONS.CANCEL' | translate }}</button>
-  <button mat-flat-button type="button" color="primary" [mat-dialog-close]="true">{{ 'DISPENSING.FORM.DISPENSE' | translate }}</button>
+  <button mat-button type="button" cdkFocusInitial mat-dialog-close>{{ 'DIALOGS.BUTTONS.CANCEL' | translate }}</button>
+  <button mat-flat-button type="button" color="primary" [disabled]="payment().amount === null" (click)="confirm()">{{ 'DISPENSING.FORM.DISPENSE' | translate }}</button>
 </mat-dialog-actions>

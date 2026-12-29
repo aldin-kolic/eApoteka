@@ -864,7 +864,10 @@
       "TITLE": "Potvrda izdavanja",
       "PATIENT": "Pacijent:",
       "BOXES": "Kutija: {{quantity}}",
-      "OFF_LIST": "(van liste, na recept)"
+      "OFF_LIST": "(van liste, na recept)",
+      "CURRENCY": "Valuta plaćanja:",
+      "IN_EUR": "Za platiti u eurima:",
+      "RATE": "Kurs: 1 KM = {{rate}} EUR"
     }
   },
   "NOTIFICATIONS": {
