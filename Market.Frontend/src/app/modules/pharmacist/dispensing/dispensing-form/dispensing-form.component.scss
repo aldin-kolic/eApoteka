@@ -83,6 +83,11 @@
   flex: 1 1 260px;
 }
 
+.row-price {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .prescription {
   flex-basis: 100%;
 }
@@ -98,5 +103,13 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 12px 24px;
+}
+
+.total {
+  margin: 0;
+  font-size: 18px;
 }

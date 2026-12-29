@@ -72,6 +72,12 @@ export interface LookupTherapiesPatientDto {
 export interface LookupTherapiesItemDto extends ListMyTherapiesQueryItemDto {
     /** Koliko kutija ima na lageru (bez isteklih serija). */
     availableQuantity: number;
+    /** Lijek s liste: placa se participacija. Van liste: puna cijena. */
+    isOnList: boolean;
+    /** Puna cijena jedne kutije, u KM. */
+    unitPrice: number;
+    /** Koliko pacijent placa po kutiji, u KM. */
+    patientPaysPerBox: number;
 }
 
 /** Bez dijagnoze i QR koda: farmaceutu za izdavanje ne trebaju. */

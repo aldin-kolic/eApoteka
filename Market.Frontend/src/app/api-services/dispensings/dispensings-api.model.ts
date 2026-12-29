@@ -18,4 +18,6 @@ export interface CreateDispensingCommand {
     therapyId: number | null;
     therapyItems: CreateDispensingTherapyItemDto[];
     offListItems: CreateDispensingOffListItemDto[];
+    /** Iznos u KM koji je farmaceut vidio; ako se cijena u međuvremenu promijenila, backend vraća 409. */
+    expectedToPay: number;
 }

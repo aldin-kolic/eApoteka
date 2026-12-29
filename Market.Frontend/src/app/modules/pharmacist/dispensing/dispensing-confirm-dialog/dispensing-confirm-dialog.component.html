@@ -9,10 +9,17 @@
           {{ line.name }}
           @if (line.offList) { <span class="off-list">{{ 'DISPENSING.CONFIRM.OFF_LIST' | translate }}</span> }
         </span>
-        <strong>{{ 'DISPENSING.CONFIRM.BOXES' | translate: { quantity: line.quantity } }}</strong>
+        <span class="amount">
+          <strong>{{ 'DISPENSING.CONFIRM.BOXES' | translate: { quantity: line.quantity } }}</strong>
+          {{ line.amount | number: '1.2-2' }} KM
+        </span>
       </li>
     }
   </ul>
+  <p class="total">
+    <span>{{ 'DISPENSING.TOTAL' | translate }}</span>
+    <strong>{{ data.total | number: '1.2-2' }} KM</strong>
+  </p>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
