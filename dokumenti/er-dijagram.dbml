@@ -164,11 +164,15 @@ Table ExchangeRate {
 
 Table Payment {
   Id int [pk]
-  DispensingId int [ref: > Dispensing.Id]
-  CurrencyId int [ref: > Currency.Id]
-  Amount decimal(10,2)
-  AmountInBam decimal(10,2)
-  ExchangeRate decimal(18,6)
+  DispensingId int [ref: - Dispensing.Id, note: 'najviše jedna uplata po izdavanju (1:1), unique; Restrict']
+  CurrencyId int [ref: > Currency.Id, note: 'BAM ili EUR; Restrict']
+  Amount decimal(18,2) [note: 'u valuti uplate, zaokružen ukupan iznos']
+  AmountInBam decimal(18,2) [note: 'isti iznos u KM = Dispensing.TotalToPay']
+  ExchangeRate decimal(18,6) [note: 'kurs prema KM u trenutku uplate: 1,95583 za EUR, 1 za KM']
+
+  Indexes {
+    DispensingId [unique]
+  }
 }
 
 Table Refund {
