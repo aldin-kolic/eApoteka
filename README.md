@@ -70,7 +70,7 @@ Administrator nakon prijave ide na `/admin`, doktor na `/doctor`, farmaceut na `
 
 Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` (`Market.Infrastructure/Database/Seeders`) ubacuje i:
 
-- **97 lijekova** u 4 grupe (kardiovaskularni, antidijabetici, astma/KOPB, antibiotici), podaci u `MedicineSeedData.cs`. 85 ih je s Pozitivne A liste lijekova Kantona Sarajevo (ATC, proizvođač, pakovanje, cijena koju priznaje Zavod, participacija 0 KM), a 12 nije na listi (stvarni preparati, približne cijene).
+- **97 lijekova** u 4 grupe (kardiovaskularni, antidijabetici, astma/KOPB, antibiotici), podaci u `MedicineSeedData.cs`. 85 ih je s Pozitivne A liste lijekova Kantona Sarajevo (ATC, proizvođač, pakovanje, cijena koju priznaje Zavod), a 12 nije na listi (stvarni preparati, približne cijene). Na A listi je participacija 0 KM, ali 10 lijekova (npr. Glucophage, Concor, Januvia) ima **izmišljenu** participaciju veću od 0, da se na demo podacima vidi obračun cijene.
 - **10 pacijenata** s ispravnim JMBG-om, raspoređenih na dva doktora; Selma, Haris i Merima su povezani s nalozima `patient1..3`.
 - **14 nalaza specijalista** (MKB-10 šifre: hipertenzija, dijabetes, astma, KOPB, infekcije) koji odgovaraju seed lijekovima.
 - **188 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
@@ -106,7 +106,7 @@ dotnet run --project Market.API
 | Moje terapije (kartice, paging, QR kod) | `/client/therapies` | `/Therapies/my` | pacijent |
 | PDF terapije (preuzimanje) | `/client/therapies`, `/doctor/patients/:id` | `/Therapies/{id}/pdf` | pacijent, doktor |
 | Pronalazak pacijenta u apoteci (JMBG, skener ili QR kod) | `/pharmacist/dispensing` | `POST /Therapies/lookup` | farmaceut |
-| Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
+| Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO, obračun cijene) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
@@ -273,6 +273,14 @@ dotnet run --project Market.API
 - **Sve ili ništa**: ako jednog lijeka nema dovoljno, ne izdaje se ništa (**409** s nazivom lijeka). Djelimično izdavanje bira farmaceut tako što upiše manji broj, a lager nikad ne ide u minus.
 - Izdavanje i umanjenje lagera su u jednom `SaveChanges`, dakle u jednoj transakciji.
 - **Dva farmaceuta u isto vrijeme**: serija ima `RowVersion`. Ko drugi snimi istu seriju dobija **409** i osvježi podatke, pa se ista kutija ne može izdati dvaput.
+
+**Koliko pacijent plaća** (`PriceCalculator`, Application sloj)
+
+- O cijeni odlučuje **lijek**, a ne terapija: lijek s liste → **participacija**, lijek van liste → **puna cijena**, i kad je propisan terapijom.
+- Cijena i participacija su **po kutiji**, a iznos je u **KM**. Primjer: 2 × Glucophage (participacija 0,50) + 3 × Nebilet (puna cijena 16,00) = 49,00 KM.
+- **Cijena se čuva uz izdavanje**: stavka pamti punu cijenu kutije (`UnitPrice`) i koliko pacijent plaća (`PatientPays`), a izdavanje ukupne iznose (`TotalFullPrice`, `TotalToPay`). Kasnija promjena cijene u šifarniku ne mijenja stara izdavanja.
+- Iznos računa **server**. Frontend ga prikaže prije potvrde i pošalje kao `ExpectedToPay`. Ako se cijena u međuvremenu promijenila → **409** i ništa se ne izdaje, pa se pacijentu ne naplati drugi iznos od rečenog.
+- Naplata i plaćanje u EUR zasad ne postoje, a pacijenti oslobođeni participacije nisu podržani.
 
 ### Obavijesti
 

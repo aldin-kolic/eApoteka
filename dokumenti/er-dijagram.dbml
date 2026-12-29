@@ -128,6 +128,8 @@ Table Dispensing {
   PharmacistId int [ref: > User.Id]
   TherapyId int [null, ref: > Therapy.Id, note: 'null = izdati su samo lijekovi van liste']
   Status DispensingStatus
+  TotalFullPrice decimal(18,2) [note: 'zbir punih cijena, u KM']
+  TotalToPay decimal(18,2) [note: 'koliko placa pacijent, u KM']
 }
 
 Table DispensingItem {
@@ -137,6 +139,8 @@ Table DispensingItem {
   MedicineId int [ref: > Medicine.Id]
   TherapyItemId int [null, ref: > TherapyItem.Id, note: 'null = lijek van liste, na recept']
   Quantity int [note: 'broj kutija']
+  UnitPrice decimal(18,2) [note: 'puna cijena kutije u trenutku izdavanja']
+  PatientPays decimal(18,2) [note: 'koliko pacijent placa za stavku']
   PrescriptionConfirmed bit [note: 'farmaceut je vidio recept; obavezno za lijek van liste']
 }
 
