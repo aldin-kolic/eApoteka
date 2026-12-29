@@ -1,9 +1,11 @@
 using Market.Application.Modules.Therapies;
 using Market.Domain.Entities.Dispensings;
+using Market.Domain.Entities.Finance;
 
 namespace Market.Application.Modules.Dispensings.Commands.Create;
 
-public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrentUser currentUser, TimeProvider timeProvider)
+public sealed class CreateDispensingCommandHandler(
+    IAppDbContext db, IAppCurrentUser currentUser, TimeProvider timeProvider, ICurrencyConverter currencyConverter)
     : IRequestHandler<CreateDispensingCommand, int>
 {
     /// <summary>Jedan lijek koji treba izdati, bez obzira da li je iz terapije ili van liste.</summary>
@@ -83,6 +85,9 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
         if (dispensing.TotalToPay != request.ExpectedToPay)
             throw new MarketConflictException("Cijena se u međuvremenu promijenila. Osvježite podatke i provjerite iznos.");
 
+        if (dispensing.TotalToPay > 0)
+            dispensing.Payment = await CreatePaymentAsync(dispensing.TotalToPay, request, ct);
+
         db.Dispensings.Add(dispensing);
 
         try
@@ -96,6 +101,35 @@ public sealed class CreateDispensingCommandHandler(IAppDbContext db, IAppCurrent
         }
 
         return dispensing.Id;
+    }
+
+    /// <summary>
+    /// Uplata u izabranoj valuti. Konvertor zaokruži samo ukupan iznos, jednom, na 2 decimale (polovina naviše):
+    /// zaokruživanje po stavci bi sabiralo greške, pa zbir ne bi bio jednak preračunatom ukupnom iznosu.
+    /// </summary>
+    private async Task<PaymentEntity> CreatePaymentAsync(decimal totalInBam, CreateDispensingCommand request, CancellationToken ct)
+    {
+        var currencyCode = PaymentCurrencies.Normalize(request.PaymentCurrency);
+
+        // Bez važećeg kursa za EUR konvertor baca izuzetak (409)
+        var conversion = await currencyConverter.ConvertAsync(totalInBam, PaymentCurrencies.Bam, currencyCode, ct: ct);
+
+        if (request.ExpectedPaymentAmount is not null && conversion.ConvertedAmount != request.ExpectedPaymentAmount)
+            throw new MarketConflictException("Kurs se u međuvremenu promijenio. Osvježite podatke i provjerite iznos.");
+
+        var currencyId = await db.Currencies
+            .Where(x => x.Code == currencyCode)
+            .Select(x => x.Id)
+            .SingleAsync(ct);
+
+        return new PaymentEntity
+        {
+            CurrencyId = currencyId,
+            Amount = conversion.ConvertedAmount,
+            AmountInBam = totalInBam,
+            // Kurs valute prema KM (1,95583 za EUR), a ne efektivni kurs KM -> EUR: povrat se računa po njemu
+            ExchangeRate = conversion.ToRateToBase
+        };
     }
 
     private async Task<List<Line>> GetTherapyLinesAsync(CreateDispensingCommand request, DateOnly today, CancellationToken ct)
