@@ -1,0 +1,46 @@
+<h2 mat-dialog-title>{{ 'DISPENSING.CANCEL.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <p>{{ 'DISPENSING.CANCEL.RETURN_BOXES' | translate }}</p>
+  <ul>
+    @for (item of dispensing.items; track item.id) {
+      <li>
+        <span>{{ item.medicineName }} ({{ item.medicineForm }})</span>
+        <span class="amount">
+          <strong>{{ 'DISPENSING.CONFIRM.BOXES' | translate: { quantity: item.quantity } }}</strong>
+          {{ 'DISPENSING.HISTORY.BATCH' | translate: { batch: item.batchNumber } }}
+        </span>
+      </li>
+    }
+  </ul>
+
+  @if (dispensing.payment; as payment) {
+    <p class="refund">
+      <span>{{ 'DISPENSING.CANCEL.REFUND' | translate }}</span>
+      <strong>{{ payment.amount | number: '1.2-2' }} {{ payment.currencyCode === 'BAM' ? 'KM' : payment.currencyCode }}</strong>
+    </p>
+    @if (payment.currencyCode !== 'BAM') {
+      <p class="rate">
+        {{ 'DISPENSING.CANCEL.RATE' | translate: { currency: payment.currencyCode, rate: (payment.exchangeRate | number: '1.2-6') } }}
+      </p>
+    }
+  } @else {
+    <p class="refund">{{ 'DISPENSING.CANCEL.NO_REFUND' | translate }}</p>
+  }
+
+  <!-- Enter sa skenera ovdje samo doda novi red: storno pokrece iskljucivo klik na dugme -->
+  <mat-form-field appearance="outline" class="reason">
+    <mat-label>{{ 'DISPENSING.CANCEL.REASON' | translate }}</mat-label>
+    <textarea matInput cdkFocusInitial rows="3" [formControl]="reason" [maxlength]="reasonMaxLength"></textarea>
+    <mat-hint align="end">{{ reason.value.length }} / {{ reasonMaxLength }}</mat-hint>
+    <mat-error>
+      <app-fit-field-error [control]="reason"
+        [messages]="{ required: 'DISPENSING.CANCEL.REASON_REQUIRED', pattern: 'DISPENSING.CANCEL.REASON_REQUIRED' }" />
+    </mat-error>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'DIALOGS.BUTTONS.CANCEL' | translate }}</button>
+  <button mat-raised-button type="button" color="warn" (click)="confirm()">{{ 'DISPENSING.CANCEL.SUBMIT' | translate }}</button>
+</mat-dialog-actions>

@@ -30,6 +30,16 @@ namespace Market.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CancelledById")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -46,6 +56,7 @@ namespace Market.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.Property<int?>("TherapyId")
@@ -60,6 +71,8 @@ namespace Market.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CancelledById");
 
                     b.HasIndex("PatientId");
 
@@ -352,6 +365,52 @@ namespace Market.Infrastructure.Migrations
                         .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Payments", (string)null);
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Finance.RefundEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("AmountInBam")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ExchangeRate")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Refunds", (string)null);
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.MarketUserEntity", b =>
@@ -1061,6 +1120,11 @@ namespace Market.Infrastructure.Migrations
 
             modelBuilder.Entity("Market.Domain.Entities.Dispensings.DispensingEntity", b =>
                 {
+                    b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "CancelledBy")
+                        .WithMany()
+                        .HasForeignKey("CancelledById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Market.Domain.Entities.Patients.PatientEntity", "Patient")
                         .WithMany()
                         .HasForeignKey("PatientId")
@@ -1077,6 +1141,8 @@ namespace Market.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("TherapyId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CancelledBy");
 
                     b.Navigation("Patient");
 
@@ -1147,6 +1213,25 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Currency");
 
                     b.Navigation("Dispensing");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Finance.RefundEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Finance.CurrencyEntity", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Finance.PaymentEntity", "Payment")
+                        .WithOne("Refund")
+                        .HasForeignKey("Market.Domain.Entities.Finance.RefundEntity", "PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Currency");
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.PasswordResetTokenEntity", b =>
@@ -1311,6 +1396,11 @@ namespace Market.Infrastructure.Migrations
             modelBuilder.Entity("Market.Domain.Entities.Finance.CurrencyEntity", b =>
                 {
                     b.Navigation("ExchangeRates");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Finance.PaymentEntity", b =>
+                {
+                    b.Navigation("Refund");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.MarketUserEntity", b =>

@@ -1,0 +1,41 @@
+ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.refund {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 2px solid rgba(0, 0, 0, 0.38);
+  font-size: 18px;
+}
+
+.rate {
+  margin: 4px 0 0;
+  text-align: right;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.reason {
+  width: 100%;
+  margin-top: 20px;
+}

@@ -33,4 +33,19 @@ public sealed class DispensingEntity : BaseEntity
 
     // null = izdavanje od 0 KM, bez uplate
     public PaymentEntity? Payment { get; set; }
+
+    // Podaci o stornu su ovdje, a ne na povratu novca, jer storno izdavanja od 0 KM nema povrat.
+    // Popunjeni su samo kad je Status = Cancelled.
+
+    public DateTime? CancelledAtUtc { get; set; }
+
+    public int? CancelledById { get; set; }
+    public MarketUserEntity? CancelledBy { get; set; }
+
+    public string? CancellationReason { get; set; }
+
+    public static class Constraints
+    {
+        public const int CancellationReasonMaxLength = 500;
+    }
 }

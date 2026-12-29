@@ -868,6 +868,31 @@
       "CURRENCY": "Valuta plaćanja:",
       "IN_EUR": "Za platiti u eurima:",
       "RATE": "Kurs: 1 KM = {{rate}} EUR"
+    },
+    "HISTORY": {
+      "TITLE": "Dosadašnja izdavanja",
+      "PHARMACIST": "Farmaceut: {{name}}",
+      "BATCH": "serija {{batch}}",
+      "QUANTITY": "{{quantity}} kut. (serija {{batch}})",
+      "PAID": "Plaćeno:",
+      "NOT_PAID": "Bez naplate (0 KM)",
+      "CANCELLED": "Stornirano {{date}}, {{name}}. Razlog: {{reason}}",
+      "NO_DATA": "Pacijentu još ništa nije izdato.",
+      "STATUSES": {
+        "Completed": "Izdato",
+        "Cancelled": "Stornirano"
+      }
+    },
+    "CANCEL": {
+      "TITLE": "Storno izdavanja",
+      "RETURN_BOXES": "Na lager, u iste serije, vraća se:",
+      "REFUND": "Povrat pacijentu:",
+      "RATE": "Po kursu uplate: 1 {{currency}} = {{rate}} KM",
+      "NO_REFUND": "Ništa nije plaćeno, pa nema povrata novca.",
+      "REASON": "Razlog storna",
+      "REASON_REQUIRED": "Razlog storna je obavezan",
+      "SUBMIT": "Storniraj",
+      "SAVED": "Izdavanje je stornirano."
     }
   },
   "NOTIFICATIONS": {

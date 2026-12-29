@@ -107,6 +107,7 @@ dotnet run --project Market.API
 | PDF terapije (preuzimanje) | `/client/therapies`, `/doctor/patients/:id` | `/Therapies/{id}/pdf` | pacijent, doktor |
 | Pronalazak pacijenta u apoteci (JMBG, skener ili QR kod) | `/pharmacist/dispensing` | `POST /Therapies/lookup` | farmaceut |
 | Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO, obračun cijene, naplata u KM ili EUR) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
+| Dosadašnja izdavanja pacijenta i storno (povrat na lager i povrat novca) | `/pharmacist/dispensing` | `GET /Dispensings`, `PUT /Dispensings/{id}/cancel` | farmaceut |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
@@ -254,7 +255,6 @@ dotnet run --project Market.API
 - **Lijek s liste** se izdaje samo po **aktivnoj terapiji**. **Lijek van liste** se izdaje bez terapije, ali samo uz potvrdu „Recept je priložen”, koju provjerava i server. Lijekovi bez recepta nisu podržani.
 - Jedno izdavanje ima lijekove iz najviše jedne terapije, a uz njih mogu ići i lijekovi van liste.
 - **Skener ne može pokrenuti izdavanje**: Enter u formi ne radi ništa, a u prozoru za potvrdu je fokus na „Otkaži”.
-- Storno (vraćanje izdatog) zasad ne postoji.
 
 **Koliko kutija se smije podići** (`PickupSchedule`, Application sloj)
 
@@ -297,6 +297,17 @@ dotnet run --project Market.API
 - Polovina ide **naviše** (`MidpointRounding.AwayFromZero`), npr. 2,125 → 2,13. C# bez te oznake zaokružuje polovinu na paran broj (2,12), što pacijent ne očekuje.
 - Računa se u tipu `decimal`, s kursom na 6 decimala, pa nema grešaka kao kod `double`.
 
+### Storno izdavanja
+
+- Na stranici „Izdavanje”, ispod pronađenog pacijenta, je lista **„Dosadašnja izdavanja”** (`GET /Dispensings?PatientId=`, najnovija prva, paging). Farmaceut tu klikne „Storniraj”, vidi šta se vraća i koliko novca, upiše **obavezan razlog** i potvrdi (`PUT /Dispensings/{id}/cancel`).
+- Stornira se **cijelo izdavanje**, ne pojedini lijek. Može ga stornirati svaki farmaceut, bez vremenskog ograničenja.
+- **Roba** se vraća u istu seriju iz koje je izdata, jer svaka stavka pamti svoju seriju. Ako je seriji u međuvremenu istekao rok, kutije se ipak vrate, ali ih FEFO više ne izdaje.
+- **Kutije terapije** se vraćaju same: preostale kutije se nigdje ne čuvaju, nego se računaju iz izdavanja koja nisu stornirana.
+- **Novac** (`Refund`) se vraća u valuti i po kursu **originalne uplate**. Primjer: uplaćeno 24,54 EUR, kurs se poslije promijeni → vraća se tačno 24,54 EUR. Izdavanje od 0 KM nema ni uplatu ni povrat.
+- Izdavanje se ne briše: dobije status `Cancelled` i podatke ko je stornirao, kada i zašto. Oni su na izdavanju, a ne na povratu, jer povrata ne mora biti.
+- Status, lager i povrat su u jednom `SaveChanges`, pa se snimi sve ili ništa.
+- **Dvostruki storno** → **409**. Ako dva farmaceuta potvrde u isto vrijeme, prođe samo prvi: `Status` je concurrency token, pa se roba i novac ne mogu vratiti dvaput.
+
 ### Obavijesti
 
 - Pacijent dobije obavijest kad doktor **prihvati** ili **odbije** njegov zahtjev i kad mu **propiše terapiju**. Pacijent bez naloga je ne dobije, a doktorova akcija svejedno prolazi.
@@ -309,8 +320,6 @@ dotnet run --project Market.API
 - Klik na obavijest je označi kao pročitanu i otvori zahtjeve ili terapije.
 
 ## Dijagrami
-
-Dijagrami prikazuju i dijelove koji su tek u planu (npr. povrat novca, `Refund`).
 
 ### ER dijagram
 
