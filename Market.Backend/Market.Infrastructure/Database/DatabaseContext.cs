@@ -1,4 +1,5 @@
 ﻿using Market.Application.Abstractions;
+using Market.Domain.Entities.BackgroundJobs;
 using Market.Domain.Entities.Dispensings;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
@@ -31,6 +32,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<PaymentEntity> Payments => Set<PaymentEntity>();
     public DbSet<RefundEntity> Refunds => Set<RefundEntity>();
     public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
+    public DbSet<BackgroundJobRunEntity> BackgroundJobRuns => Set<BackgroundJobRunEntity>();
 
     private readonly TimeProvider _clock;
 
