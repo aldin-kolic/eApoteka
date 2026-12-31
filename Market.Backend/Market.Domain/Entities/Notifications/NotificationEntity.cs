@@ -1,5 +1,6 @@
 using Market.Domain.Common;
 using Market.Domain.Entities.Identity;
+using Market.Domain.Entities.Medicines;
 
 namespace Market.Domain.Entities.Notifications;
 
@@ -14,8 +15,19 @@ public sealed class NotificationEntity : BaseEntity
 
     public NotificationType Type { get; set; }
 
-    /// <summary>Na šta se obavijest odnosi: naziv lijeka (zahtjev) ili dijagnoza (terapija).</summary>
+    /// <summary>Na šta se obavijest odnosi: naziv lijeka (zahtjev, lager) ili dijagnoza (terapija).</summary>
     public string Subject { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Lijek na koji se odnosi obavijest o lageru, inače null. Dnevna provjera po njemu prepoznaje
+    /// šta je već javljeno; Subject za to nije dovoljan jer se naziv lijeka može promijeniti ili ponoviti.
+    /// </summary>
+    public int? MedicineId { get; set; }
+    public MedicineEntity? Medicine { get; set; }
+
+    /// <summary>Serija kojoj ističe rok, inače null.</summary>
+    public int? StockBatchId { get; set; }
+    public StockBatchEntity? StockBatch { get; set; }
 
     public bool IsRead { get; set; }
 

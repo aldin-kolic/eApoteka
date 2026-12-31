@@ -196,6 +196,8 @@ Enum NotificationType {
   TherapyRequestApproved
   TherapyRequestRejected
   TherapyPrescribed
+  LowStock
+  BatchExpiring
 }
 
 Table Notification {
@@ -203,6 +205,8 @@ Table Notification {
   UserId int [ref: > User.Id]
   Type NotificationType [note: 'u bazi int, u JSON-u tekst; tekst obavijesti sklapa frontend']
   Subject nvarchar(200) [note: 'naziv lijeka ili dijagnoza']
+  MedicineId int [null, ref: > Medicine.Id, note: 'samo obavijesti o lageru (LowStock, BatchExpiring); Restrict']
+  StockBatchId int [null, ref: > StockBatch.Id, note: 'samo BatchExpiring; Restrict']
   IsRead bit
 }
 

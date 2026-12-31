@@ -76,7 +76,7 @@ Pri pokretanju u okruženju **Development** ili **Testing** `DynamicDataSeeder` 
 - **188 serija na lageru**, s namjernim slučajevima za kasnije funkcionalnosti: dvije serije različitog roka (Concor, FEFO), serija koja ističe za manje od 30 dana (Amoxibos), istekla serija (Duoclav), zaliha ispod minimuma (Lantus) i lijekovi bez serije (Spiriva, Tresiba).
 - **6 zahtjeva za terapiju** za naloge `patient1..3`: na čekanju, prihvaćeni i odbijeni s razlogom. Selma (`patient1`) ima sva tri statusa.
 - **1 terapija** (Selma, Glucophage 1-0-1, 90 dana), propisana iz njenog prihvaćenog zahtjeva. Harisov prihvaćen zahtjev (Amlopin) je bez terapije, pa se na njemu može isprobati propisivanje.
-- **3 obavijesti** za Selmu: jedna pročitana (prihvaćen zahtjev) i dvije nepročitane (odbijen zahtjev, propisana terapija).
+- **3 obavijesti** za Selmu: jedna pročitana (prihvaćen zahtjev) i dvije nepročitane (odbijen zahtjev, propisana terapija). Obavijesti farmaceutima o lageru pravi dnevna provjera čim se aplikacija pokrene (4 po farmaceutu).
 
 Datumi (nalazi, rokovi serija, terapije) su relativni u odnosu na dan pokretanja, pa podaci ne zastarijevaju. Seeder ne radi u Production (nalozi s poznatim lozinkama).
 
@@ -109,6 +109,7 @@ dotnet run --project Market.API
 | Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO, obračun cijene, naplata u KM ili EUR) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
 | Dosadašnja izdavanja pacijenta i storno (povrat na lager i povrat novca) | `/pharmacist/dispensing` | `GET /Dispensings`, `PUT /Dispensings/{id}/cancel` | farmaceut |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
+| Dnevna provjera zaliha i rokova (pozadinski proces) | – | `GET /Notifications` (rezultat) | farmaceut |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
 ### Upravljanje korisnicima
@@ -125,7 +126,7 @@ dotnet run --project Market.API
 - Početne vrijednosti dolaze iz **migracije** (`StaticDataSeeder`, `HasData`), pa postoje u svakom okruženju, i u produkciji.
 - **Podaci o apoteci** (naziv, adresa, grad, telefon, email, radno vrijeme) su javni: prikazuju se na početnoj stranici i na PDF dokumentima. Mijenja ih samo administrator.
 - **Postavke** (samo administrator):
-  - *Upozorenje prije isteka roka (dana)*, 1..365, početno 30: koliko dana prije isteka roka dnevna provjera (#22) upozorava na seriju lijeka. Isti broj dana koristi i oznaka „Ističe uskoro” na lageru.
+  - *Upozorenje prije isteka roka (dana)*, 1..365, početno 30: koliko dana prije isteka roka [dnevna provjera](#dnevna-provjera-zaliha-i-rokova) upozorava na seriju lijeka. Isti broj dana koristi i oznaka „Ističe uskoro” na lageru.
   - *Podrazumijevana minimalna zaliha*, 0..10000, početno 10: automatski se upisuje u formu za **novi** lijek. Minimalna zaliha je i dalje **po lijeku** (`Medicine.MinStockLevel`) i dnevna provjera poredi s njom.
 - Postavke su u bazi, a ne u `appsettings.json`, da ih administrator može mijenjati kroz aplikaciju bez novog deploya.
 
@@ -308,10 +309,30 @@ dotnet run --project Market.API
 - Status, lager i povrat su u jednom `SaveChanges`, pa se snimi sve ili ništa.
 - **Dvostruki storno** → **409**. Ako dva farmaceuta potvrde u isto vrijeme, prođe samo prvi: `Status` je concurrency token, pa se roba i novac ne mogu vratiti dvaput.
 
+### Dnevna provjera zaliha i rokova
+
+- Pozadinski proces (`DailyStockCheckService : BackgroundService`) provjerava lager **svaki dan u podešeno vrijeme** i **jednom pri pokretanju aplikacije**, da se provjera nadoknadi ako je server u to vrijeme bio ugašen.
+- Svaki aktivan farmaceut dobije svoju obavijest:
+  - **`LowStock`**: zbir neisteklih serija je manji od `Medicine.MinStockLevel` (i lijek bez ijedne serije).
+  - **`BatchExpiring`**: serija koja ima kutija ističe od danas do danas + `ExpiryWarningDays` (postavke). Već istekle serije se ne javljaju, vide se na lageru.
+- **Bez duplih obavijesti**, gleda se za svakog farmaceuta posebno (obavijest pamti `MedicineId` i `StockBatchId`):
+  - rok jedne serije se javi samo jednom,
+  - lijek ispod minimuma se ponovo javi tek kad je poslije zadnje obavijesti stigla nova serija, a lijek je opet ispod minimuma.
+- Vrijeme je u `appsettings.json`, lokalno, u formatu `HH:mm`. Neispravno vrijeme zaustavi pokretanje aplikacije, a `"Enabled": false` isključuje provjeru:
+
+  ```json
+  "DailyStockCheck": { "Enabled": true, "Time": "07:00" }
+  ```
+
+- Greška u jednoj provjeri se upiše u log, a sljedeća se pokrene normalno. U log se upisuje i broj novih obavijesti i sljedeći termin.
+- Sama provjera je MediatR komanda (`RunDailyStockCheckCommand`), a proces samo čeka termin i poziva je. U integracijskim testovima se proces ne pokreće.
+- Farmaceut zasad nema stranicu obavijesti, pa se rezultat vidi kroz API (`GET /Notifications`).
+
 ### Obavijesti
 
 - Pacijent dobije obavijest kad doktor **prihvati** ili **odbije** njegov zahtjev i kad mu **propiše terapiju**. Pacijent bez naloga je ne dobije, a doktorova akcija svejedno prolazi.
-- Obavijest se snima u istom `SaveChanges` kao i akcija: snimi se oboje ili ništa.
+- Farmaceut dobije obavijesti o lageru iz [dnevne provjere](#dnevna-provjera-zaliha-i-rokova).
+- Obavijest pacijentu se snima u istom `SaveChanges` kao i akcija: snimi se oboje ili ništa.
 - U bazi su samo vrsta (`Type`) i naziv lijeka ili dijagnoza (`Subject`). Tekst sklapa frontend iz prevoda, pa i stare obavijesti prate izabrani jezik.
 - Endpointi rade za svakog prijavljenog, ali uvijek **samo za njegove** obavijesti (korisnik iz tokena); tuđa se ponaša kao nepostojeća (404):
   - `GET /Notifications` (najnovija prva, paging, `UnreadOnly`) i `GET /Notifications/unread-count`
