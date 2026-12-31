@@ -22,5 +22,17 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
             .WithMany()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder
+            .HasOne(x => x.Medicine)
+            .WithMany()
+            .HasForeignKey(x => x.MedicineId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
+            .HasOne(x => x.StockBatch)
+            .WithMany()
+            .HasForeignKey(x => x.StockBatchId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
