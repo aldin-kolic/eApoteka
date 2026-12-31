@@ -12,4 +12,13 @@ public static class DailySchedule
 
         return todayRun > now ? todayRun : todayRun.AddDays(1);
     }
+
+    public static DateTime ToUtc(DateTime localTime, TimeZoneInfo zone)
+    {
+        // Vrijeme koje se u proljeće preskoči (npr. 02:30) ne postoji
+        if (zone.IsInvalidTime(localTime))
+            localTime = localTime.AddHours(1);
+
+        return TimeZoneInfo.ConvertTimeToUtc(localTime, zone);
+    }
 }

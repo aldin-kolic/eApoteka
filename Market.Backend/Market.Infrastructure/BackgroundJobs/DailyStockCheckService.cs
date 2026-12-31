@@ -82,13 +82,7 @@ public sealed class DailyStockCheckService(
     /// </summary>
     private TimeSpan GetDelayUntil(DateTime localTime)
     {
-        var zone = timeProvider.LocalTimeZone;
-
-        // Vrijeme koje se u proljeće preskoči (npr. 02:30) ne postoji
-        if (zone.IsInvalidTime(localTime))
-            localTime = localTime.AddHours(1);
-
-        var delay = TimeZoneInfo.ConvertTimeToUtc(localTime, zone) - timeProvider.GetUtcNow().UtcDateTime;
+        var delay = DailySchedule.ToUtc(localTime, timeProvider.LocalTimeZone) - timeProvider.GetUtcNow().UtcDateTime;
 
         return delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
     }
