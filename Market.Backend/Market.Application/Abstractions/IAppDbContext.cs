@@ -1,4 +1,5 @@
-﻿using Market.Domain.Entities.Dispensings;
+﻿using Market.Domain.Entities.BackgroundJobs;
+using Market.Domain.Entities.Dispensings;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Notifications;
@@ -31,6 +32,7 @@ public interface IAppDbContext
     DbSet<PaymentEntity> Payments { get; }
     DbSet<RefundEntity> Refunds { get; }
     DbSet<NotificationEntity> Notifications { get; }
+    DbSet<BackgroundJobRunEntity> BackgroundJobRuns { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

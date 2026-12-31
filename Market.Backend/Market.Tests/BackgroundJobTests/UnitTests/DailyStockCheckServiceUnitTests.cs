@@ -1,9 +1,9 @@
-using Market.Application.Modules.Stock.Commands.RunDailyCheck;
+using Market.Application.Abstractions;
+using Market.Domain.Entities.BackgroundJobs;
 using Market.Infrastructure;
 using Market.Infrastructure.BackgroundJobs;
 using Market.Shared.Options;
 using Market.Tests.ConfigurationTests.UnitTests;
-using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -13,56 +13,52 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Market.Tests.BackgroundJobTests.UnitTests;
 
-public sealed class DailyStockCheckServiceUnitTests : IDisposable
+public sealed class DailyStockCheckServiceUnitTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     private readonly WaitingClock _clock = new(new DateTimeOffset(2026, 10, 19, 6, 0, 0, TimeSpan.Zero));
-    private readonly FakeHandler _handler = new();
-    private readonly ServiceProvider _provider;
-
-    public DailyStockCheckServiceUnitTests()
-    {
-        _provider = new ServiceCollection()
-            .AddScoped<ScopeMarker>()
-            .AddTransient<IMediator, Mediator>()
-            .AddTransient<ISender>(sp => sp.GetRequiredService<IMediator>())
-            .AddTransient<IRequestHandler<RunDailyStockCheckCommand, int>>(sp =>
-            {
-                _handler.Scopes.Add(sp.GetRequiredService<ScopeMarker>());
-                return _handler;
-            })
-            .BuildServiceProvider(validateScopes: true);
-    }
-
-    public void Dispose() => _provider.Dispose();
+    private readonly FakeRunner _runner = new();
 
     [Fact]
     public async Task RunsAtStartup_ThenEveryDayAtConfiguredTime()
     {
         using var service = await StartAsync();
-        Assert.Equal(1, _handler.Calls);
+        Assert.Equal(1, _runner.Calls);
 
         // 06:59:59: jos nije vrijeme
         _clock.Advance(new TimeSpan(0, 59, 59));
-        Assert.Equal(1, _handler.Calls);
+        Assert.Equal(1, _runner.Calls);
 
         await AdvanceToNextRunAsync(TimeSpan.FromSeconds(1));
-        Assert.Equal(2, _handler.Calls);
+        Assert.Equal(2, _runner.Calls);
 
         await AdvanceToNextRunAsync(TimeSpan.FromHours(24));
-        Assert.Equal(3, _handler.Calls);
+        Assert.Equal(3, _runner.Calls);
 
         await service.StopAsync(CancellationToken.None);
     }
 
     [Fact]
-    public async Task EachCheckGetsItsOwnScope()
+    public async Task FirstRunIsStartup_NextOnesAreScheduled()
     {
         using var service = await StartAsync();
         await AdvanceToNextRunAsync(TimeSpan.FromHours(1));
 
-        Assert.Equal(2, _handler.Scopes.Distinct().Count());
+        Assert.Equal([BackgroundJobTrigger.Startup, BackgroundJobTrigger.Scheduled], _runner.Triggers);
+
+        await service.StopAsync(CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task AlreadyRunning_SkipsOnlyThatTerm()
+    {
+        _runner.AlreadyRunning = true;
+        using var service = await StartAsync();
+        await AdvanceToNextRunAsync(TimeSpan.FromHours(1));
+
+        Assert.Equal(2, _runner.Calls);
+        Assert.False(service.ExecuteTask!.IsCompleted);
 
         await service.StopAsync(CancellationToken.None);
     }
@@ -70,14 +66,14 @@ public sealed class DailyStockCheckServiceUnitTests : IDisposable
     [Fact]
     public async Task FailedCheck_DoesNotStopNextOnes()
     {
-        _handler.Fail = true;
+        _runner.Fail = true;
         using var service = await StartAsync();
         await AdvanceToNextRunAsync(TimeSpan.FromHours(1));
 
-        _handler.Fail = false;
+        _runner.Fail = false;
         await AdvanceToNextRunAsync(TimeSpan.FromHours(24));
 
-        Assert.Equal(3, _handler.Calls);
+        Assert.Equal(3, _runner.Calls);
         Assert.False(service.ExecuteTask!.IsCompleted);
 
         await service.StopAsync(CancellationToken.None);
@@ -95,10 +91,10 @@ public sealed class DailyStockCheckServiceUnitTests : IDisposable
         using var service = await StartAsync("08:00");
 
         _clock.Advance(TimeSpan.FromHours(hoursUntilNextRun) - TimeSpan.FromSeconds(1));
-        Assert.Equal(1, _handler.Calls);
+        Assert.Equal(1, _runner.Calls);
 
         await AdvanceToNextRunAsync(TimeSpan.FromSeconds(1));
-        Assert.Equal(2, _handler.Calls);
+        Assert.Equal(2, _runner.Calls);
         Assert.Equal(8, _clock.GetLocalNow().Hour);
 
         await service.StopAsync(CancellationToken.None);
@@ -113,7 +109,7 @@ public sealed class DailyStockCheckServiceUnitTests : IDisposable
         using var service = await StartAsync("02:30");
         await AdvanceToNextRunAsync(new TimeSpan(13, 30, 0)); // 28.3. u 03:30
 
-        Assert.Equal(2, _handler.Calls);
+        Assert.Equal(2, _runner.Calls);
 
         await service.StopAsync(CancellationToken.None);
     }
@@ -126,7 +122,7 @@ public sealed class DailyStockCheckServiceUnitTests : IDisposable
         await service.StopAsync(CancellationToken.None).WaitAsync(Timeout);
 
         Assert.False(service.ExecuteTask!.IsFaulted);
-        Assert.Equal(1, _handler.Calls);
+        Assert.Equal(1, _runner.Calls);
     }
 
     [Fact]
@@ -137,7 +133,18 @@ public sealed class DailyStockCheckServiceUnitTests : IDisposable
         await service.StartAsync(CancellationToken.None);
         await service.ExecuteTask!.WaitAsync(Timeout);
 
-        Assert.Equal(0, _handler.Calls);
+        Assert.Equal(0, _runner.Calls);
+        Assert.Equal(0, _runner.CallsBeforeClosingStaleRuns);
+    }
+
+    [Fact]
+    public async Task StaleRunsAreClosedBeforeFirstCheck()
+    {
+        using var service = await StartAsync();
+
+        Assert.Equal(0, _runner.CallsBeforeClosingStaleRuns);
+
+        await service.StopAsync(CancellationToken.None);
     }
 
     [Theory]
@@ -153,7 +160,7 @@ public sealed class DailyStockCheckServiceUnitTests : IDisposable
     }
 
     private DailyStockCheckService CreateService(DailyStockCheckOptions options) => new(
-        _provider.GetRequiredService<IServiceScopeFactory>(),
+        _runner,
         Options.Create(options),
         _clock,
         NullLogger<DailyStockCheckService>.Instance);
@@ -173,18 +180,32 @@ public sealed class DailyStockCheckServiceUnitTests : IDisposable
         await _clock.WaitForTimerAsync();
     }
 
-    private sealed class ScopeMarker;
-
-    private sealed class FakeHandler : IRequestHandler<RunDailyStockCheckCommand, int>
+    private sealed class FakeRunner : IDailyStockCheckRunner
     {
-        public int Calls { get; private set; }
+        public List<BackgroundJobTrigger> Triggers { get; } = [];
+        public int Calls => Triggers.Count;
         public bool Fail { get; set; }
-        public List<ScopeMarker> Scopes { get; } = [];
+        public bool AlreadyRunning { get; set; }
+        public int? CallsBeforeClosingStaleRuns { get; private set; }
 
-        public Task<int> Handle(RunDailyStockCheckCommand request, CancellationToken cancellationToken)
+        public Task<BackgroundJobRunEntity?> RunAsync(BackgroundJobTrigger trigger)
         {
-            Calls++;
-            return Fail ? throw new InvalidOperationException("Baza nije dostupna.") : Task.FromResult(0);
+            Triggers.Add(trigger);
+            ThrowIfFailing();
+            return Task.FromResult(AlreadyRunning ? null : new BackgroundJobRunEntity());
+        }
+
+        public Task CloseStaleRunsAsync()
+        {
+            CallsBeforeClosingStaleRuns ??= Calls;
+            ThrowIfFailing();
+            return Task.CompletedTask;
+        }
+
+        private void ThrowIfFailing()
+        {
+            if (Fail)
+                throw new InvalidOperationException("Baza nije dostupna.");
         }
     }
 

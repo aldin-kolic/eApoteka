@@ -242,7 +242,8 @@
       "EXCHANGE_RATES": "Exchange rates",
       "CODEBOOKS": "CODEBOOKS",
       "MEDICINES": "Medicines",
-      "USERS": "Users"
+      "USERS": "Users",
+      "BACKGROUND_JOBS": "Daily check"
     }
   },
   "DOCTOR_PANEL": {
@@ -590,6 +591,40 @@
     "DELETE_TITLE": "Delete medicine",
     "DELETE_MESSAGE": "Are you sure you want to delete the medicine \"{{name}}\"?",
     "DELETED": "The medicine was deleted."
+  },
+  "BACKGROUND_JOBS": {
+    "TITLE": "Daily stock check",
+    "SUBTITLE": "Checks stock levels and expiry dates and notifies pharmacists",
+    "RUN_NOW": "Run now",
+    "STARTING": "Check in progress...",
+    "RUN_SUCCEEDED": "The check has finished. New notifications: {{count}}.",
+    "RUN_FAILED": "The check failed. {{message}}",
+    "CURRENT": "Current state",
+    "IDLE": "Not running",
+    "LAST_RUN": "Last run",
+    "NEVER": "Has not run yet",
+    "NEXT_RUN": "Next run",
+    "DISABLED": "Disabled",
+    "DISABLED_HINT": "Automatic runs are disabled in the server settings. Manual runs still work.",
+    "HISTORY": "Run history",
+    "STATUS": "Status",
+    "ALL_STATUSES": "All",
+    "STARTED_AT": "Started",
+    "FINISHED_AT": "Finished",
+    "TRIGGER": "Trigger",
+    "CREATED_COUNT": "New notifications",
+    "ERROR": "Error",
+    "NO_DATA": "No runs to show.",
+    "STATUSES": {
+      "Running": "Running",
+      "Succeeded": "Succeeded",
+      "Failed": "Failed"
+    },
+    "TRIGGERS": {
+      "Startup": "Application start",
+      "Scheduled": "Scheduled",
+      "Manual": "Manual"
+    }
   },
   "USERS": {
     "TITLE": "Users",

@@ -1,0 +1,120 @@
+@use '../admin-page';
+@use '../../pharmacist/labels';
+
+.container {
+  @include admin-page.container;
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+}
+
+.status-card {
+  @include admin-page.card;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 24px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .name,
+  .hint {
+    color: admin-page.$text-secondary;
+    font-size: 13px;
+  }
+
+  .value {
+    color: admin-page.$text-primary;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  container-type: inline-size;
+}
+
+.state {
+  @include admin-page.state;
+}
+
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+
+  h2 {
+    margin: 0;
+    color: admin-page.$text-primary;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+table {
+  transition: opacity 0.2s ease;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+.no-data {
+  padding: 32px 16px;
+  color: admin-page.$text-secondary;
+  text-align: center;
+}
+
+.error {
+  overflow-wrap: anywhere;
+}
+
+// Uska kartica: svaki red tabele postane blok "naziv: vrijednost".
+// Mjeri se kartica, a ne ekran, jer dio širine uzima bočni meni.
+@container (max-width: 700px) {
+  table,
+  tr.mat-mdc-row,
+  td.mat-mdc-cell {
+    display: block;
+  }
+
+  tr.mat-mdc-header-row {
+    display: none;
+  }
+
+  tr.mat-mdc-row {
+    height: auto;
+    padding: 12px 16px;
+    border-top: 1px solid admin-page.$border-color;
+  }
+
+  td.mat-mdc-cell {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+    border: none;
+    text-align: right;
+
+    &::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      color: admin-page.$text-secondary;
+      text-align: left;
+    }
+  }
+}
