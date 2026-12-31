@@ -1,5 +1,6 @@
 ﻿using Market.Application.Abstractions;
 using Market.Application.Abstractions.Caching;
+using Market.Infrastructure.BackgroundJobs;
 using Market.Infrastructure.Caching;
 using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
@@ -68,7 +69,7 @@ public static class DependencyInjection
         AddExchangeRateProvider(services, configuration);
         AddEmail(services, configuration, env);
         AddPdf(services);
-        AddDailyStockCheck(services, configuration);
+        AddDailyStockCheck(services, configuration, env);
 
         return services;
     }
@@ -76,12 +77,16 @@ public static class DependencyInjection
     /// <summary>
     /// Dnevna provjera zaliha i rokova (sekcija "DailyStockCheck"). Neispravno vrijeme zaustavi start aplikacije.
     /// </summary>
-    private static void AddDailyStockCheck(IServiceCollection services, IConfiguration configuration)
+    private static void AddDailyStockCheck(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
     {
         services.AddOptions<DailyStockCheckOptions>()
             .Bind(configuration.GetSection(DailyStockCheckOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+
+        // U integracionim testovima bi proces pravio obavijesti usred tuđih testova
+        if (!env.IsIntegrationTests())
+            services.AddHostedService<DailyStockCheckService>();
     }
 
     /// <summary>
