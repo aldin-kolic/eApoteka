@@ -68,8 +68,20 @@ public static class DependencyInjection
         AddExchangeRateProvider(services, configuration);
         AddEmail(services, configuration, env);
         AddPdf(services);
+        AddDailyStockCheck(services, configuration);
 
         return services;
+    }
+
+    /// <summary>
+    /// Dnevna provjera zaliha i rokova (sekcija "DailyStockCheck"). Neispravno vrijeme zaustavi start aplikacije.
+    /// </summary>
+    private static void AddDailyStockCheck(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<DailyStockCheckOptions>()
+            .Bind(configuration.GetSection(DailyStockCheckOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
     }
 
     /// <summary>
