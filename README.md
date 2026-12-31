@@ -110,6 +110,7 @@ dotnet run --project Market.API
 | Dosadašnja izdavanja pacijenta i storno (povrat na lager i povrat novca) | `/pharmacist/dispensing` | `GET /Dispensings`, `PUT /Dispensings/{id}/cancel` | farmaceut |
 | Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
 | Dnevna provjera zaliha i rokova (pozadinski proces) | – | `GET /Notifications` (rezultat) | farmaceut |
+| Stanje dnevne provjere (posljednje i sljedeće pokretanje, historija s filterom i pagingom, ručno pokretanje) | `/admin/background-jobs` | `/BackgroundJobs` | admin |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
 ### Upravljanje korisnicima
@@ -318,15 +319,28 @@ dotnet run --project Market.API
 - **Bez duplih obavijesti**, gleda se za svakog farmaceuta posebno (obavijest pamti `MedicineId` i `StockBatchId`):
   - rok jedne serije se javi samo jednom,
   - lijek ispod minimuma se ponovo javi tek kad je poslije zadnje obavijesti stigla nova serija, a lijek je opet ispod minimuma.
-- Vrijeme je u `appsettings.json`, lokalno, u formatu `HH:mm`. Neispravno vrijeme zaustavi pokretanje aplikacije, a `"Enabled": false` isključuje provjeru:
+- Vrijeme je u `appsettings.json`, lokalno, u formatu `HH:mm`. Neispravno vrijeme zaustavi pokretanje aplikacije, a `"Enabled": false` isključuje automatsko pokretanje (ručno i dalje radi):
 
   ```json
   "DailyStockCheck": { "Enabled": true, "Time": "07:00" }
   ```
 
-- Greška u jednoj provjeri se upiše u log, a sljedeća se pokrene normalno. U log se upisuje i broj novih obavijesti i sljedeći termin.
-- Sama provjera je MediatR komanda (`RunDailyStockCheckCommand`), a proces samo čeka termin i poziva je. U integracijskim testovima se proces ne pokreće.
+- Greška u jednoj provjeri ne zaustavlja sljedeće: upiše se u evidenciju i u log.
+- Sama provjera je MediatR komanda (`RunDailyStockCheckCommand`). Pokreće je `DailyStockCheckRunner`, koji vodi evidenciju, a proces samo čeka termin. U integracijskim testovima se proces ne pokreće.
 - Farmaceut zasad nema stranicu obavijesti, pa se rezultat vidi kroz API (`GET /Notifications`).
+
+### Stanje dnevne provjere
+
+- Svako pokretanje je jedan red u tabeli `BackgroundJobRuns`: naziv procesa, šta ga je pokrenulo (start aplikacije, raspored, ručno), početak, kraj, status (u toku, uspješno, neuspješno), broj novih obavijesti i poruka greške.
+- Endpointi, samo za administratora:
+  - `GET /BackgroundJobs/daily-stock-check`: da li je provjera uključena, da li upravo radi, posljednje završeno i sljedeće pokretanje
+  - `GET /BackgroundJobs/runs`: historija, najnovija prva, paging i filter `Status`
+  - `POST /BackgroundJobs/daily-stock-check/run`: ručno pokretanje; čeka kraj i vraća rezultat. Neuspjela provjera je takođe **200**, sa statusom `Failed`.
+- **Dvije provjere nikad ne rade istovremeno.** To garantuje baza: jedinstven indeks na `JobName` važi samo za redove "u toku". Ručno pokretanje tada dobije **409**, a proces preskoči taj termin.
+- **Gašenje usred provjere** ostavi red "u toku", koji bi blokirao sva sljedeća pokretanja. Zato se takvi redovi pri startu aplikacije i prije svakog pokretanja označe kao neuspješni ("Prekinuto gašenjem aplikacije."). Ovo računa na jednu instancu aplikacije.
+- Evidencija i provjera imaju odvojen `DbContext`, pa neuspjela provjera ne snimi nedovršene obavijesti.
+- Administrator vidi kratku poruku greške, a puni detalji su samo u logu.
+- Sljedeći termin se računa iz postavki i ne čuva se u bazi.
 
 ### Obavijesti
 

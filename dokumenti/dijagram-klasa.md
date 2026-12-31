@@ -212,6 +212,17 @@ classDiagram
         +string? WorkingHours
     }
 
+    class BackgroundJobRun {
+        +string JobName
+        +BackgroundJobTrigger Trigger
+        +BackgroundJobStatus Status
+        +DateTime StartedAtUtc
+        +DateTime? FinishedAtUtc
+        +int? CreatedCount
+        +string? ErrorMessage
+    }
+    note for BackgroundJobRun "Najviše jedan red Running po procesu"
+
     class AppSettings {
         +int ExpiryWarningDays
         +int DefaultMinStockLevel
@@ -264,6 +275,20 @@ classDiagram
         Pending
         Approved
         Rejected
+    }
+
+    class BackgroundJobStatus {
+        <<enumeration>>
+        Running
+        Succeeded
+        Failed
+    }
+
+    class BackgroundJobTrigger {
+        <<enumeration>>
+        Startup
+        Scheduled
+        Manual
     }
 
     class NotificationType {
@@ -321,4 +346,6 @@ classDiagram
     TherapyRequest --> TherapyRequestStatus
     Dispensing --> DispensingStatus
     Notification --> NotificationType
+    BackgroundJobRun --> BackgroundJobStatus
+    BackgroundJobRun --> BackgroundJobTrigger
 ```

@@ -210,6 +210,33 @@ Table Notification {
   IsRead bit
 }
 
+Enum BackgroundJobStatus {
+  Running
+  Succeeded
+  Failed
+}
+
+Enum BackgroundJobTrigger {
+  Startup
+  Scheduled
+  Manual
+}
+
+Table BackgroundJobRun {
+  Id int [pk]
+  JobName nvarchar(100) [note: 'npr. DailyStockCheck']
+  Trigger BackgroundJobTrigger [note: 'u bazi int, u JSON-u tekst']
+  Status BackgroundJobStatus [note: 'u bazi int, u JSON-u tekst']
+  StartedAtUtc datetime2
+  FinishedAtUtc datetime2 [null, note: 'null dok proces traje']
+  CreatedCount int [null, note: 'broj novih obavijesti; null dok traje i kad nije uspio']
+  ErrorMessage nvarchar(500) [null, note: 'kratka poruka za administratora']
+
+  Indexes {
+    JobName [unique, note: 'samo za Status = Running: najviše jedno pokretanje u toku po procesu']
+  }
+}
+
 Table Pharmacy {
   Id int [pk, note: 'uvijek jedan red (Id = 1), pocetni podaci iz migracije']
   Name nvarchar(200)
