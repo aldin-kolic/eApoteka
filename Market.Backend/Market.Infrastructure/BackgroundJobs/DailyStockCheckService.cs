@@ -1,7 +1,6 @@
-using Market.Application.Modules.Stock.Commands.RunDailyCheck;
+using Market.Application.Abstractions;
+using Market.Domain.Entities.BackgroundJobs;
 using Market.Shared.Options;
-using MediatR;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -10,16 +9,19 @@ namespace Market.Infrastructure.BackgroundJobs;
 
 /// <summary>
 /// Pokreće dnevnu provjeru zaliha i rokova: jednom po startu aplikacije, pa svaki dan u podešeno vrijeme.
-/// Sama provjera je u <see cref="RunDailyStockCheckCommand"/>.
+/// Samo čeka termin; pokretanje i evidenciju vodi <see cref="IDailyStockCheckRunner"/>.
 /// </summary>
 public sealed class DailyStockCheckService(
-    IServiceScopeFactory scopeFactory,
+    IDailyStockCheckRunner runner,
     IOptions<DailyStockCheckOptions> options,
     TimeProvider timeProvider,
     ILogger<DailyStockCheckService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // I kad je dnevna provjera isključena: zaostao red bi blokirao ručno pokretanje
+        await CloseStaleRunsAsync();
+
         if (!options.Value.Enabled)
         {
             logger.LogInformation("Dnevna provjera zaliha je isključena.");
@@ -29,7 +31,7 @@ public sealed class DailyStockCheckService(
         var runAt = options.Value.GetRunAt();
 
         // Ako je aplikacija u zadano vrijeme bila ugašena, provjera se nadoknadi pri startu
-        await RunCheckAsync(stoppingToken);
+        await RunCheckAsync(BackgroundJobTrigger.Startup);
 
         var nextRun = DailySchedule.GetNextRun(LocalNow, runAt);
 
@@ -38,7 +40,7 @@ public sealed class DailyStockCheckService(
             logger.LogInformation("Sljedeća dnevna provjera zaliha: {NextRun:dd.MM.yyyy HH:mm}.", nextRun);
 
             await Task.Delay(GetDelayUntil(nextRun), timeProvider, stoppingToken);
-            await RunCheckAsync(stoppingToken);
+            await RunCheckAsync(BackgroundJobTrigger.Scheduled);
 
             // Tajmer se smije probuditi djelić sekunde prerano; tada bi se po satu isti termin izračunao ponovo
             var now = LocalNow;
@@ -48,22 +50,30 @@ public sealed class DailyStockCheckService(
 
     private DateTime LocalNow => timeProvider.GetLocalNow().DateTime;
 
-    private async Task RunCheckAsync(CancellationToken ct)
+    private async Task RunCheckAsync(BackgroundJobTrigger trigger)
     {
         try
         {
-            // Proces živi koliko i aplikacija, a DbContext smije samo koliko jedna provjera
-            await using var scope = scopeFactory.CreateAsyncScope();
-            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-
-            var created = await sender.Send(new RunDailyStockCheckCommand(), ct);
-
-            logger.LogInformation("Dnevna provjera zaliha je završena. Novih obavijesti: {Count}.", created);
+            if (await runner.RunAsync(trigger) is null)
+                logger.LogWarning("Provjera zaliha već radi, pa je ovaj termin preskočen.");
         }
-        // Neuhvaćen izuzetak bi ugasio cijelu aplikaciju. Prekid zbog gašenja aplikacije nije greška, pa ide dalje.
-        catch (Exception ex) when (!ct.IsCancellationRequested)
+        // Greške same provjere hvata runner; ovdje stižu greške evidencije (npr. baza nije dostupna).
+        // Neuhvaćen izuzetak bi ugasio cijelu aplikaciju.
+        catch (Exception ex)
         {
-            logger.LogError(ex, "Dnevna provjera zaliha nije uspjela. Ponovo se pokreće u sljedećem terminu.");
+            logger.LogError(ex, "Provjera zaliha nije pokrenuta. Ponovo se pokreće u sljedećem terminu.");
+        }
+    }
+
+    private async Task CloseStaleRunsAsync()
+    {
+        try
+        {
+            await runner.CloseStaleRunsAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Prekinuta pokretanja nisu zatvorena. Pokušava se ponovo prije sljedećeg pokretanja.");
         }
     }
 

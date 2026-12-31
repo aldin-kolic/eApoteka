@@ -84,6 +84,8 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddSingleton<IDailyStockCheckRunner, DailyStockCheckRunner>();
+
         // U integracionim testovima bi proces pravio obavijesti usred tuđih testova
         if (!env.IsIntegrationTests())
             services.AddHostedService<DailyStockCheckService>();
