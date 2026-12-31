@@ -9,6 +9,7 @@ import {MedicinesListComponent} from './medicines/medicines-list/medicines-list.
 import {MedicineUpsertComponent} from './medicines/medicine-upsert/medicine-upsert.component';
 import {UsersListComponent} from './users/users-list/users-list.component';
 import {UserUpsertComponent} from './users/user-upsert/user-upsert.component';
+import {BackgroundJobsComponent} from './background-jobs/background-jobs.component';
 
 
 const routes: Routes = [
@@ -46,6 +47,12 @@ const routes: Routes = [
       {
         path: 'exchange-rates',
         component: ExchangeRatesComponent,
+      },
+
+      // POZADINSKI PROCES (dnevna provjera zaliha)
+      {
+        path: 'background-jobs',
+        component: BackgroundJobsComponent,
       },
 
       // POSTAVKE APLIKACIJE (prazna stranica – ovdje idu postavke vaše aplikacije)

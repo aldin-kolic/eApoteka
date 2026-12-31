@@ -1,0 +1,146 @@
+<div class="container">
+    <div class="header-card">
+        <div class="title-section">
+            <div class="title-icon"><mat-icon>schedule</mat-icon></div>
+            <div>
+                <h1>{{ 'BACKGROUND_JOBS.TITLE' | translate }}</h1>
+                <p class="subtitle">{{ 'BACKGROUND_JOBS.SUBTITLE' | translate }}</p>
+            </div>
+        </div>
+        <div class="actions">
+            <button mat-stroked-button color="primary" type="button" class="refresh" [disabled]="isStarting" (click)="refresh()">
+                <mat-icon>refresh</mat-icon>
+                {{ 'COMMON.REFRESH' | translate }}
+            </button>
+            <!-- Ne isključuje se kad stanje kaže "u toku": može biti zastarjelo, a server ionako odbija drugo pokretanje -->
+            <button mat-raised-button color="primary" type="button" class="run" [disabled]="isStarting" (click)="runNow()">
+                <mat-icon>play_arrow</mat-icon>
+                {{ (isStarting ? 'BACKGROUND_JOBS.STARTING' : 'BACKGROUND_JOBS.RUN_NOW') | translate }}
+            </button>
+        </div>
+    </div>
+
+    @if (jobStatusError) {
+    <div class="error-banner" role="alert">{{ jobStatusError }}</div>
+    }
+
+    @if (jobStatus; as job) {
+    <section class="status-card">
+        <div class="fact">
+            <span class="name">{{ 'BACKGROUND_JOBS.CURRENT' | translate }}</span>
+            <span>
+                @if (job.isRunning) {
+                <span class="label warning">{{ 'BACKGROUND_JOBS.STATUSES.Running' | translate }}</span>
+                } @else {
+                <span class="label muted">{{ 'BACKGROUND_JOBS.IDLE' | translate }}</span>
+                }
+            </span>
+        </div>
+
+        <div class="fact">
+            <span class="name">{{ 'BACKGROUND_JOBS.LAST_RUN' | translate }}</span>
+            @if (job.lastRun; as run) {
+            <span class="value">{{ run.startedAtUtc | date: 'dd.MM.yyyy HH:mm' }}</span>
+            <span>
+                <span class="label" [ngClass]="statusClass(run.status)">
+                    {{ 'BACKGROUND_JOBS.STATUSES.' + run.status | translate }}
+                </span>
+            </span>
+            } @else {
+            <span class="value">{{ 'BACKGROUND_JOBS.NEVER' | translate }}</span>
+            }
+        </div>
+
+        <div class="fact">
+            <span class="name">{{ 'BACKGROUND_JOBS.NEXT_RUN' | translate }}</span>
+            @if (job.isEnabled) {
+            <span class="value">{{ job.nextRunAtUtc | date: 'dd.MM.yyyy HH:mm' }}</span>
+            } @else {
+            <span><span class="label muted">{{ 'BACKGROUND_JOBS.DISABLED' | translate }}</span></span>
+            <span class="hint">{{ 'BACKGROUND_JOBS.DISABLED_HINT' | translate }}</span>
+            }
+        </div>
+    </section>
+    }
+
+    <section class="table-card">
+        <div class="table-toolbar">
+            <h2>{{ 'BACKGROUND_JOBS.HISTORY' | translate }}</h2>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'BACKGROUND_JOBS.STATUS' | translate }}</mat-label>
+                <mat-select [value]="request.status" (selectionChange)="onStatusChange($event.value)">
+                    <mat-option [value]="null">{{ 'BACKGROUND_JOBS.ALL_STATUSES' | translate }}</mat-option>
+                    @for (s of statuses; track s) {
+                    <mat-option [value]="s">{{ 'BACKGROUND_JOBS.STATUSES.' + s | translate }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        </div>
+
+        @if (errorMessage) {
+        <div class="state">
+            <p>{{ errorMessage }}</p>
+            <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+                <mat-icon>refresh</mat-icon>
+                {{ 'COMMON.RETRY' | translate }}
+            </button>
+        </div>
+        } @else {
+        <!-- data-label: na uskom ekranu zaglavlje nestane, pa svako polje pokaže svoj naziv -->
+        <table mat-table [dataSource]="items" [class.loading]="isLoading">
+            <ng-container matColumnDef="startedAt">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BACKGROUND_JOBS.STARTED_AT' | translate }}</th>
+                <td mat-cell *matCellDef="let run" [attr.data-label]="'BACKGROUND_JOBS.STARTED_AT' | translate">
+                    {{ run.startedAtUtc | date: 'dd.MM.yyyy HH:mm:ss' }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="finishedAt">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BACKGROUND_JOBS.FINISHED_AT' | translate }}</th>
+                <td mat-cell *matCellDef="let run" [attr.data-label]="'BACKGROUND_JOBS.FINISHED_AT' | translate">
+                    {{ run.finishedAtUtc ? (run.finishedAtUtc | date: 'dd.MM.yyyy HH:mm:ss') : '–' }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="trigger">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BACKGROUND_JOBS.TRIGGER' | translate }}</th>
+                <td mat-cell *matCellDef="let run" [attr.data-label]="'BACKGROUND_JOBS.TRIGGER' | translate">
+                    {{ 'BACKGROUND_JOBS.TRIGGERS.' + run.trigger | translate }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BACKGROUND_JOBS.STATUS' | translate }}</th>
+                <td mat-cell *matCellDef="let run" [attr.data-label]="'BACKGROUND_JOBS.STATUS' | translate">
+                    <span class="label" [ngClass]="statusClass(run.status)">
+                        {{ 'BACKGROUND_JOBS.STATUSES.' + run.status | translate }}
+                    </span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="createdCount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BACKGROUND_JOBS.CREATED_COUNT' | translate }}</th>
+                <td mat-cell *matCellDef="let run" [attr.data-label]="'BACKGROUND_JOBS.CREATED_COUNT' | translate">
+                    {{ run.createdCount ?? '–' }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="errorMessage">
+                <th mat-header-cell *matHeaderCellDef>{{ 'BACKGROUND_JOBS.ERROR' | translate }}</th>
+                <td mat-cell *matCellDef="let run" class="error" [attr.data-label]="'BACKGROUND_JOBS.ERROR' | translate">
+                    {{ run.errorMessage ?? '–' }}
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+                    {{ (isLoading ? 'COMMON.LOADING' : 'BACKGROUND_JOBS.NO_DATA') | translate }}
+                </td>
+            </tr>
+        </table>
+        <app-fit-paginator-bar [vm]="this" />
+        }
+    </section>
+</div>
