@@ -196,6 +196,10 @@ classDiagram
         +User User
         +NotificationType Type
         +string Subject
+        +int? MedicineId
+        +Medicine? Medicine
+        +int? StockBatchId
+        +StockBatch? StockBatch
         +bool IsRead
     }
 
@@ -267,6 +271,8 @@ classDiagram
         TherapyRequestApproved
         TherapyRequestRejected
         TherapyPrescribed
+        LowStock
+        BatchExpiring
     }
 
     class DispensingStatus {
@@ -279,6 +285,8 @@ classDiagram
     User "1" -- "*" Patient : doktor
     User "1" -- "0..1" Patient : nalog
     User "1" -- "*" Notification
+    Medicine "0..1" -- "*" Notification
+    StockBatch "0..1" -- "*" Notification
     Patient "1" -- "*" SpecialistFinding
     Patient "1" -- "*" TherapyRequest
     Patient "1" -- "*" Therapy
