@@ -2,6 +2,7 @@ using Market.Application.Common;
 using Market.Application.Modules.Auth.Commands.Register;
 using Market.Application.Modules.Notifications.Queries.List;
 using Market.Application.Modules.Notifications.Queries.UnreadCount;
+using Market.Domain.Entities.Medicines;
 using Market.Domain.Entities.Notifications;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
@@ -148,6 +149,75 @@ public class NotificationsIntegrationTests(CustomWebApplicationFactory<Program> 
         await AddAsync(userId);
 
         Assert.Contains("\"TherapyRequestApproved\"", await client.GetStringAsync(Url));
+    }
+
+    [Fact]
+    public async Task List_PatientNotification_HasNoMedicineOrBatch()
+    {
+        var (client, userId) = await RegisterAsync();
+        await AddAsync(userId);
+
+        var item = Assert.Single((await ListAsync(client)).Items);
+
+        Assert.Null(item.MedicineId);
+        Assert.Null(item.BatchNumber);
+        Assert.Null(item.ExpiryDate);
+    }
+
+    [Fact]
+    public async Task List_StockNotifications_HaveMedicineAndBatch_EvenAfterTheyAreDeleted()
+    {
+        var (client, userId) = await RegisterAsync();
+        var expiryDate = new DateOnly(2030, 5, 31);
+        var medicineId = await QueryAsync(async db =>
+        {
+            var medicine = new MedicineEntity { Name = "Lijek za obavijest" };
+            var batch = new StockBatchEntity { Medicine = medicine, BatchNumber = "OB-1", ExpiryDate = expiryDate };
+            db.Notifications.AddRange(
+                new NotificationEntity { UserId = userId, Type = NotificationType.BatchExpiring, Subject = medicine.Name, Medicine = medicine, StockBatch = batch },
+                new NotificationEntity { UserId = userId, Type = NotificationType.LowStock, Subject = medicine.Name, Medicine = medicine });
+            await db.SaveChangesAsync();
+            return medicine.Id;
+        });
+
+        await AssertItemsAsync();
+
+        await QueryAsync(async db =>
+        {
+            db.StockBatches.RemoveRange(await db.StockBatches.Where(x => x.MedicineId == medicineId).ToListAsync());
+            db.Medicines.Remove(await db.Medicines.SingleAsync(x => x.Id == medicineId));
+            return await db.SaveChangesAsync();
+        });
+
+        await AssertItemsAsync();
+
+        async Task AssertItemsAsync()
+        {
+            var items = (await ListAsync(client)).Items;
+            Assert.Equal(2, items.Count);
+
+            var expiring = items.Single(x => x.Type == NotificationType.BatchExpiring);
+            Assert.Equal((medicineId, "OB-1", expiryDate), (expiring.MedicineId, expiring.BatchNumber, expiring.ExpiryDate));
+
+            var lowStock = items.Single(x => x.Type == NotificationType.LowStock);
+            Assert.Equal(medicineId, lowStock.MedicineId);
+            Assert.Null(lowStock.BatchNumber);
+            Assert.Null(lowStock.ExpiryDate);
+        }
+    }
+
+    [Fact]
+    public async Task List_DeletedNotification_IsNotReturned()
+    {
+        var (client, userId) = await RegisterAsync();
+        var id = await AddAsync(userId);
+        await QueryAsync(async db =>
+        {
+            db.Notifications.Remove(await db.Notifications.SingleAsync(x => x.Id == id));
+            return await db.SaveChangesAsync();
+        });
+
+        Assert.Empty((await ListAsync(client)).Items);
     }
 
     // ---------------------------------------------------------------- Označavanje kao pročitano
