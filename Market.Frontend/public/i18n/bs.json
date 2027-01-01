@@ -261,6 +261,7 @@
       "WORK": "LAGER",
       "STOCK": "Stanje lagera",
       "BATCHES": "Serije",
+      "NOTIFICATIONS": "Obavijesti",
       "PATIENTS": "PACIJENTI",
       "DISPENSING": "Izdavanje",
       "ACCOUNT": "NALOG",
@@ -933,6 +934,7 @@
   "NOTIFICATIONS": {
     "TITLE": "Obavijesti",
     "SUBTITLE": "Odgovori doktora i propisane terapije",
+    "SUBTITLE_PHARMACIST": "Zalihe ispod minimuma i serije kojima ističe rok",
     "FILTER": "Prikaz obavijesti",
     "ALL": "Sve",
     "UNREAD": "Nepročitane",
@@ -943,7 +945,9 @@
     "TYPES": {
       "TherapyRequestApproved": "Doktor je prihvatio Vaš zahtjev za {{subject}}.",
       "TherapyRequestRejected": "Doktor je odbio Vaš zahtjev za {{subject}}.",
-      "TherapyPrescribed": "Propisana Vam je nova terapija: {{subject}}."
+      "TherapyPrescribed": "Propisana Vam je nova terapija: {{subject}}.",
+      "LowStock": "Zaliha lijeka {{subject}} je ispod minimuma.",
+      "BatchExpiring": "Lijeku {{subject}} ističe rok {{date}} (serija {{batch}})."
     }
   },
   "COMMON": {

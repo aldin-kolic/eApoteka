@@ -13,6 +13,7 @@ import { PatientDispensingsComponent } from './dispensing/patient-dispensings/pa
 
 import { SharedModule } from '../shared/shared-module';
 import { AccountModule } from '../account/account-module';
+import { NotificationsModule } from '../notifications/notifications-module';
 
 
 @NgModule({
@@ -32,6 +33,8 @@ import { AccountModule } from '../account/account-module';
     SharedModule,
     // "Moj profil" (/pharmacist/profile) – ista stranica kao /client/profile
     AccountModule,
+    // Obavijesti (/pharmacist/notifications) – ista stranica kao /client/notifications
+    NotificationsModule,
   ]
 })
 export class PharmacistModule { }

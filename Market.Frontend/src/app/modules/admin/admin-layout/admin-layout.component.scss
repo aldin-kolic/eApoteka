@@ -485,6 +485,20 @@ $sidebar-width: 280px;
   animation: slideIn 0.3s ease-out;
 }
 
+// Broj nepročitanih obavijesti uz stavku menija (farmaceut)
+.sidenav .unread-badge {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #c62828;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
 // Dark Mode Support (optional)
 @media (prefers-color-scheme: dark) {
   .sidenav-container {

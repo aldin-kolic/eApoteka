@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
+import { UnreadNotificationsService } from '../../shared/services/unread-notifications.service';
 
 /**
  * Okvir farmaceutskog modula: sidebar s menijem, izbor jezika i <router-outlet> za stranice.
@@ -16,6 +17,7 @@ import { AuthFacadeService } from '../../../core/services/auth/auth-facade.servi
 export class PharmacistLayoutComponent {
   private translate = inject(TranslateService);
   auth = inject(AuthFacadeService);
+  readonly unreadCount = inject(UnreadNotificationsService).count;
 
   currentLang: string;
 

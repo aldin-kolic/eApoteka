@@ -8,11 +8,12 @@ import {
 import { NotificationsApiService } from '../../../api-services/notifications/notifications-api.service';
 import { BaseListPagedComponent } from '../../../core/components/base-classes/base-list-paged-component';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
+import { CurrentUserService } from '../../../core/services/auth/current-user.service';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { NOTIFICATION_TYPES } from '../../shared/notification-type';
 import { UnreadNotificationsService } from '../../shared/services/unread-notifications.service';
 
-/** Obavijesti prijavljenog pacijenta (/client/notifications), najnovija prva. */
+/** Obavijesti prijavljenog pacijenta ili farmaceuta, najnovija prva. */
 @Component({
   selector: 'app-notifications',
   standalone: false,
@@ -29,6 +30,7 @@ export class NotificationsComponent
   private toaster = inject(ToasterService);
   private destroyRef = inject(DestroyRef);
 
+  readonly isPharmacist = inject(CurrentUserService).isPharmacist;
   readonly types = NOTIFICATION_TYPES;
   readonly unreadCount = this.unread.count;
 
@@ -57,7 +59,10 @@ export class NotificationsComponent
       });
     }
 
-    this.router.navigateByUrl(this.types[notification.type].link);
+    // null (obavijest pacijentu) izostavi parametar iz adrese
+    this.router.navigate([this.types[notification.type].link], {
+      queryParams: { medicineId: notification.medicineId }
+    });
   }
 
   markAllAsRead(): void {

@@ -1,10 +1,10 @@
-<div class="container">
+<div class="container" [class.panel]="isPharmacist()">
     <div class="header-card">
         <div class="title-section">
             <div class="title-icon"><mat-icon>notifications</mat-icon></div>
             <div>
                 <h1>{{ 'NOTIFICATIONS.TITLE' | translate }}</h1>
-                <p class="subtitle">{{ 'NOTIFICATIONS.SUBTITLE' | translate }}</p>
+                <p class="subtitle">{{ (isPharmacist() ? 'NOTIFICATIONS.SUBTITLE_PHARMACIST' : 'NOTIFICATIONS.SUBTITLE') | translate }}</p>
             </div>
         </div>
         <div class="actions">
@@ -38,7 +38,11 @@
             <mat-icon [class]="type.color">{{ type.icon }}</mat-icon>
             <span class="content">
                 <span class="text">
-                    {{ 'NOTIFICATIONS.TYPES.' + notification.type | translate: { subject: notification.subject } }}
+                    {{ 'NOTIFICATIONS.TYPES.' + notification.type | translate: {
+                        subject: notification.subject,
+                        batch: notification.batchNumber,
+                        date: notification.expiryDate | date: 'dd.MM.yyyy'
+                    } }}
                 </span>
                 <span class="secondary">{{ notification.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</span>
             </span>

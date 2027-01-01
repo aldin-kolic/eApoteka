@@ -59,6 +59,15 @@
         <span matListItemTitle>{{ 'PHARMACIST_PANEL.MENU.BATCHES' | translate }}</span>
       </a>
 
+      <a mat-list-item routerLink="/pharmacist/notifications" routerLinkActive="active"
+        [attr.aria-label]="'PUBLIC.NAV.NOTIFICATIONS' | translate: { count: unreadCount() }">
+        <mat-icon matListItemIcon>notifications</mat-icon>
+        <span matListItemTitle>{{ 'PHARMACIST_PANEL.MENU.NOTIFICATIONS' | translate }}</span>
+        @if (unreadCount() > 0) {
+        <span matListItemMeta class="unread-badge">{{ unreadCount() > 99 ? '99+' : unreadCount() }}</span>
+        }
+      </a>
+
       <div class="nav-section-title">
         {{ 'PHARMACIST_PANEL.MENU.PATIENTS' | translate }}
       </div>
