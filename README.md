@@ -108,8 +108,8 @@ dotnet run --project Market.API
 | Pronalazak pacijenta u apoteci (JMBG, skener ili QR kod) | `/pharmacist/dispensing` | `POST /Therapies/lookup` | farmaceut |
 | Izdavanje lijekova (po terapiji i van liste, umanjenje lagera po FEFO, obračun cijene, naplata u KM ili EUR) | `/pharmacist/dispensing` | `POST /Dispensings` | farmaceut |
 | Dosadašnja izdavanja pacijenta i storno (povrat na lager i povrat novca) | `/pharmacist/dispensing` | `GET /Dispensings`, `PUT /Dispensings/{id}/cancel` | farmaceut |
-| Obavijesti (zvonce s brojem nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications` | `/Notifications` | pacijent (API: svaki prijavljeni) |
-| Dnevna provjera zaliha i rokova (pozadinski proces) | – | `GET /Notifications` (rezultat) | farmaceut |
+| Obavijesti (broj nepročitanih, lista, filter, paging, označavanje kao pročitano) | `/client/notifications`, `/pharmacist/notifications` | `/Notifications` | pacijent, farmaceut (API: svaki prijavljeni) |
+| Dnevna provjera zaliha i rokova (pozadinski proces) | `/pharmacist/notifications` (rezultat) | `GET /Notifications` (rezultat) | farmaceut |
 | Stanje dnevne provjere (posljednje i sljedeće pokretanje, historija s filterom i pagingom, ručno pokretanje) | `/admin/background-jobs` | `/BackgroundJobs` | admin |
 | Izbor lijeka u formama (samo naziv i oblik) | – | `GET /Medicines/lookup` | svaki prijavljeni |
 
@@ -327,7 +327,7 @@ dotnet run --project Market.API
 
 - Greška u jednoj provjeri ne zaustavlja sljedeće: upiše se u evidenciju i u log.
 - Sama provjera je MediatR komanda (`RunDailyStockCheckCommand`). Pokreće je `DailyStockCheckRunner`, koji vodi evidenciju, a proces samo čeka termin. U integracijskim testovima se proces ne pokreće.
-- Farmaceut zasad nema stranicu obavijesti, pa se rezultat vidi kroz API (`GET /Notifications`).
+- Rezultat farmaceut vidi na stranici [obavijesti](#obavijesti).
 
 ### Stanje dnevne provjere
 
@@ -345,14 +345,16 @@ dotnet run --project Market.API
 ### Obavijesti
 
 - Pacijent dobije obavijest kad doktor **prihvati** ili **odbije** njegov zahtjev i kad mu **propiše terapiju**. Pacijent bez naloga je ne dobije, a doktorova akcija svejedno prolazi.
-- Farmaceut dobije obavijesti o lageru iz [dnevne provjere](#dnevna-provjera-zaliha-i-rokova).
+- Farmaceut dobije obavijesti o lageru iz [dnevne provjere](#dnevna-provjera-zaliha-i-rokova): zaliha ispod minimuma i serija kojoj ističe rok (s brojem serije i datumom).
+- Pacijent i farmaceut koriste istu stranicu (`NotificationsModule`), svako u svom dijelu aplikacije.
 - Obavijest pacijentu se snima u istom `SaveChanges` kao i akcija: snimi se oboje ili ništa.
 - U bazi su samo vrsta (`Type`) i naziv lijeka ili dijagnoza (`Subject`). Tekst sklapa frontend iz prevoda, pa i stare obavijesti prate izabrani jezik.
 - Endpointi rade za svakog prijavljenog, ali uvijek **samo za njegove** obavijesti (korisnik iz tokena); tuđa se ponaša kao nepostojeća (404):
   - `GET /Notifications` (najnovija prva, paging, `UnreadOnly`) i `GET /Notifications/unread-count`
   - `PUT /Notifications/{id}/read` i `PUT /Notifications/read-all`
 - **Zvonce u zaglavlju** vidi samo pacijent. Broj se osvježava pri učitavanju, poslije označavanja i svakih 60 s (bez SignalR-a), a odjava zaustavlja osvježavanje.
-- Klik na obavijest je označi kao pročitanu i otvori zahtjeve ili terapije.
+- **Farmaceut** isti broj vidi u bočnom meniju, uz stavku "Obavijesti".
+- Klik na obavijest je označi kao pročitanu i otvori zahtjeve ili terapije (pacijent), odnosno serije tog lijeka (farmaceut).
 
 ## Dijagrami
 
