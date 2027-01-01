@@ -4,9 +4,17 @@
 
 .container {
   @include admin-page.container(900px);
-  // pozadinu vec daje ClientLayoutComponent
-  min-height: 0;
-  background: none;
+
+  // Pacijent: pozadinu vec daje ClientLayoutComponent
+  &:not(.panel) {
+    min-height: 0;
+    background: none;
+  }
+
+  // Farmaceut: sirina i pozadina kao na ostalim stranicama panela
+  &.panel {
+    max-width: 1200px;
+  }
 }
 
 .header-card {
@@ -71,6 +79,10 @@
 
     &.danger {
       color: #c62828;
+    }
+
+    &.warning {
+      color: #e65100;
     }
 
     &.info {

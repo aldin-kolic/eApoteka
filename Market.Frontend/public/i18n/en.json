@@ -261,6 +261,7 @@
       "WORK": "STOCK",
       "STOCK": "Stock levels",
       "BATCHES": "Batches",
+      "NOTIFICATIONS": "Notifications",
       "PATIENTS": "PATIENTS",
       "DISPENSING": "Dispensing",
       "ACCOUNT": "ACCOUNT",
@@ -933,6 +934,7 @@
   "NOTIFICATIONS": {
     "TITLE": "Notifications",
     "SUBTITLE": "Your doctor's replies and prescribed therapies",
+    "SUBTITLE_PHARMACIST": "Stock below minimum and batches about to expire",
     "FILTER": "Notification filter",
     "ALL": "All",
     "UNREAD": "Unread",
@@ -943,7 +945,9 @@
     "TYPES": {
       "TherapyRequestApproved": "Your doctor approved your request for {{subject}}.",
       "TherapyRequestRejected": "Your doctor rejected your request for {{subject}}.",
-      "TherapyPrescribed": "You have been prescribed a new therapy: {{subject}}."
+      "TherapyPrescribed": "You have been prescribed a new therapy: {{subject}}.",
+      "LowStock": "Stock of {{subject}} is below the minimum.",
+      "BatchExpiring": "{{subject}} expires on {{date}} (batch {{batch}})."
     }
   },
   "COMMON": {

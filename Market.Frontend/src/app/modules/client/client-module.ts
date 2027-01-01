@@ -9,8 +9,8 @@ import {TherapyRequestsListComponent} from './therapy-requests/therapy-requests-
 import {TherapyRequestCreateComponent} from './therapy-requests/therapy-request-create/therapy-request-create.component';
 import {MyTherapiesComponent} from './my-therapies/my-therapies.component';
 import {TherapyQrDialogComponent} from './my-therapies/therapy-qr-dialog/therapy-qr-dialog.component';
-import {NotificationsComponent} from './notifications/notifications.component';
 import {AccountModule} from '../account/account-module';
+import {NotificationsModule} from '../notifications/notifications-module';
 
 
 @NgModule({
@@ -21,14 +21,15 @@ import {AccountModule} from '../account/account-module';
     TherapyRequestCreateComponent,
     MyTherapiesComponent,
     TherapyQrDialogComponent,
-    NotificationsComponent,
   ],
   imports: [
     SharedModule,
     ClientRoutingModule,
     QRCodeComponent,
     // "Moj profil" (/client/profile) – ista stranica kao /admin/profile
-    AccountModule
+    AccountModule,
+    // Obavijesti (/client/notifications) – ista stranica kao /pharmacist/notifications
+    NotificationsModule
   ]
 })
 export class ClientModule { }
