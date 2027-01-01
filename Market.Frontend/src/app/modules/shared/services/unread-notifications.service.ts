@@ -6,8 +6,8 @@ import { CurrentUserService } from '../../../core/services/auth/current-user.ser
 const REFRESH_INTERVAL_MS = 60_000;
 
 /**
- * Broj nepročitanih obavijesti prijavljenog pacijenta.
- * Jedan servis za cijelu aplikaciju: zvonce u headeru i stranica obavijesti čitaju isti signal.
+ * Broj nepročitanih obavijesti prijavljenog pacijenta ili farmaceuta (ostale uloge ih ne dobijaju).
+ * Jedan servis za cijelu aplikaciju: zvonce u headeru, meni farmaceuta i stranica obavijesti čitaju isti signal.
  */
 @Injectable({ providedIn: 'root' })
 export class UnreadNotificationsService {
@@ -21,15 +21,15 @@ export class UnreadNotificationsService {
 
   // Samo Id, a ne cijeli korisnik: obnova tokena pravi novi objekat istog korisnika,
   // a zbog nje osvježavanje ne treba kretati iznova
-  private readonly patientUserId = computed(() => {
+  private readonly recipientUserId = computed(() => {
     const user = this.currentUser.currentUser();
-    return user?.isPatient ? user.userId : null;
+    return user?.isPatient || user?.isPharmacist ? user.userId : null;
   });
 
   constructor() {
     // Pokreće se na prijavu, odjavu i promjenu naloga
     effect((onCleanup) => {
-      const userId = this.patientUserId();
+      const userId = this.recipientUserId();
       this._count.set(0);
 
       if (userId === null) {
